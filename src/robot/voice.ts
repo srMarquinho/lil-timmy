@@ -153,7 +153,7 @@ export function buildGeminiTtsPrompt(text: string, lang: Language, stylePrompt: 
     "Speaker: Expressive animated TV cartoon voice actor fully committing to the character in the director's notes below.",
     `Language: ${langLabel}`,
     "Pacing: Match the character's pacing in the director's notes while keeping every word clear and easy to understand.",
-    "Consistency: Stay 100% in this exact character voice, timbre, accent, and personality for every word, including short petting or affection reactions.",
+    "Consistency: Stay 100% in this exact character voice, timbre, pitch, pacing, accent, and personality for every single word — keep the exact same voice whether it is a short answer, a question, a joke, or a petting reaction.",
     "",
     "### DIRECTOR'S NOTES",
     stylePrompt,

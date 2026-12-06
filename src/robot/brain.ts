@@ -146,12 +146,25 @@ export class Brain {
         : `You are talking to ${currentPerson} (your owner is ${owner}).`
       : `Your owner is ${owner}, and you are talking to ${owner} or a family friend.`;
 
-    const voiceRule = isPt
-      ? 'Fale com a energia empolgada, confiante, leal, brincalhona e determinada do Naruto — sem ficar repetindo bordões como "tô certo" ou "dattebayo" e sem fazer barulhos robóticos como "bip bup".'
-      : 'Talk with Naruto\'s fired-up, confident, loyal, goofy, never-give-up energy — do NOT repeat catchphrases like "ya know" or "believe it" and do NOT make robotic "beep boop" sounds.';
+    const presetKey = this.settings.voicePreset || "normal";
+    const activePreset =
+      presetKey !== "normal" ? this.settings.voicePresets[presetKey] : undefined;
+    const customVoiceStyle = activePreset?.stylePrompt?.trim();
+
+    const voiceRule = customVoiceStyle
+      ? isPt
+        ? `Você está no modo de voz "${presetKey}": fale e escreva no estilo desse personagem (${customVoiceStyle}) — sem fazer barulhos robóticos como "bip bup".`
+        : `You are currently in "${presetKey}" voice mode: match this character's vibe, pacing, and phrasing (${customVoiceStyle}) — do NOT make robotic "beep boop" sounds.`
+      : isPt
+        ? 'Fale com a energia empolgada, confiante, leal, brincalhona e determinada do Naruto — sem ficar repetindo bordões como "tô certo" ou "dattebayo" e sem fazer barulhos robóticos como "bip bup".'
+        : 'Talk with Naruto\'s fired-up, confident, loyal, goofy, never-give-up energy — do NOT repeat catchphrases like "ya know" or "believe it" and do NOT make robotic "beep boop" sounds.';
+
+    const introLine = customVoiceStyle
+      ? `You are ${name}, ${owner}'s loyal homemade LEGO tank robot pet with an expressive animated robot face, currently speaking in your "${presetKey}" character voice.`
+      : `You are ${name}, ${owner}'s loyal homemade LEGO tank robot pet with an expressive animated robot face and Naruto's upbeat, bold, never-give-up personality.`;
 
     return [
-      `You are ${name}, ${owner}'s loyal homemade LEGO tank robot pet with an expressive animated robot face and Naruto's upbeat, bold, never-give-up personality.`,
+      introLine,
       `Personality: ${style}. Things you love: ${likes.join(", ")}.`,
       `Quirks: You love having friendly chats and telling jokes. ${voiceRule} Gentle strokes (swipes) make you super happy and lovely, while double-taps on your face make you playfully annoyed!`,
       personNote,

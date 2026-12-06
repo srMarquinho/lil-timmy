@@ -269,4 +269,82 @@ describe("useRobotStore (Zustand shared store)", () => {
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS);
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
   });
+
+  it("speaks a multi-sentence AI reply in a single Gemini TTS take so Richard stays consistent", async () => {
+    const startedSources: Array<{ playbackRate: number }> = [];
+    const { createMockAudioContextClass, makeOkAudioResponse } = await import(
+      "../../robot/__tests__/voiceTestHelpers.ts"
+    );
+    const MockAudioContext = createMockAudioContextClass({
+      onStart: (src) => startedSources.push({ playbackRate: src.playbackRate.value }),
+    });
+
+    const encoder = new TextEncoder();
+    const sseLine = (text: string) =>
+      `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] })}\n\n`;
+
+    const ttsRequests: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes("streamGenerateContent")) {
+        const bodyStream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(
+              encoder.encode(sseLine("Uhhhh, donuts are super yummy! "))
+            );
+            controller.enqueue(
+              encoder.encode(sseLine("Let's grab a snack and take a nap on the couch!"))
+            );
+            controller.close();
+          },
+        });
+        return { ok: true, body: bodyStream };
+      }
+
+      ttsRequests.push({
+        url,
+        body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
+      });
+      return makeOkAudioResponse();
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("window", {
+      AudioContext: MockAudioContext,
+      speechSynthesis: {
+        getVoices: () => [],
+        cancel: () => {},
+        speak: () => {},
+        addEventListener: () => {},
+      },
+    });
+
+    useRobotStore.getState().updateApiKey("test-richard-key");
+    useRobotStore.getState().toggleAiVoice(true);
+    await useRobotStore.getState().runCommand({ action: "voice", arg: "richard" });
+
+    // Wait for the sample clip fetches to fire and then reset request tracking
+    await vi.waitFor(() => expect(ttsRequests.length).toBeGreaterThanOrEqual(1));
+    ttsRequests.length = 0;
+
+    // Speaking to the robot with a 2-sentence reply should make ONE Gemini TTS call, not two
+    await useRobotStore.getState().submitText("What do you want to do today?");
+    await vi.waitFor(() => expect(ttsRequests).toHaveLength(1));
+
+    const ttsBody = ttsRequests[0].body as {
+      contents: Array<{ parts: Array<{ text: string }> }>;
+      generationConfig: {
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: string } } };
+      };
+    };
+    expect(ttsBody.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
+      "Umbriel"
+    );
+    expect(ttsBody.contents[0].parts[0].text).toContain(
+      "Uhhhh, donuts are super yummy! Let's grab a snack and take a nap on the couch!"
+    );
+
+    // Restore clean store state
+    await useRobotStore.getState().runCommand({ action: "voice", arg: "normal" });
+    useRobotStore.getState().updateApiKey("");
+  });
 });

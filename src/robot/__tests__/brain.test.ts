@@ -25,6 +25,23 @@ describe("Kid-safe bilingual Brain", () => {
     expect(promptPt).toContain("Naruto");
   });
 
+  it("adapts the speaking style in buildSystemPrompt to match non-normal voice presets like Richard in EN and PT-BR", () => {
+    const richardSettings = structuredClone(DEFAULT_CONFIG);
+    richardSettings.voicePreset = "richard";
+    const brain = new Brain(richardSettings);
+
+    const promptEn = brain.buildSystemPrompt("en", "Sam");
+    const promptPt = brain.buildSystemPrompt("pt", "Sam");
+
+    expect(promptEn).toContain("Richard Watterson");
+    expect(promptEn).not.toContain("Naruto's fired-up");
+    expect(promptEn).toContain("child-safe");
+
+    expect(promptPt).toContain("Richard Watterson");
+    expect(promptPt).not.toContain("energia empolgada");
+    expect(promptPt).toContain("Brazilian Portuguese");
+  });
+
   it("uses generic robot identity wording instead of Pixel/phone/screen references", () => {
     const brain = new Brain(DEFAULT_CONFIG);
     const promptEn = brain.buildSystemPrompt("en", "Sam");

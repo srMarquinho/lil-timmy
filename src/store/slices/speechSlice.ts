@@ -94,7 +94,8 @@ export function createSpeechSlice(
 
       const abortController = ctx.startBrainRequest();
 
-      const { language: lang, geminiApiKey: apiKey } = get().settings;
+      const { language: lang, geminiApiKey: apiKey, aiVoiceEnabled } = get().settings;
+      const aiVoiceActive = aiVoiceEnabled && Boolean(apiKey.trim());
       let topicMood: Expression | null = pickTopicExpression(text);
       set({ expression: topicMood ?? "thinking", speechText: "..." });
 
@@ -134,7 +135,11 @@ export function createSpeechSlice(
         },
         onSentence: (sentence) => {
           if (abortController.signal.aborted) return;
-          voice.pushStreamSegment(sentence, lang, streamToken);
+          // Keep Gemini AI Voice in ONE take per reply so character voices stay consistent
+          // and don't burn extra TTS quota; browser voices still stream per sentence.
+          if (!aiVoiceActive) {
+            voice.pushStreamSegment(sentence, lang, streamToken);
+          }
         },
       });
 
@@ -147,6 +152,9 @@ export function createSpeechSlice(
             ? "sleepy"
             : (topicMood ?? resolveChatExpression(text, reply));
         ctx.setExpression(finalMood, { speechText: reply });
+        if (aiVoiceActive) {
+          voice.pushStreamSegment(reply, lang, streamToken);
+        }
       } else {
         ctx.scheduleExpressionReset();
       }
