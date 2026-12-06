@@ -108,15 +108,22 @@ describe("Face style defaults and safe config loading", () => {
     expect(loaded.voicePresets.my_custom_voice).toEqual({ pitch: 1.3, rate: 1.1 });
     expect(loaded.aiVoiceEnabled).toBe(true);
     expect(loaded.voicePitchBoost).toBe(1.0);
+    expect(loaded.browserPitchBoost).toBe(1.0);
     expect(loaded.voicePreset).toBe("normal");
     expect(loaded.systemVoice).toEqual({ en: "my-en-voice", pt: "" });
 
     store.set(
       STORAGE_KEY,
-      JSON.stringify({ voicePreset: "dino", aiVoiceEnabled: false, voicePitchBoost: 5 })
+      JSON.stringify({
+        voicePreset: "dino",
+        aiVoiceEnabled: false,
+        voicePitchBoost: 5,
+        browserPitchBoost: 0.2,
+      })
     );
     expect(loadSettings().voicePreset).toBe("dino");
     expect(loadSettings().aiVoiceEnabled).toBe(false);
     expect(loadSettings().voicePitchBoost).toBe(1.4);
+    expect(loadSettings().browserPitchBoost).toBe(0.7);
   });
 });

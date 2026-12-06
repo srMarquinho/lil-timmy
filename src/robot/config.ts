@@ -18,6 +18,7 @@ export const DEFAULT_CONFIG: RobotSettings = {
   systemVoice: { en: "", pt: "" },
   aiVoiceEnabled: true,
   voicePitchBoost: 1.0,
+  browserPitchBoost: 1.0,
   geminiModel: "gemini-3.5-flash-lite",
   geminiApiKey: "",
   personality: {
@@ -318,6 +319,11 @@ export function loadSettings(): RobotSettings {
       typeof rawBoost === "number" && Number.isFinite(rawBoost)
         ? Math.min(1.4, Math.max(0.7, rawBoost))
         : base.voicePitchBoost;
+    const rawBrowserBoost = saved.browserPitchBoost;
+    const browserPitchBoost =
+      typeof rawBrowserBoost === "number" && Number.isFinite(rawBrowserBoost)
+        ? Math.min(1.4, Math.max(0.7, rawBrowserBoost))
+        : base.browserPitchBoost;
     const geminiModel =
       typeof saved.geminiModel === "string" &&
       saved.geminiModel.trim() &&
@@ -332,6 +338,7 @@ export function loadSettings(): RobotSettings {
       systemVoice,
       aiVoiceEnabled,
       voicePitchBoost,
+      browserPitchBoost,
       geminiModel,
       geminiApiKey: savedKey || envApiKey,
       personality: base.personality,

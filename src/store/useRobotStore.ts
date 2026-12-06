@@ -10,7 +10,11 @@ import { loadSettings, saveSettings } from "../robot/config.ts";
 import { Ears } from "../robot/ears.ts";
 import { STRINGS } from "../robot/i18n.ts";
 import { Vision } from "../robot/vision.ts";
-import { Voice, isQuotaExhaustedStatus } from "../robot/voice.ts";
+import {
+  Voice,
+  isQuotaExhaustedStatus,
+  isVoiceQuotaExhausted,
+} from "../robot/voice.ts";
 import type { Expression, RobotSettings } from "../types.ts";
 import { createCommandSlice } from "./slices/commandSlice.ts";
 import { createHardwareSlice } from "./slices/hardwareSlice.ts";
@@ -26,9 +30,12 @@ export const EXPRESSION_RESET_DELAY_MS = 8_000;
 // When the robot finishes an action and relaxes, it goes back to happy —
 // or sleepy if Gemini AI ran out of quota ("no more AI").
 export function getRestingExpression(
-  state: Pick<RobotStoreState, "brainQuotaExhausted" | "voiceStatus">
+  state: Pick<RobotStoreState, "brainQuotaExhausted" | "voiceStatus"> &
+    Partial<Pick<RobotStoreState, "voiceState">>
 ): Expression {
-  return state.brainQuotaExhausted || isQuotaExhaustedStatus(state.voiceStatus)
+  return state.brainQuotaExhausted ||
+    isVoiceQuotaExhausted(state.voiceState) ||
+    isQuotaExhaustedStatus(state.voiceStatus)
     ? "sleepy"
     : DEFAULT_EXPRESSION;
 }
@@ -115,21 +122,27 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
       if (!state) return;
       set({ availableSystemVoices: voice.getAvailableVoices(state.settings.language) });
     },
-    (status) => {
-      const state = get();
-      if (!state) return;
-      set({ voiceStatus: status });
-      if (isQuotaExhaustedStatus(status)) {
-        if (["happy", "neutral", "thinking"].includes(state.expression)) {
-          set({ expression: "sleepy" });
-          cancelExpressionReset();
+    undefined,
+    {
+      onStateChange: (voiceState) => {
+        const state = get();
+        if (!state) return;
+        set({ voiceState, voiceStatus: voiceState.statusText });
+        if (
+          isVoiceQuotaExhausted(voiceState) ||
+          isQuotaExhaustedStatus(voiceState.statusText)
+        ) {
+          if (["happy", "neutral", "thinking"].includes(state.expression)) {
+            set({ expression: "sleepy" });
+            cancelExpressionReset();
+          } else {
+            // Keep the active action face for a moment, then drift to sleepy.
+            scheduleExpressionReset();
+          }
         } else {
-          // Keep the active action face for a moment, then drift to sleepy.
           scheduleExpressionReset();
         }
-      } else {
-        scheduleExpressionReset();
-      }
+      },
     }
   );
 

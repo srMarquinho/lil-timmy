@@ -1,0 +1,486 @@
+// Gemini AI TTS voice engine:
+// handles prompt building, Gemini model failover, 429 rate-limit cooldown,
+// two-tier audio caching (RAM + IndexedDB), and Web Audio playback.
+
+import type {
+  AiVoiceTuning,
+  GeminiFetchOutput,
+  Language,
+  RawAudio,
+  RobotSettings,
+  VoiceFallbackReason,
+} from "../../types.ts";
+import { buildGeminiEndpoint } from "../config.ts";
+import {
+  PersistentVoiceCache,
+  type VoiceAudioStore,
+  type VoiceCacheStats,
+} from "../voiceCache.ts";
+import {
+  AiAudioPlayer,
+  base64ToBytes,
+  decodePcm16ToFloat32,
+  parseSampleRateFromMime,
+} from "./audioFx.ts";
+
+export const GEMINI_TTS_MODEL = "gemini-3.8-flash-tts";
+export const GEMINI_TTS_FALLBACK_MODELS = [
+  "gemini-3.8-flash-lite-tts",
+  "gemini-3.1-flash-tts-preview",
+  "gemini-2.5-flash-preview-tts",
+] as const;
+export const TTS_RATE_LIMIT_COOLDOWN_MS = 45_000;
+export const MEMORY_AUDIO_CACHE_MAX_ENTRIES = 32;
+export const MEMORY_AUDIO_CACHE_MAX_BYTES = 6 * 1024 * 1024;
+
+const TTS_MODEL_SESSION_KEY = "homemade_robot_tts_model_v1";
+
+export function buildGeminiTtsPrompt(text: string, lang: Language, stylePrompt: string): string {
+  const langLabel =
+    lang === "pt" ? "Brazilian Portuguese (português do Brasil)" : "British English";
+  return [
+    "Synthesize expressive cartoon speech exclusively for the transcript below. Do NOT read the audio profile or director's notes aloud.",
+    "",
+    "# AUDIO PROFILE",
+    "Speaker: Expressive animated TV cartoon voice actor fully committing to the character in the director's notes below.",
+    `Language: ${langLabel}`,
+    "Pacing: Match the character's pacing in the director's notes while keeping every word clear and easy to understand.",
+    "Consistency: Stay 100% in this exact character voice, timbre, pitch, pacing, accent, and personality for every single word — keep the exact same voice whether it is a short answer, a question, a joke, or a petting reaction.",
+    "",
+    "### DIRECTOR'S NOTES",
+    stylePrompt,
+    "",
+    "#### TRANSCRIPT",
+    text,
+  ].join("\n");
+}
+
+export function classifyGeminiError(err: unknown): VoiceFallbackReason {
+  const msg = (err instanceof Error ? err.message : String(err || "")).toLowerCase();
+  if (msg.includes("429") || msg.includes("cooling down") || msg.includes("quota")) {
+    return "quota";
+  }
+  if (msg.includes("web audio")) {
+    return "audio-unavailable";
+  }
+  if (
+    msg.includes("network") ||
+    msg.includes("failed to fetch") ||
+    msg.includes("offline") ||
+    (typeof navigator !== "undefined" && navigator.onLine === false)
+  ) {
+    return "offline";
+  }
+  return "error";
+}
+
+export interface GeminiEngineOptions {
+  persistentCache?: VoiceAudioStore;
+  cooldownMs?: number;
+  maxMemoryEntries?: number;
+  maxMemoryBytes?: number;
+}
+
+export class GeminiVoiceEngine {
+  private player = new AiAudioPlayer();
+  private abortControllers = new Set<AbortController>();
+  private resolvedTtsModel: string | null = null;
+  private missingTtsModels = new Set<string>();
+  private rateLimitedUntil = 0;
+  private cooldownMs: number;
+  private maxMemoryEntries: number;
+  private maxMemoryBytes: number;
+  private audioCache = new Map<string, RawAudio>();
+  private audioCacheBytes = 0;
+  private persistentCache: VoiceAudioStore;
+
+  constructor(options?: GeminiEngineOptions) {
+    this.persistentCache = options?.persistentCache ?? new PersistentVoiceCache();
+    this.cooldownMs = options?.cooldownMs ?? TTS_RATE_LIMIT_COOLDOWN_MS;
+    this.maxMemoryEntries = Math.max(
+      1,
+      options?.maxMemoryEntries ?? MEMORY_AUDIO_CACHE_MAX_ENTRIES
+    );
+    this.maxMemoryBytes = Math.max(
+      1,
+      options?.maxMemoryBytes ?? MEMORY_AUDIO_CACHE_MAX_BYTES
+    );
+
+    try {
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.removeItem(TTS_MODEL_SESSION_KEY);
+      }
+    } catch {
+      // Ignore storage access errors.
+    }
+  }
+
+  get isPlaying(): boolean {
+    return this.player.isPlaying;
+  }
+
+  get hasInFlightRequests(): boolean {
+    return this.abortControllers.size > 0;
+  }
+
+  canUse(settings: RobotSettings): boolean {
+    return (
+      settings.aiVoiceEnabled &&
+      Boolean(settings.geminiApiKey?.trim()) &&
+      typeof fetch === "function"
+    );
+  }
+
+  isCoolingDown(): boolean {
+    return this.rateLimitedUntil > Date.now();
+  }
+
+  getCooldownEndsAt(): number | undefined {
+    return this.rateLimitedUntil > Date.now() ? this.rateLimitedUntil : undefined;
+  }
+
+  clearCooldown(): void {
+    this.rateLimitedUntil = 0;
+  }
+
+  onApiKeyChanged(): void {
+    this.rateLimitedUntil = 0;
+    this.missingTtsModels.clear();
+  }
+
+  warmUp(): void {
+    this.player.warmUp();
+  }
+
+  stop(): void {
+    for (const controller of this.abortControllers) {
+      controller.abort();
+    }
+    this.abortControllers.clear();
+    this.player.stop();
+  }
+
+  async clearCache(): Promise<void> {
+    this.audioCache.clear();
+    this.audioCacheBytes = 0;
+    await this.persistentCache.clear?.();
+  }
+
+  async getCacheStats(): Promise<VoiceCacheStats> {
+    if (this._canUsePersistentCache() && this.persistentCache.stats) {
+      return await this.persistentCache.stats();
+    }
+    return {
+      count: this.audioCache.size,
+      bytes: this.audioCacheBytes,
+      maxEntries: this.maxMemoryEntries,
+      maxBytes: this.maxMemoryBytes,
+    };
+  }
+
+  async fetchAudio(
+    clean: string,
+    lang: Language,
+    settings: RobotSettings,
+    tuning: AiVoiceTuning,
+    isCancelled: () => boolean,
+    alternatives?: string[],
+    onFallbackText?: (text: string) => void
+  ): Promise<GeminiFetchOutput | null> {
+    const ctx = this.player.ensureAudioContext();
+    if (!ctx) throw new Error("Web Audio unavailable");
+
+    const apiKey = settings.geminiApiKey.trim();
+    const voiceName = tuning.geminiVoice;
+    const stylePrompt = tuning.stylePrompt;
+    const cacheKey = this._buildCacheKey(clean, lang, settings.voicePreset, voiceName);
+
+    const cached = this.audioCache.get(cacheKey);
+    if (cached) {
+      this.audioCache.delete(cacheKey);
+      this.audioCache.set(cacheKey, cached);
+      return { rawAudio: cached, fromCache: true };
+    }
+
+    if (this._canUsePersistentCache()) {
+      const persisted = await this.persistentCache.get(cacheKey);
+      if (isCancelled()) return null;
+      if (persisted) {
+        this._rememberInMemoryCache(cacheKey, persisted);
+        return { rawAudio: persisted, fromCache: true };
+      }
+    }
+
+    const remainingMs = this.rateLimitedUntil - Date.now();
+    if (remainingMs > 0) {
+      const cachedAlt =
+        this._findInMemoryAlternative(alternatives, lang, settings.voicePreset, voiceName) ??
+        (this._canUsePersistentCache()
+          ? await this._findPersistedAlternative(
+              alternatives,
+              lang,
+              settings.voicePreset,
+              voiceName
+            )
+          : null);
+      if (isCancelled()) return null;
+      if (cachedAlt) {
+        onFallbackText?.(cachedAlt.text);
+        return { rawAudio: cachedAlt.rawAudio, fromCache: true };
+      }
+      throw new Error(`Gemini quota cooling down (${Math.ceil(remainingMs / 1000)}s)`);
+    }
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    if (controller) this.abortControllers.add(controller);
+
+    try {
+      const prompt = buildGeminiTtsPrompt(clean, lang, stylePrompt);
+      const candidateModels = this.resolvedTtsModel
+        ? [
+            this.resolvedTtsModel,
+            ...GEMINI_TTS_FALLBACK_MODELS.filter((m) => m !== this.resolvedTtsModel),
+          ]
+        : [GEMINI_TTS_MODEL, ...GEMINI_TTS_FALLBACK_MODELS];
+      const filteredModels = candidateModels.filter((m) => !this.missingTtsModels.has(m));
+      const modelsToTry = filteredModels.length > 0 ? filteredModels : candidateModels;
+
+      let resp: Response | null = null;
+      let lastErr: Error | null = null;
+      let saw404 = false;
+      let saw429 = false;
+      let allAttempted429 = true;
+      for (let i = 0; i < modelsToTry.length; i++) {
+        const modelId = modelsToTry[i];
+        const { url, headers } = buildGeminiEndpoint(modelId, apiKey);
+        const attempt = await fetch(url, {
+          method: "POST",
+          headers,
+          signal: controller?.signal,
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName },
+                },
+              },
+            },
+          }),
+        });
+
+        if (isCancelled()) return null;
+        if (attempt.ok) {
+          allAttempted429 = false;
+          this.rateLimitedUntil = 0;
+          if (modelId === GEMINI_TTS_MODEL || (saw404 && !saw429)) {
+            this.resolvedTtsModel = modelId;
+          }
+          resp = attempt;
+          break;
+        }
+        if (attempt.status === 404) {
+          saw404 = true;
+          allAttempted429 = false;
+          this.missingTtsModels.add(modelId);
+        } else if (attempt.status === 429) {
+          saw429 = true;
+          let cachedAlt = this._findInMemoryAlternative(
+            alternatives,
+            lang,
+            settings.voicePreset,
+            voiceName
+          );
+          if (!cachedAlt && this._canUsePersistentCache()) {
+            cachedAlt = await this._findPersistedAlternative(
+              alternatives,
+              lang,
+              settings.voicePreset,
+              voiceName
+            );
+            if (isCancelled()) return null;
+          }
+          if (cachedAlt) {
+            onFallbackText?.(cachedAlt.text);
+            return { rawAudio: cachedAlt.rawAudio, fromCache: true };
+          }
+        } else {
+          allAttempted429 = false;
+        }
+        lastErr = new Error(`Gemini TTS HTTP ${attempt.status}`);
+        if (
+          (attempt.status === 404 || attempt.status === 429) &&
+          i < modelsToTry.length - 1
+        ) {
+          continue;
+        }
+        if (saw429 && allAttempted429) {
+          this.rateLimitedUntil = Date.now() + this.cooldownMs;
+        }
+        throw lastErr;
+      }
+
+      if (!resp) {
+        if (saw429 && allAttempted429) {
+          this.rateLimitedUntil = Date.now() + this.cooldownMs;
+        }
+        throw lastErr ?? new Error("Gemini TTS unavailable");
+      }
+
+      const payload = (await resp.json()) as {
+        candidates?: Array<{
+          content?: {
+            parts?: Array<{
+              inlineData?: { mimeType?: string; data?: string };
+              inline_data?: { mime_type?: string; data?: string };
+            }>;
+          };
+        }>;
+      };
+
+      const parts = payload.candidates?.[0]?.content?.parts ?? [];
+      const audioPart = parts.find((p) => p.inlineData?.data || p.inline_data?.data);
+      const rawData = audioPart?.inlineData?.data ?? audioPart?.inline_data?.data;
+      const mimeType =
+        audioPart?.inlineData?.mimeType ?? audioPart?.inline_data?.mime_type ?? "";
+      if (!rawData) throw new Error("No audio data returned by Gemini TTS");
+
+      const bytes = base64ToBytes(rawData);
+      const lowMime = mimeType.toLowerCase();
+      let rawAudio: RawAudio;
+      if (!lowMime || lowMime.includes("l16") || lowMime.includes("pcm")) {
+        const sampleRate = parseSampleRateFromMime(mimeType);
+        const samples = decodePcm16ToFloat32(bytes);
+        rawAudio = { samples, sampleRate };
+      } else {
+        const decoded = await ctx.decodeAudioData(bytes.buffer.slice(0) as ArrayBuffer);
+        rawAudio = {
+          samples: new Float32Array(decoded.getChannelData(0)),
+          sampleRate: decoded.sampleRate,
+        };
+      }
+
+      if (!saw429) {
+        this._rememberInMemoryCache(cacheKey, rawAudio);
+        if (this._canUsePersistentCache()) {
+          void this.persistentCache.set(cacheKey, rawAudio).catch(() => {});
+        }
+      }
+      return { rawAudio, fromCache: false };
+    } catch (err) {
+      if (isCancelled()) return null;
+      let cachedAlt = this._findInMemoryAlternative(
+        alternatives,
+        lang,
+        settings.voicePreset,
+        voiceName
+      );
+      if (!cachedAlt && this._canUsePersistentCache()) {
+        cachedAlt = await this._findPersistedAlternative(
+          alternatives,
+          lang,
+          settings.voicePreset,
+          voiceName
+        );
+        if (isCancelled()) return null;
+      }
+      if (cachedAlt) {
+        onFallbackText?.(cachedAlt.text);
+        return { rawAudio: cachedAlt.rawAudio, fromCache: true };
+      }
+      throw err;
+    } finally {
+      if (controller) this.abortControllers.delete(controller);
+    }
+  }
+
+  async play(
+    rawAudio: RawAudio,
+    tuning: AiVoiceTuning,
+    pitchBoost: number,
+    isCancelled: () => boolean,
+    onStarted?: (effectivePitch: number) => void
+  ): Promise<void> {
+    await this.player.play(rawAudio, tuning, pitchBoost, isCancelled, onStarted);
+  }
+
+  private _buildCacheKey(
+    clean: string,
+    lang: Language,
+    voicePreset: string,
+    voiceName: string
+  ): string {
+    return `${lang}|${voicePreset}|${voiceName}|${clean}`;
+  }
+
+  private _canUsePersistentCache(): boolean {
+    return this.persistentCache.isAvailable ? this.persistentCache.isAvailable() : true;
+  }
+
+  private _rememberInMemoryCache(cacheKey: string, rawAudio: RawAudio): void {
+    const entryBytes = rawAudio.samples.byteLength;
+    if (entryBytes > this.maxMemoryBytes) return;
+
+    const existing = this.audioCache.get(cacheKey);
+    if (existing) {
+      this.audioCacheBytes = Math.max(0, this.audioCacheBytes - existing.samples.byteLength);
+      this.audioCache.delete(cacheKey);
+    }
+
+    while (
+      (this.audioCache.size >= this.maxMemoryEntries ||
+        this.audioCacheBytes + entryBytes > this.maxMemoryBytes) &&
+      this.audioCache.size > 0
+    ) {
+      const oldest = this.audioCache.entries().next().value as [string, RawAudio] | undefined;
+      if (!oldest) break;
+      this.audioCache.delete(oldest[0]);
+      this.audioCacheBytes = Math.max(0, this.audioCacheBytes - oldest[1].samples.byteLength);
+    }
+
+    this.audioCache.set(cacheKey, rawAudio);
+    this.audioCacheBytes += entryBytes;
+  }
+
+  private _findInMemoryAlternative(
+    alternatives: string[] | undefined,
+    lang: Language,
+    voicePreset: string,
+    voiceName: string
+  ): { text: string; rawAudio: RawAudio } | null {
+    if (!alternatives?.length) return null;
+    for (const alt of alternatives) {
+      const cleanAlt = String(alt || "").trim();
+      if (!cleanAlt) continue;
+      const key = this._buildCacheKey(cleanAlt, lang, voicePreset, voiceName);
+      const inMemory = this.audioCache.get(key);
+      if (inMemory) {
+        this.audioCache.delete(key);
+        this.audioCache.set(key, inMemory);
+        return { text: cleanAlt, rawAudio: inMemory };
+      }
+    }
+    return null;
+  }
+
+  private async _findPersistedAlternative(
+    alternatives: string[] | undefined,
+    lang: Language,
+    voicePreset: string,
+    voiceName: string
+  ): Promise<{ text: string; rawAudio: RawAudio } | null> {
+    if (!alternatives?.length || !this._canUsePersistentCache()) return null;
+    for (const alt of alternatives) {
+      const cleanAlt = String(alt || "").trim();
+      if (!cleanAlt) continue;
+      const key = this._buildCacheKey(cleanAlt, lang, voicePreset, voiceName);
+      const persisted = await this.persistentCache.get(key);
+      if (persisted) {
+        this._rememberInMemoryCache(key, persisted);
+        return { text: cleanAlt, rawAudio: persisted };
+      }
+    }
+    return null;
+  }
+}

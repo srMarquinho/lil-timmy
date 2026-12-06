@@ -1,36 +1,48 @@
 import {
   BluetoothIcon,
+  DatabaseIcon,
   GlobeIcon,
   MicIcon,
   MicOffIcon,
   SettingsIcon,
   ShieldAlertIcon,
+  SparklesIcon,
   UserIcon,
+  VolumeIcon,
 } from "./icons/index.tsx";
 import { usePresenter } from "./TopHud.presenter.ts";
 
 export function TopHud() {
   const {
-    statusPillText,
     currentPerson,
+    voiceBadge,
     languageLabel,
     isListening,
     micLabel,
     micTitle,
     bleConnected,
     bleLabel,
-    edgeLabel,
     onToggleLanguage,
     onToggleMic,
     onToggleBle,
-    onSimEdge,
     onOpenSettings,
   } = usePresenter();
 
   return (
     <header className="hud-top">
       <div className="hud-left">
-        <span className="pill">{statusPillText}</span>
+        <button
+          className={`pill voice-pill voice-pill-${voiceBadge.kind}`}
+          type="button"
+          title={voiceBadge.title}
+          onClick={onOpenSettings}
+        >
+          {voiceBadge.kind === "ai" && <SparklesIcon size={13} />}
+          {voiceBadge.kind === "cache" && <DatabaseIcon size={13} />}
+          {voiceBadge.kind === "fallback" && <ShieldAlertIcon size={13} />}
+          {voiceBadge.kind === "browser" && <VolumeIcon size={13} />}
+          {voiceBadge.label}
+        </button>
         {currentPerson && (
           <span className="pill pill-subtle">
             <UserIcon size={14} />
@@ -61,10 +73,6 @@ export function TopHud() {
         >
           <BluetoothIcon />
           {bleLabel}
-        </button>
-        <button className="btn-hud" type="button" title="Test Table-Edge Safety" onClick={onSimEdge}>
-          <ShieldAlertIcon />
-          {edgeLabel}
         </button>
         <button className="btn-hud" type="button" title="Settings" aria-label="Settings" onClick={onOpenSettings}>
           <SettingsIcon />

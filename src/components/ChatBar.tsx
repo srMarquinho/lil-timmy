@@ -7,6 +7,7 @@ export function ChatBar() {
     setDraft,
     openTray,
     voiceStatus,
+    voiceStatusKind,
     speechText,
     placeholder,
     sendLabel,
@@ -59,7 +60,11 @@ export function ChatBar() {
       )}
       {openTray === "voices" && (
         <>
-          {voiceStatus && <div className="voice-status-bar">{voiceStatus}</div>}
+          {voiceStatus && (
+            <div className={`voice-status-bar voice-status-${voiceStatusKind}`}>
+              {voiceStatus}
+            </div>
+          )}
           <div className="mood-tray" role="toolbar" aria-label={voicesAriaLabel}>
             <button
               type="button"

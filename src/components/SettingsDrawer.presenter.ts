@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FACE_STYLES, FACE_STYLE_LABELS, getVoicePresetMeta } from "../robot/i18n.ts";
-import { isQuotaExhaustedStatus } from "../robot/voice.ts";
+import { isQuotaExhaustedStatus, isVoiceQuotaExhausted } from "../robot/voice.ts";
 import { useRobotStore } from "../store/useRobotStore.ts";
 
 export function usePresenter() {
@@ -8,6 +8,7 @@ export function usePresenter() {
   const settings = useRobotStore((s) => s.settings);
   const availableSystemVoices = useRobotStore((s) => s.availableSystemVoices);
   const voiceStatus = useRobotStore((s) => s.voiceStatus);
+  const voiceState = useRobotStore((s) => s.voiceState);
   const cacheStats = useRobotStore((s) => s.cacheStats);
   const bleConnected = useRobotStore((s) => s.bleConnected);
   const cameraActive = useRobotStore((s) => s.cameraActive);
@@ -23,6 +24,8 @@ export function usePresenter() {
   const onChangeVoice = useRobotStore((s) => s.selectVoice);
   const onChangeSystemVoice = useRobotStore((s) => s.changeSystemVoice);
   const onChangePitchBoost = useRobotStore((s) => s.changePitchBoost);
+  const onChangeBrowserPitchBoost = useRobotStore((s) => s.changeBrowserPitchBoost);
+  const onTestBrowserFallbackVoice = useRobotStore((s) => s.testBrowserFallbackVoice);
   const onToggleAiVoice = useRobotStore((s) => s.toggleAiVoice);
   const onRetryAiVoice = useRobotStore((s) => s.retryAiVoice);
   const clearVoiceCache = useRobotStore((s) => s.clearVoiceCache);
@@ -37,8 +40,10 @@ export function usePresenter() {
   const [enrollName, setEnrollName] = useState("");
   const voicePresets = Object.keys(settings.voicePresets);
   const isPt = settings.language === "pt";
-  const aiVoiceActive = settings.aiVoiceEnabled && Boolean(settings.geminiApiKey.trim());
-  const pitchPercent = Math.round(settings.voicePitchBoost * 100);
+  const hasApiKey = Boolean(settings.geminiApiKey.trim());
+  const aiVoiceActive = settings.aiVoiceEnabled && hasApiKey;
+  const aiPitchPercent = Math.round(settings.voicePitchBoost * 100);
+  const browserPitchPercent = Math.round(settings.browserPitchBoost * 100);
 
   const faceStyleOptions = FACE_STYLES.map((style) => ({
     value: style,
@@ -54,13 +59,33 @@ export function usePresenter() {
     };
   });
 
-  const showRetryAiVoice = Boolean(aiVoiceActive && isQuotaExhaustedStatus(voiceStatus));
+  const isQuotaBlocked =
+    isVoiceQuotaExhausted(voiceState) || isQuotaExhaustedStatus(voiceStatus);
+  const showRetryAiVoice = Boolean(aiVoiceActive && isQuotaBlocked);
   const showCacheSection = Boolean(cacheStats && (aiVoiceActive || cacheStats.count > 0));
   const cacheSummaryText = cacheStats
     ? isPt
       ? `Cache de voz: ${cacheStats.count}/${cacheStats.maxEntries} áudios (${(cacheStats.bytes / (1024 * 1024)).toFixed(2)} / ${(cacheStats.maxBytes / (1024 * 1024)).toFixed(0)} MB)`
       : `Saved voice cache: ${cacheStats.count}/${cacheStats.maxEntries} clips (${(cacheStats.bytes / (1024 * 1024)).toFixed(2)} / ${(cacheStats.maxBytes / (1024 * 1024)).toFixed(0)} MB)`
     : "";
+
+  const aiSectionTitle = isPt ? "Voz de IA (Gemini)" : "AI Voice (Gemini)";
+  const browserSectionTitle = aiVoiceActive
+    ? isPt
+      ? "Voz Reserva do Navegador"
+      : "Browser Fallback Voice"
+    : isPt
+      ? "Voz do Navegador (Ativa)"
+      : "Browser Voice (Active)";
+
+  const voiceStatusKind =
+    voiceState.source === "browser-fallback"
+      ? "fallback"
+      : voiceState.source === "ai-cache"
+        ? "cache"
+        : voiceState.source === "ai-live"
+          ? "ai"
+          : "browser";
 
   return {
     open,
@@ -70,6 +95,7 @@ export function usePresenter() {
     aiVoiceActive,
     availableSystemVoices,
     voiceStatus,
+    voiceStatusKind,
     bleConnected,
     cameraActive,
     videoRef: attachVideo,
@@ -77,35 +103,41 @@ export function usePresenter() {
     faceStyleOptions,
     voicePresetOptions,
     faceStyleLabel: isPt ? "Estilo do Rosto" : "Face Style",
-    voicePresetLabel: isPt ? "Voz do Robô" : "Voice Preset",
-    pitchLabel: isPt
-      ? `Tom da Voz (${pitchPercent}%)`
-      : `Voice Pitch (${pitchPercent}%)`,
-    systemVoiceLabel: aiVoiceActive
-      ? isPt
-        ? "Voz Reserva do Navegador"
-        : "Browser Fallback Voice"
-      : isPt
-        ? "Voz do Sistema"
-        : "Speaker Voice",
+    aiSectionTitle,
+    browserSectionTitle,
+    voicePresetLabel: isPt ? "Personagem de Voz" : "Character Voice Preset",
+    aiPitchLabel: isPt
+      ? `Tom da Voz IA (${aiPitchPercent}%)`
+      : `AI Voice Pitch (${aiPitchPercent}%)`,
+    browserPitchLabel: isPt
+      ? `Tom da Voz do Navegador (${browserPitchPercent}%)`
+      : `Browser Voice Pitch (${browserPitchPercent}%)`,
+    systemVoiceLabel: isPt ? "Voz do Sistema" : "System Speaker Voice",
     autoVoiceLabel: isPt ? "Automática" : "Auto",
-    fallbackHint: isPt
-      ? "Usada apenas se as Vozes Naturais de IA forem desativadas ou ficarem sem internet."
-      : "Only used when AI Natural Voices is turned off or offline.",
+    fallbackHint: aiVoiceActive
+      ? isPt
+        ? "Usada automaticamente se a Voz de IA ficar sem internet ou atingir o limite."
+        : "Used automatically if AI Voice goes offline or hits quota."
+      : isPt
+        ? "Voz principal no momento (a Voz de IA está desativada ou sem chave)."
+        : "Currently the active voice (AI Voice is turned off or has no API key).",
+    testBrowserVoiceLabel: isPt
+      ? "Testar Voz do Navegador"
+      : "Test Browser Voice",
     singleSystemVoiceHint: isPt
       ? "Dica: o navegador só mostrou 1 voz neste idioma. No Android/Chrome você pode baixar mais vozes nas configurações de texto para fala."
       : "Tip: your browser only reports 1 voice for this language right now. On Android/Chrome you can install extra system voices in Text-to-Speech settings.",
     aiVoiceCheckboxLabel: isPt
-      ? "Vozes Naturais de IA (Gemini)"
-      : "AI Natural Voices (Gemini)",
-    aiVoiceHint: settings.geminiApiKey
+      ? "Usar Vozes Naturais de IA (Gemini)"
+      : "Use AI Natural Voices (Gemini)",
+    aiVoiceHint: hasApiKey
       ? isPt
-        ? "Usa vozes expressivas de desenho animado do Gemini (e volta pra voz do navegador se ficar sem internet)."
-        : "Uses expressive cartoon & human Gemini voices (automatically falls back to your browser voice if offline)."
+        ? "Usa vozes expressivas de desenho animado do Gemini (com cache offline para repetir instantaneamente)."
+        : "Uses expressive cartoon Gemini voices (with offline cache for instant replay)."
       : isPt
         ? "Adicione uma chave do Gemini abaixo para destravar vozes naturais super expressivas!"
         : "Add a Gemini API key below to unlock super expressive natural character voices!",
-    activeEnginePrefix: isPt ? "Motor de voz ativo: " : "Active voice engine: ",
+    activeEnginePrefix: isPt ? "Último motor usado: " : "Last engine used: ",
     showRetryAiVoice,
     retryAiVoiceLabel: isPt ? "Tentar Voz de IA" : "Try AI Voice Again",
     showCacheSection,
@@ -122,6 +154,8 @@ export function usePresenter() {
     onChangeVoice,
     onChangeSystemVoice,
     onChangePitchBoost,
+    onChangeBrowserPitchBoost,
+    onTestBrowserFallbackVoice,
     onToggleAiVoice,
     onRetryAiVoice,
     onClearVoiceCache: () => void clearVoiceCache(),

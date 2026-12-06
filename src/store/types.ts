@@ -17,6 +17,7 @@ import type {
   RobotCommand,
   RobotSettings,
   TouchSpot,
+  VoiceState,
 } from "../types.ts";
 
 export type SpeechSource = "stroke" | "other" | null;
@@ -35,6 +36,7 @@ export interface RobotStoreState {
   faceProfiles: FaceProfileSummary[];
   availableSystemVoices: SpeechSynthesisVoice[];
   voiceStatus: string;
+  voiceState: VoiceState;
   brainQuotaExhausted: boolean;
   cacheStats: VoiceCacheStats | null;
 
@@ -73,6 +75,8 @@ export interface RobotStoreState {
   changeFaceStyle: (style: FaceStyle) => void;
   changeSystemVoice: (voiceURI: string) => void;
   changePitchBoost: (boost: number) => void;
+  changeBrowserPitchBoost: (boost: number) => void;
+  testBrowserFallbackVoice: () => void;
   toggleAiVoice: (enabled: boolean) => void;
   retryAiVoice: () => void;
   updateName: (name: string) => void;

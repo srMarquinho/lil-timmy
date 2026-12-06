@@ -84,6 +84,33 @@ body,
   color: #ffd37a;
 }
 
+.voice-pill {
+  cursor: pointer;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.voice-pill-ai {
+  color: var(--accent);
+  border-color: rgba(80, 210, 255, 0.45);
+}
+
+.voice-pill-cache {
+  color: #6ef0c8;
+  border-color: rgba(110, 240, 200, 0.45);
+}
+
+.voice-pill-browser {
+  color: #c5d1eb;
+  border-color: rgba(197, 209, 235, 0.35);
+}
+
+.voice-pill-fallback {
+  color: #ffd37a;
+  border-color: rgba(255, 211, 122, 0.55);
+  background: rgba(58, 42, 14, 0.82);
+}
+
 .btn-hud {
   display: inline-flex;
   align-items: center;
@@ -134,17 +161,29 @@ body,
   pointer-events: none;
 }
 
+/* Cinema-style floating subtitles over the robot's face */
 .speech-bubble {
-  max-width: min(760px, 92vw);
-  background: rgba(22, 28, 44, 0.82);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 8px 16px;
-  font-size: 15px;
+  max-width: min(680px, 88vw);
+  padding: 4px 12px;
+  color: #ffffff;
+  font-size: clamp(16px, 2.3vw, 22px);
+  font-weight: 600;
   line-height: 1.35;
+  letter-spacing: 0.015em;
   text-align: center;
-  backdrop-filter: blur(8px);
-  pointer-events: auto;
+  text-wrap: balance;
+  text-shadow:
+    -1px -1px 0 rgba(0, 0, 0, 0.92),
+    1px -1px 0 rgba(0, 0, 0, 0.92),
+    -1px 1px 0 rgba(0, 0, 0, 0.92),
+    1px 1px 0 rgba(0, 0, 0, 0.92),
+    0 2px 8px rgba(0, 0, 0, 0.95),
+    0 0 14px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.speech-bubble:empty {
+  display: none;
 }
 
 .chat-bar {
@@ -248,6 +287,32 @@ body,
   color: var(--muted);
   backdrop-filter: blur(8px);
   pointer-events: auto;
+}
+
+.voice-status-ai {
+  color: var(--accent);
+  border-color: rgba(80, 210, 255, 0.45);
+}
+
+.voice-status-cache {
+  color: #6ef0c8;
+  border-color: rgba(110, 240, 200, 0.45);
+}
+
+.voice-status-browser {
+  color: #c5d1eb;
+}
+
+.voice-status-fallback {
+  color: #ffd37a;
+  border-color: rgba(255, 211, 122, 0.55);
+}
+
+.voice-status-inline {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(12, 16, 26, 0.55);
+  border: 1px solid var(--border);
 }
 
 .btn-primary {

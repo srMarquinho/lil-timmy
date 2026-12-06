@@ -8,6 +8,7 @@ export function usePresenter() {
   const voicePresetsMap = useRobotStore((s) => s.settings.voicePresets);
   const expression = useRobotStore((s) => s.expression);
   const voiceStatus = useRobotStore((s) => s.voiceStatus);
+  const voiceState = useRobotStore((s) => s.voiceState);
   const speechText = useRobotStore((s) => s.speechText);
   const submitText = useRobotStore((s) => s.submitText);
   const onSelectExpression = useRobotStore((s) => s.selectExpression);
@@ -66,11 +67,21 @@ export function usePresenter() {
     };
   });
 
+  const voiceStatusKind =
+    voiceState.source === "browser-fallback"
+      ? "fallback"
+      : voiceState.source === "ai-cache"
+        ? "cache"
+        : voiceState.source === "ai-live"
+          ? "ai"
+          : "browser";
+
   return {
     draft,
     setDraft,
     openTray,
     voiceStatus,
+    voiceStatusKind,
     speechText,
     placeholder: strings.placeholder,
     sendLabel: strings.send,

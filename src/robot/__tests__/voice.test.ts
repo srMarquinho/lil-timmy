@@ -8,10 +8,14 @@ import {
   Voice,
   buildGeminiTtsPrompt,
   decodePcm16ToFloat32,
+  isVoiceQuotaExhausted,
   parseSampleRateFromMime,
+  resolveAiPresetTuning,
+  resolveBrowserPresetTuning,
   scoreBrowserVoice,
   wsolaTimeStretch,
 } from "../voice.ts";
+import type { VoiceState } from "../../types.ts";
 import {
   MockUtterance,
   createMockAudioContextClass,
@@ -193,7 +197,8 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
 
     const settings = structuredClone(DEFAULT_CONFIG);
     settings.geminiApiKey = "";
-    settings.voicePitchBoost = 1.1;
+    settings.browserPitchBoost = 1.1;
+    settings.voicePitchBoost = 0.8; // AI pitch boost must NOT distort browser fallback pitch
     const voice = new Voice(settings);
 
     expect(voice.getAvailableVoices("en").map((v) => v.name)).toEqual([
@@ -208,6 +213,8 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     expect(spoken[0].voice?.name).toBe("Samantha");
     expect(spoken[0].pitch).toBeCloseTo(DEFAULT_CONFIG.voicePresets.normal.pitch * 1.1, 4);
     expect(voice.lastStatus).toBe("📱 Browser (Samantha)");
+    expect(voice.voiceState.activeEngine).toBe("browser");
+    expect(voice.voiceState.source).toBe("browser-primary");
 
     voice.speak("Oi!", "pt");
     expect(spoken[1].voice?.name).toBe("Luciana");
@@ -581,8 +588,6 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
       .mockResolvedValueOnce({ ok: false, status: 429 })
       .mockResolvedValueOnce({ ok: false, status: 429 })
       // After clearRateLimitCooldown(), retry succeeds
-      .mockResolvedValueOnce(okAudioResponse)
-      // After changing geminiApiKey, retry succeeds
       .mockResolvedValueOnce(okAudioResponse);
 
     vi.stubGlobal("fetch", fetchMock);
@@ -634,12 +639,21 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     await vi.waitFor(() => expect(startedSources).toHaveLength(3));
     expect(fetchMock).toHaveBeenCalledTimes(6);
 
-    // Changing geminiApiKey also clears cooldown
-    (voice as unknown as { rateLimitedUntil: number }).rateLimitedUntil = Date.now() + 60_000;
+    // Changing geminiApiKey also clears cooldown (trigger 429 on all 4 models again first)
+    fetchMock
+      .mockResolvedValueOnce({ ok: false, status: 429 })
+      .mockResolvedValueOnce({ ok: false, status: 429 })
+      .mockResolvedValueOnce({ ok: false, status: 429 })
+      .mockResolvedValueOnce({ ok: false, status: 429 })
+      .mockResolvedValueOnce(okAudioResponse);
+    voice.speak("Trigger cooldown again", "en");
+    await vi.waitFor(() => expect(voice.isCoolingDown).toBe(true));
+    expect(isVoiceQuotaExhausted(voice.voiceState)).toBe(true);
     voice.updateSettings({ ...settings, geminiApiKey: "key-2" });
+    expect(voice.isCoolingDown).toBe(false);
     voice.speak("New key line", "en");
     await vi.waitFor(() => expect(startedSources).toHaveLength(4));
-    expect(fetchMock).toHaveBeenCalledTimes(7);
+    expect(fetchMock).toHaveBeenCalledTimes(11);
   });
 
   it("remembers 404 TTS models and skips them on subsequent uncached calls", async () => {
@@ -676,5 +690,152 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     expect((fetchMock.mock.calls[3] as unknown as [string])[0]).toContain(
       GEMINI_TTS_FALLBACK_MODELS[0]
     );
+  });
+
+  it("emits structured VoiceState for ai-live, ai-cache, browser-fallback, and browser-primary preview", async () => {
+    const startedSources: MockAudioSource[] = [];
+    const browserUtterances: MockUtterance[] = [];
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const MockAudioContext = createMockAudioContextClass({
+      onStart: (src) => startedSources.push(src),
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(makeOkAudioResponse())
+      .mockResolvedValueOnce({ ok: false, status: 503 });
+
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+    vi.stubGlobal("window", {
+      AudioContext: MockAudioContext,
+      speechSynthesis: {
+        getVoices: () => [{ name: "Samantha", lang: "en-US", voiceURI: "samantha", localService: true }],
+        cancel: () => {},
+        speak: (utter: MockUtterance) => {
+          browserUtterances.push(utter);
+          utter.onstart?.();
+        },
+        addEventListener: () => {},
+      },
+    });
+
+    const settings = structuredClone(DEFAULT_CONFIG);
+    settings.geminiApiKey = "test-state-key";
+    settings.aiVoiceEnabled = true;
+
+    const states: VoiceState[] = [];
+    const voice = new Voice(settings, undefined, undefined, undefined, {
+      onStateChange: (s) => states.push(s),
+    });
+
+    // 1. Live Gemini AI playback
+    voice.speak("Hello live AI!", "en");
+    await vi.waitFor(() => expect(startedSources).toHaveLength(1));
+    expect(states[states.length - 1]).toMatchObject({
+      activeEngine: "ai",
+      source: "ai-live",
+    });
+
+    // 2. Cached Gemini AI playback (same line)
+    voice.speak("Hello live AI!", "en");
+    await vi.waitFor(() => expect(startedSources).toHaveLength(2));
+    expect(states[states.length - 1]).toMatchObject({
+      activeEngine: "ai",
+      source: "ai-cache",
+    });
+
+    // 3. Fallback to Browser when Gemini errors
+    voice.speak("Fallback sentence!", "en");
+    await vi.waitFor(() => expect(browserUtterances).toHaveLength(1));
+    expect(states[states.length - 1]).toMatchObject({
+      activeEngine: "browser",
+      source: "browser-fallback",
+      fallbackReason: "error",
+      voiceLabel: "Samantha",
+    });
+
+    // 4. Explicit browser preview keeps aiVoiceEnabled untouched
+    voice.speakBrowserPreview("Testing backup!", "en");
+    expect(browserUtterances).toHaveLength(2);
+    expect(states[states.length - 1]).toMatchObject({
+      activeEngine: "browser",
+      source: "browser-primary",
+      voiceLabel: "Samantha",
+    });
+    expect(voice.canUseAiVoice()).toBe(true);
+  });
+
+  it("awaits browser fallback playback before starting the next AI segment so voices never overlap", async () => {
+    const startedSources: MockAudioSource[] = [];
+    const browserUtterances: MockUtterance[] = [];
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const MockAudioContext = createMockAudioContextClass({
+      onStart: (src) => startedSources.push(src),
+    });
+    const fetchMock = vi
+      .fn()
+      // Segment 1 fails -> falls back to browser
+      .mockResolvedValueOnce({ ok: false, status: 500 })
+      // Segment 2 succeeds -> plays via Gemini AI
+      .mockResolvedValueOnce(makeOkAudioResponse());
+
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+    vi.stubGlobal("window", {
+      AudioContext: MockAudioContext,
+      speechSynthesis: {
+        getVoices: () => [{ name: "Samantha", lang: "en-US", voiceURI: "samantha", localService: true }],
+        cancel: () => {},
+        speak: (utter: MockUtterance) => {
+          browserUtterances.push(utter);
+          utter.onstart?.();
+        },
+        addEventListener: () => {},
+      },
+    });
+
+    const settings = structuredClone(DEFAULT_CONFIG);
+    settings.geminiApiKey = "test-overlap-key";
+    settings.aiVoiceEnabled = true;
+
+    const voice = new Voice(settings);
+    const token = voice.startStream("en");
+    voice.pushStreamSegment("First segment falls back.", "en", token);
+    voice.pushStreamSegment("Second segment uses AI.", "en", token);
+    voice.finishStream(token);
+
+    // Wait for segment 1 browser utterance to start
+    await vi.waitFor(() => expect(browserUtterances).toHaveLength(1));
+    // Segment 2's AI audio must NOT start while browser utterance 1 is still talking!
+    await Promise.resolve();
+    expect(startedSources).toHaveLength(0);
+
+    // Once browser utterance 1 finishes, segment 2's AI audio starts cleanly
+    browserUtterances[0].onend?.();
+    await vi.waitFor(() => expect(startedSources).toHaveLength(1));
+  });
+
+  it("resolves separated AI and browser preset tuning slices cleanly", () => {
+    const customPreset = {
+      pitch: 1.5,
+      rate: 1.0,
+      geminiVoice: "Puck",
+      stylePrompt: "Legacy prompt",
+      browser: { pitch: 1.2, rate: 0.95 },
+      ai: { geminiVoice: "Fenrir", stylePrompt: "Explicit AI prompt" },
+    };
+
+    expect(resolveBrowserPresetTuning(customPreset)).toEqual({
+      pitch: 1.2,
+      rate: 0.95,
+      volume: 1.0,
+    });
+    expect(resolveAiPresetTuning(customPreset)).toMatchObject({
+      geminiVoice: "Fenrir",
+      stylePrompt: "Explicit AI prompt",
+      volume: 1.0,
+    });
   });
 });

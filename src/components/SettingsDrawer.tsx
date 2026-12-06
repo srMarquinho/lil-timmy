@@ -19,6 +19,7 @@ import {
   SparklesIcon,
   StopIcon,
   TrashIcon,
+  VolumeIcon,
 } from "./icons/index.tsx";
 import { usePresenter } from "./SettingsDrawer.presenter.ts";
 
@@ -31,6 +32,7 @@ export function SettingsDrawer() {
     aiVoiceActive,
     availableSystemVoices,
     voiceStatus,
+    voiceStatusKind,
     bleConnected,
     cameraActive,
     videoRef,
@@ -38,11 +40,15 @@ export function SettingsDrawer() {
     faceStyleOptions,
     voicePresetOptions,
     faceStyleLabel,
+    aiSectionTitle,
+    browserSectionTitle,
     voicePresetLabel,
-    pitchLabel,
+    aiPitchLabel,
+    browserPitchLabel,
     systemVoiceLabel,
     autoVoiceLabel,
     fallbackHint,
+    testBrowserVoiceLabel,
     singleSystemVoiceHint,
     aiVoiceCheckboxLabel,
     aiVoiceHint,
@@ -63,6 +69,8 @@ export function SettingsDrawer() {
     onChangeVoice,
     onChangeSystemVoice,
     onChangePitchBoost,
+    onChangeBrowserPitchBoost,
+    onTestBrowserFallbackVoice,
     onToggleAiVoice,
     onRetryAiVoice,
     onClearVoiceCache,
@@ -161,50 +169,40 @@ export function SettingsDrawer() {
               </select>
             </label>
           </div>
-          <label className="field">
-            <span className="with-icon">
-              <SlidersIcon size={13} />
-              {pitchLabel}
-            </span>
-            <input
-              type="range"
-              min="0.75"
-              max="1.35"
-              step="0.05"
-              value={settings.voicePitchBoost}
-              onChange={(ev) => onChangePitchBoost(Number(ev.target.value))}
-            />
-          </label>
-          <label className="field">
-            <span>{systemVoiceLabel}</span>
-            <select
-              value={settings.systemVoice[settings.language] ?? ""}
-              onChange={(ev) => onChangeSystemVoice(ev.target.value)}
-            >
-              <option value="">{autoVoiceLabel}</option>
-              {availableSystemVoices.map((v) => (
-                <option key={v.voiceURI} value={v.voiceURI}>
-                  {v.name} ({v.lang})
-                </option>
-              ))}
-            </select>
-          </label>
-          {aiVoiceActive && <p className="hint">{fallbackHint}</p>}
-          {availableSystemVoices.length <= 1 && <p className="hint">{singleSystemVoiceHint}</p>}
+        </section>
+
+        <section className="card">
+          <h3 className="with-icon">
+            <SparklesIcon size={15} />
+            {aiSectionTitle}
+          </h3>
           <label className="checkbox-field">
             <input
               type="checkbox"
               checked={settings.aiVoiceEnabled}
               onChange={(ev) => onToggleAiVoice(ev.target.checked)}
             />
-            <span className="with-icon">
-              <SparklesIcon size={14} />
-              {aiVoiceCheckboxLabel}
-            </span>
+            <span>{aiVoiceCheckboxLabel}</span>
           </label>
           <p className="hint">{aiVoiceHint}</p>
+          {aiVoiceActive && (
+            <label className="field">
+              <span className="with-icon">
+                <SlidersIcon size={13} />
+                {aiPitchLabel}
+              </span>
+              <input
+                type="range"
+                min="0.75"
+                max="1.35"
+                step="0.05"
+                value={settings.voicePitchBoost}
+                onChange={(ev) => onChangePitchBoost(Number(ev.target.value))}
+              />
+            </label>
+          )}
           {voiceStatus && (
-            <p className="hint">
+            <p className={`hint voice-status-inline voice-status-${voiceStatusKind}`}>
               {activeEnginePrefix}
               <code>{voiceStatus}</code>
             </p>
@@ -233,6 +231,49 @@ export function SettingsDrawer() {
               )}
             </>
           )}
+        </section>
+
+        <section className="card">
+          <h3 className="with-icon">
+            <VolumeIcon size={15} />
+            {browserSectionTitle}
+          </h3>
+          <p className="hint">{fallbackHint}</p>
+          <label className="field">
+            <span>{systemVoiceLabel}</span>
+            <select
+              value={settings.systemVoice[settings.language] ?? ""}
+              onChange={(ev) => onChangeSystemVoice(ev.target.value)}
+            >
+              <option value="">{autoVoiceLabel}</option>
+              {availableSystemVoices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span className="with-icon">
+              <SlidersIcon size={13} />
+              {browserPitchLabel}
+            </span>
+            <input
+              type="range"
+              min="0.75"
+              max="1.35"
+              step="0.05"
+              value={settings.browserPitchBoost}
+              onChange={(ev) => onChangeBrowserPitchBoost(Number(ev.target.value))}
+            />
+          </label>
+          <div className="btn-row">
+            <button className="btn-secondary" type="button" onClick={onTestBrowserFallbackVoice}>
+              <VolumeIcon size={14} />
+              {testBrowserVoiceLabel}
+            </button>
+          </div>
+          {availableSystemVoices.length <= 1 && <p className="hint">{singleSystemVoiceHint}</p>}
         </section>
 
         <section className="card">

@@ -242,6 +242,19 @@ describe("useRobotStore (Zustand shared store)", () => {
         voiceStatus: "📱 Browser (Karen) — fallback: Gemini TTS HTTP 429",
       })
     ).toBe("sleepy");
+    expect(
+      getRestingExpression({
+        brainQuotaExhausted: false,
+        voiceStatus: "",
+        voiceState: {
+          activeEngine: "browser",
+          source: "browser-fallback",
+          voiceLabel: "Karen",
+          fallbackReason: "quota",
+          statusText: "",
+        },
+      })
+    ).toBe("sleepy");
 
     // Simulate Gemini Brain returning HTTP 429 while talking about the ocean
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 429 }));

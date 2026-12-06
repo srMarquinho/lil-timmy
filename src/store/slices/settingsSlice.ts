@@ -22,6 +22,8 @@ export type SettingsSlice = Pick<
   | "changeFaceStyle"
   | "changeSystemVoice"
   | "changePitchBoost"
+  | "changeBrowserPitchBoost"
+  | "testBrowserFallbackVoice"
   | "toggleAiVoice"
   | "retryAiVoice"
   | "updateName"
@@ -37,11 +39,21 @@ export function createSettingsSlice(
 ): SettingsSlice {
   const { initialSettings, voice, applySettings } = ctx;
   let pitchPreviewTimer: number | null = null;
+  let browserPitchPreviewTimer: number | null = null;
 
   const speakCurrentVoiceSample = (lang: Language, voicePreset: string) => {
     const meta = getVoicePresetMeta(voicePreset);
     const line = lang === "pt" ? meta.samplePt : meta.sampleEn;
     get().say(line, "happy");
+  };
+
+  const previewBrowserVoiceSample = (lang: Language, voicePreset: string) => {
+    ctx.abortBrain();
+    ctx.setLastSpeechSource("other");
+    const meta = getVoicePresetMeta(voicePreset);
+    const line = lang === "pt" ? meta.samplePt : meta.sampleEn;
+    ctx.setExpression("happy", { speechText: line });
+    voice.speakBrowserPreview(line, lang);
   };
 
   return {
@@ -89,16 +101,14 @@ export function createSettingsSlice(
 
     changeSystemVoice: (voiceURI) => {
       const lang = get().settings.language;
-      const nextSettings = applySettings((prev) => ({
+      applySettings((prev) => ({
         ...prev,
         systemVoice: { ...prev.systemVoice, [lang]: voiceURI },
       }));
       const match = get().availableSystemVoices.find((v) => v.voiceURI === voiceURI);
       const chosenName = match ? match.name : lang === "pt" ? "Automática" : "Auto";
       const msg = STRINGS[lang].speakerVoiceChanged(chosenName);
-      const aiVoiceActive =
-        nextSettings.aiVoiceEnabled && Boolean(nextSettings.geminiApiKey.trim());
-      if (aiVoiceActive) {
+      if (voice.canUseAiVoice()) {
         set({ speechText: msg });
       } else {
         get().say(msg, "happy");
@@ -115,6 +125,23 @@ export function createSettingsSlice(
         const { language: lang, voicePreset } = get().settings;
         speakCurrentVoiceSample(lang, voicePreset);
       }, 450);
+    },
+
+    changeBrowserPitchBoost: (boost) => {
+      applySettings((prev) => ({ ...prev, browserPitchBoost: boost }));
+      if (browserPitchPreviewTimer !== null) {
+        window.clearTimeout(browserPitchPreviewTimer);
+      }
+      browserPitchPreviewTimer = window.setTimeout(() => {
+        browserPitchPreviewTimer = null;
+        const { language: lang, voicePreset } = get().settings;
+        previewBrowserVoiceSample(lang, voicePreset);
+      }, 450);
+    },
+
+    testBrowserFallbackVoice: () => {
+      const { language: lang, voicePreset } = get().settings;
+      previewBrowserVoiceSample(lang, voicePreset);
     },
 
     toggleAiVoice: (enabled) => {

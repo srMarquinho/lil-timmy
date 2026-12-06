@@ -4,6 +4,7 @@
 import { parseCommand } from "../../robot/commands.ts";
 import { CLIFF_REACTIONS, STRINGS, TOUCH_REACTIONS, pickRandom } from "../../robot/i18n.ts";
 import { pickTopicExpression, resolveChatExpression } from "../../robot/topicExpression.ts";
+import { IDLE_VOICE_STATE } from "../../robot/voice.ts";
 import type { Expression } from "../../types.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
@@ -13,6 +14,7 @@ export type SpeechSlice = Pick<
   | "isSpeaking"
   | "speechText"
   | "voiceStatus"
+  | "voiceState"
   | "brainQuotaExhausted"
   | "say"
   | "pet"
@@ -36,6 +38,7 @@ export function createSpeechSlice(
       initialSettings.ownerName
     ),
     voiceStatus: "",
+    voiceState: { ...IDLE_VOICE_STATE },
     brainQuotaExhausted: false,
 
     say: (text, mood = null) => {
@@ -94,8 +97,8 @@ export function createSpeechSlice(
 
       const abortController = ctx.startBrainRequest();
 
-      const { language: lang, geminiApiKey: apiKey, aiVoiceEnabled } = get().settings;
-      const aiVoiceActive = aiVoiceEnabled && Boolean(apiKey.trim());
+      const { language: lang, geminiApiKey: apiKey } = get().settings;
+      const aiVoiceReady = voice.isAiVoiceReady();
       let topicMood: Expression | null = pickTopicExpression(text);
       set({ expression: topicMood ?? "thinking", speechText: "..." });
 
@@ -137,7 +140,7 @@ export function createSpeechSlice(
           if (abortController.signal.aborted) return;
           // Keep Gemini AI Voice in ONE take per reply so character voices stay consistent
           // and don't burn extra TTS quota; browser voices still stream per sentence.
-          if (!aiVoiceActive) {
+          if (!aiVoiceReady) {
             voice.pushStreamSegment(sentence, lang, streamToken);
           }
         },
@@ -152,7 +155,7 @@ export function createSpeechSlice(
             ? "sleepy"
             : (topicMood ?? resolveChatExpression(text, reply));
         ctx.setExpression(finalMood, { speechText: reply });
-        if (aiVoiceActive) {
+        if (aiVoiceReady) {
           voice.pushStreamSegment(reply, lang, streamToken);
         }
       } else {
