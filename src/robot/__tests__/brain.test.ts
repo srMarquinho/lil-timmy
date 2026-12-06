@@ -1,0 +1,243 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Brain, extractReadySentences, splitIntoSpeechChunks } from "../brain.ts";
+import { DEFAULT_CONFIG, buildGeminiStreamEndpoint } from "../config.ts";
+import { TOUCH_REACTIONS } from "../i18n.ts";
+import { isQuotaExhaustedStatus } from "../voice.ts";
+
+describe("Kid-safe bilingual Brain", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("keeps child-safety rules in system prompt for both languages", () => {
+    const brain = new Brain(DEFAULT_CONFIG);
+    const promptEn = brain.buildSystemPrompt("en", "Sam");
+    const promptPt = brain.buildSystemPrompt("pt", "Sam");
+    expect(promptEn).toContain("Lil Timmy");
+    expect(promptEn).toContain("Alex");
+    expect(promptEn).toContain("robot pet");
+    expect(promptEn).toContain("Naruto");
+    expect(promptEn).toContain("do NOT repeat catchphrases");
+    expect(promptEn).toContain("child-safe");
+    expect(promptEn).toContain("Sam");
+    expect(promptPt).toContain("Brazilian Portuguese");
+    expect(promptPt).toContain("Naruto");
+  });
+
+  it("uses generic robot identity wording instead of Pixel/phone/screen references", () => {
+    const brain = new Brain(DEFAULT_CONFIG);
+    const promptEn = brain.buildSystemPrompt("en", "Sam");
+    const promptPt = brain.buildSystemPrompt("pt", "Sam");
+
+    expect(promptEn).toContain("animated robot face");
+    expect(promptEn).not.toMatch(/pixel/i);
+    expect(promptPt).not.toMatch(/pixel/i);
+
+    for (const lang of ["en", "pt"] as const) {
+      for (const reaction of Object.values(TOUCH_REACTIONS[lang])) {
+        for (const line of reaction.lines) {
+          expect(line).not.toMatch(/\b(pixel|phone|screen|tela|celular)\b/i);
+        }
+      }
+    }
+  });
+
+  it("answers offline math, jokes, owner, and greetings in EN and PT-BR", async () => {
+    const brain = new Brain(DEFAULT_CONFIG);
+    expect(await brain.ask("what is your name", { lang: "en" })).toContain("Lil Timmy");
+    expect(await brain.ask("qual seu nome", { lang: "pt" })).toContain("Lil Timmy");
+    const hiEn = await brain.ask("hi", { lang: "en" });
+    expect(hiEn).toContain("Lil Timmy");
+    expect(hiEn.toLowerCase()).not.toContain("ya know");
+    expect(hiEn.toLowerCase()).not.toContain("beep boop");
+    const hiPt = await brain.ask("oi", { lang: "pt" });
+    expect(hiPt).toContain("Lil Timmy");
+    expect(hiPt.toLowerCase()).not.toContain("tô certo");
+    expect(hiPt.toLowerCase()).not.toContain("bip bup");
+    expect(await brain.ask("who is your owner", { lang: "en" })).toContain("Alex");
+    expect(await brain.ask("quem e seu dono", { lang: "pt" })).toContain("Alex");
+    expect(await brain.ask("what is 6 + 7", { lang: "en" })).toContain("13");
+    expect(await brain.ask("quanto é 8 x 4", { lang: "pt" })).toContain("32");
+    expect((await brain.ask("conta uma piada", { lang: "pt" })).length).toBeGreaterThan(5);
+  });
+
+  it("calls gemini-3.5-flash-lite on generativelanguage.googleapis.com for AI Brain replies", async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: "Ramen is awesome, ya know!" }] } }],
+      }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("window", { location: { protocol: "https:" } });
+
+    const brain = new Brain(DEFAULT_CONFIG);
+    const reply = await brain.ask("What is your favorite food?", {
+      lang: "en",
+      apiKey: "AQ.Ab8RN6TestKey",
+    });
+
+    expect(reply).toBe("Ramen is awesome, ya know!");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=AQ.Ab8RN6TestKey"
+    );
+  });
+
+  it("extracts ready sentences cleanly for EN and PT-BR while preserving decimals and abbreviations", () => {
+    expect(extractReadySentences("Pi is 3.14 and Dr. Timmy is here! Let's eat")).toEqual({
+      sentences: ["Pi is 3.14 and Dr. Timmy is here!"],
+      remainder: "Let's eat",
+    });
+
+    expect(extractReadySentences("O Sr. Robô gosta de lámen, tô certo! Vamos brincar")).toEqual({
+      sentences: ["O Sr. Robô gosta de lámen, tô certo!"],
+      remainder: "Vamos brincar",
+    });
+
+    // Short single lines stay as one chunk; longer multi-sentence replies split
+    expect(splitIntoSpeechChunks("Short reply, ya know!")).toEqual(["Short reply, ya know!"]);
+    expect(
+      splitIntoSpeechChunks(
+        "Ramen is super delicious and gives me mega ninja energy, ya know! Let's build a cool LEGO tank next!"
+      )
+    ).toEqual([
+      "Ramen is super delicious and gives me mega ninja energy, ya know!",
+      "Let's build a cool LEGO tank next!",
+    ]);
+  });
+
+  it("streams SSE tokens in askStream, fires onSentence before EOF, saves history, and falls back offline", async () => {
+    const streamEp = buildGeminiStreamEndpoint("gemini-3.5-flash-lite", '"AQ.Ab8RN6TestKey"');
+    expect(streamEp.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key=AQ.Ab8RN6TestKey"
+    );
+
+    const encoder = new TextEncoder();
+    let controllerRef: ReadableStreamDefaultController<Uint8Array> | null = null;
+    const bodyStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controllerRef = controller;
+      },
+    });
+
+    const sseLine = (text: string) =>
+      `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] })}\n\n`;
+
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      body: bodyStream,
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const brain = new Brain(DEFAULT_CONFIG);
+    const partials: string[] = [];
+    const sentences: string[] = [];
+
+    const replyPromise = brain.askStream("Tell me about ramen", {
+      lang: "en",
+      apiKey: "AQ.Ab8RN6TestKey",
+      onPartial: (p) => partials.push(p),
+      onSentence: (s) => sentences.push(s),
+    });
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    // Push first sentence across two SSE chunks BEFORE closing the stream
+    controllerRef!.enqueue(encoder.encode(sseLine("Ramen is the best ninja fuel")));
+    controllerRef!.enqueue(encoder.encode(sseLine(", ya know! Next let's ")));
+
+    await vi.waitFor(() =>
+      expect(sentences).toEqual(["Ramen is the best ninja fuel, ya know!"])
+    );
+    expect(partials.length).toBeGreaterThanOrEqual(2);
+
+    // Push remainder and close stream
+    controllerRef!.enqueue(encoder.encode(sseLine("roll out!")));
+    controllerRef!.close();
+
+    const fullReply = await replyPromise;
+    expect(fullReply).toBe("Ramen is the best ninja fuel, ya know! Next let's roll out!");
+    expect(sentences).toEqual([
+      "Ramen is the best ninja fuel, ya know!",
+      "Next let's roll out!",
+    ]);
+
+    // Verify full reply was recorded in conversation history
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: "Sure thing, ya know!" }] } }],
+      }),
+    } as never);
+    await brain.ask("And what next?", { lang: "en", apiKey: "AQ.Ab8RN6TestKey" });
+    const [, secondInit] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    const reqBody = JSON.parse(String(secondInit.body));
+    expect(reqBody.contents[1]).toEqual({
+      role: "model",
+      parts: [{ text: "Ramen is the best ninja fuel, ya know! Next let's roll out!" }],
+    });
+
+    // Offline fallback without API key still emits onPartial and onSentence
+    const offlinePartials: string[] = [];
+    const offlineSentences: string[] = [];
+    const offlineReply = await brain.askStream("what is 4 + 5", {
+      lang: "en",
+      onPartial: (p) => offlinePartials.push(p),
+      onSentence: (s) => offlineSentences.push(s),
+    });
+    expect(offlineReply).toContain("9");
+    expect(offlinePartials).toEqual([offlineReply]);
+    expect(offlineSentences).toEqual([offlineReply]);
+  });
+
+  it("detects quota exhaustion statuses for Voice and notifies Brain callers on HTTP 429", async () => {
+    expect(isQuotaExhaustedStatus("📱 Browser (Karen) — fallback: Gemini TTS HTTP 429")).toBe(true);
+    expect(
+      isQuotaExhaustedStatus("📱 Browser (Samantha) — fallback: Gemini quota cooling down (30s)")
+    ).toBe(true);
+    expect(isQuotaExhaustedStatus("✨ Gemini AI (Umbriel · 78%)")).toBe(false);
+    expect(isQuotaExhaustedStatus("📱 Browser (Samantha)")).toBe(false);
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 429 })
+      .mockResolvedValueOnce({ ok: false, status: 429 })
+      .mockResolvedValueOnce({ ok: false, status: 500 });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const brain = new Brain(DEFAULT_CONFIG);
+    let askQuotaHits = 0;
+    await brain.ask("Tell me a story", {
+      lang: "en",
+      apiKey: "test-key",
+      onQuotaExhausted: () => {
+        askQuotaHits += 1;
+      },
+    });
+    expect(askQuotaHits).toBe(1);
+
+    let streamQuotaHits = 0;
+    await brain.askStream("Tell me another story", {
+      lang: "en",
+      apiKey: "test-key",
+      onQuotaExhausted: () => {
+        streamQuotaHits += 1;
+      },
+    });
+    expect(streamQuotaHits).toBe(1);
+
+    // Non-429 errors (e.g. 500) do not fire onQuotaExhausted
+    let serverErrQuotaHits = 0;
+    await brain.ask("Another question", {
+      lang: "en",
+      apiKey: "test-key",
+      onQuotaExhausted: () => {
+        serverErrQuotaHits += 1;
+      },
+    });
+    expect(serverErrQuotaHits).toBe(0);
+  });
+});

@@ -1,0 +1,116 @@
+# 🗺️ Robot Missions
+
+Each mission ends with something that works! Tick the boxes as you go.
+🧒 = kid job · 👨 = dad job · 🤝 = together
+
+---
+
+## Mission 0 — Design your robot ✏️
+**Goal:** Draw a blueprint so we know what our LEGO tank robot looks like and who it is.
+
+- [ ] 🧒 Draw the robot from the front and the side (wide Pixel 4 face on top, LEGO tank tracks on the bottom!)
+- [ ] 🧒 Pick a name (named `Lil Timmy`!) and choose an eye color!
+- [ ] 🧒 Pick its ears/antennas for the 3D-printed Pixel 4 helmet (cat ears, space antennas, or smooth)
+- [ ] 🧒 Write 3 things your robot loves (dinosaurs? rockets? futebol?)
+- [x] 👨 Create a **Private** GitHub repo and push this project
+
+**Done when:** the drawing is on the fridge and the repo is safely backed up.
+
+---
+
+## Mission 1 — Wake up the face on your Pixel 4 😊
+**Goal:** Bring the robot's face alive in landscape mode — no extra hardware needed!
+
+- [ ] 👨 Start the dev server (`npm run dev`) on your laptop (or build `dist/` and serve via `python3 -m http.server --directory dist 8000`)
+- [ ] 🤝 Open it in Chrome on the Pixel 4 (landscape!) and tap **Add to Home screen**
+- [ ] 🧒 Tap the forehead & cheeks to pet it! Pet 3 times quickly for 😍 *love overload*
+- [ ] 🧒 Tap **`🛑 Edge`** (or press **`E`**) to pretend the robot spotted a table edge!
+- [ ] 🧒 Tap **`🇬🇧 EN` / `🇧🇷 PT`** and try `cara de surpreso`, `make a sleepy face`, `dança`
+
+**Done when:** the Pixel 4 screen giggles when you pet it and acts surprised at the simulated table edge.
+
+---
+
+## Mission 2 — Silly voices in English & Portuguese 🗣️
+**Goal:** Make the robot talk out loud and switch voices!
+
+- [ ] 🧒 Open `⚙️ Settings` and test all 5 voices: `normal`, `robot`, `chipmunk`, `giant`, `whisper`
+- [ ] 🧒 Try voice commands: `"use your chipmunk voice"`, `"voz de gigante"`, `"fala português"`, `"speak English"`
+- [ ] 🧒 Challenge: open [`src/robot/config.ts`](../src/robot/config.ts) and invent a brand-new voice preset (adjust `pitch` and `rate`)!
+
+**Done when:** the robot tells you a joke in a silly voice in both English and Brazilian Portuguese.
+
+---
+
+## Mission 3 — A kid-safe AI brain 🧠
+**Goal:** Let the robot answer real questions!
+
+- [ ] 👨 Get a free Gemini API key at https://aistudio.google.com/apikey
+- [ ] 🤝 Open `⚙️ Settings` on the Pixel 4 and paste the key (it stays **only** on the phone, never in GitHub!)
+- [ ] 🧒 Ask 10 fun questions in English and Brazilian Portuguese! Which answer was funniest?
+- [ ] 🤝 Read `buildSystemPrompt` in [`src/robot/brain.ts`](../src/robot/brain.ts) together — see how we keep answers kid-safe!
+
+**Done when:** the robot answers your own wild science or dinosaur question out loud.
+
+---
+
+## Mission 4 — Recognize family faces 👀
+**Goal:** The Pixel 4 front camera spots who is talking to it.
+
+- [ ] 🤝 Open `⚙️ Settings → Family Faces`, allow camera access, type a name, and tap **Save Face** 3–4 times from slightly different angles
+- [ ] 🤝 Enroll everyone in the family!
+- [ ] 🧒 Walk in front of the Pixel 4 and ask `"who am I?"` or `"quem sou eu?"`
+
+**Done when:** the robot greets each family member by name!
+
+> 🔒 Face data stays inside your Pixel 4's browser storage (`localStorage`) and is never sent anywhere.
+
+---
+
+## Mission 5 — Build the LEGO Tank & 3D-print the mounts 🧱🖨️
+**Goal:** Build a sturdy, stable tank body that holds the Pixel 4 in landscape mode.
+
+- [ ] 🧒 Build a **square-ish LEGO Technic tank chassis** (about 10–12 cm wide and long so it turns smoothly on plastic treads!)
+- [ ] 🧒 Snap the **2× Geekservos** into the left and right sides with LEGO Technic pins and attach the sprocket wheels + plastic treads
+- [ ] 🖨️ Measure the Pixel 4 (with or without case!), check `case_extra` in `pixel4_lego_helmet.scad`, and print on the **Anycubic Kobra 1**:
+  - `pixel4_lego_helmet.scad` (choose `ears = "cat"` or `"antennas"`!)
+  - `esp32_lego_plate.scad`
+  - `cliff_sensor_lego_mount.scad` ×3 (front-left, front-right, back)
+- [ ] 🤝 Mount the cliff sensor arms so they stick out **~1.5–2 cm ahead** of the front tracks (and behind the back tracks), **~1 cm above the table**
+
+**Done when:** the Pixel 4 sits snugly sideways in its LEGO helmet on top of the tank chassis!
+
+---
+
+## Mission 6 — Flash the ESP32 & test Table-Edge Safety ⚡🛑
+**Goal:** Wake up the "spinal cord" and prove it will NEVER drive off a table.
+
+- [ ] 👨 Install Arduino IDE + ESP32 board support and upload [`firmware/robot_body/robot_body.ino`](../firmware/robot_body/robot_body.ino)
+- [ ] 👨 Unplug power! Wire the DRV8833 + Geekservos + 4× AA batteries + 3× **3.3 V** IR cliff sensors ([wiring.md](wiring.md))
+- [ ] 🧒 Calibrate each IR sensor with a tiny screwdriver over the edge of a book: LED **ON** over the table, **OFF** over thin air
+- [ ] 👨 Open Arduino Serial Monitor (115200 baud) and type `TEST` to verify all 3 cliff sensors read cleanly
+- [ ] 🤝 **Table-edge test!** Dad stands with hands ready to catch while you type `FWD` — the tank MUST brake, back up, and turn away at the edge!
+
+**Done when:** the tank stops itself at the table edge 5 times in a row without Dad having to catch it!
+
+---
+
+## Mission 7 — Connect Bluetooth & drive by voice 📡🚗
+**Goal:** Pixel 4 + ESP32 become one wireless robot!
+
+- [ ] 🤝 Power on the robot body, tap **`📡 Body`** on the Pixel 4, and choose **`HomemadeRobot`**
+- [ ] 🧒 Try voice orders in English & Portuguese: `"go forward"`, `"vai pra frente"`, `"turn left"`, `"gira"`, `"dance"`, `"dança"`, `"stop"`, `"para"`!
+- [ ] 🧒 Drive it toward the edge of the table (with Dad spotting!) and watch the Pixel 4 face turn 😮 `surprised` when the ESP32 catches the edge!
+
+**Done when:** you drive and dance the robot using only your voice!
+
+---
+
+## Mission 8 — Extra body petting & Upgrades 🚀
+Pick whatever sounds most fun next:
+
+- [ ] 👨 Wire 2× TTP223 touch sensors (3.3 V) to the LEGO back/side (`GPIO 26` & `27`) for extra petting spots
+- [ ] 🤝 Add a **Gray 270° Geekservo** on an unused GPIO pin for waving LEGO Technic arms!
+- [ ] 🧒 Invent a brand-new bilingual voice trick in `src/robot/commands.ts` + `src/robot/i18n.ts`
+- [ ] 🧒 Teach the robot a "Simon Says" / "O Mestre Mandou" game
+- [ ] 🧒 Add a bedtime story mode in Portuguese & English

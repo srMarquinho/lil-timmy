@@ -1,0 +1,23 @@
+# Node & Vite build output
+node_modules/
+dist/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+
+# Python cache / optional virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets (never commit API keys!)
+.env
+.env.local
+.env.*.local
+
+# Generated 3D prints & build artifacts
+*.stl
+*.3mf
+build/

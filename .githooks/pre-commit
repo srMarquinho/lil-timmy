@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "Pre-commit check: running ESLint..."
+npm run lint
+
+echo "Pre-commit check: running unit tests..."
+npm test

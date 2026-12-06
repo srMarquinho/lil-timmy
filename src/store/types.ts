@@ -1,0 +1,103 @@
+// Shared TypeScript types for the robot's Zustand store and its slices.
+// Keeping the shapes in one small file lets every slice stay short and tidy.
+
+import type { StoreApi } from "zustand";
+import type { BLEBody } from "../robot/ble.ts";
+import type { Brain } from "../robot/brain.ts";
+import type { Ears } from "../robot/ears.ts";
+import type { Vision } from "../robot/vision.ts";
+import type { Voice } from "../robot/voice.ts";
+import type { VoiceCacheStats } from "../robot/voiceCache.ts";
+import type {
+  BleMoveCommand,
+  Expression,
+  FaceProfileSummary,
+  FaceStyle,
+  Language,
+  RobotCommand,
+  RobotSettings,
+  TouchSpot,
+} from "../types.ts";
+
+export type SpeechSource = "stroke" | "other" | null;
+
+export interface RobotStoreState {
+  // Reactive state read by component presenters
+  settings: RobotSettings;
+  expression: Expression;
+  isSpeaking: boolean;
+  isListening: boolean;
+  bleConnected: boolean;
+  speechText: string;
+  drawerOpen: boolean;
+  cameraActive: boolean;
+  currentPerson: string | null;
+  faceProfiles: FaceProfileSummary[];
+  availableSystemVoices: SpeechSynthesisVoice[];
+  voiceStatus: string;
+  brainQuotaExhausted: boolean;
+  cacheStats: VoiceCacheStats | null;
+
+  // Speech & conversation actions
+  say: (text: string, mood?: Expression | null) => void;
+  pet: (spot: TouchSpot) => void;
+  reactToCliff: (side: string) => void;
+  warmUpAudio: () => void;
+  submitText: (rawText: string) => Promise<void>;
+
+  // Command routing actions
+  runCommand: (cmd: RobotCommand) => Promise<void>;
+  quickChip: (chip: "dance" | "joke") => void;
+  simEdge: () => void;
+
+  // Hardware, mic, BLE body & camera actions
+  toggleMic: () => void;
+  toggleBle: () => Promise<void>;
+  manualMove: (cmd: BleMoveCommand) => void;
+  toggleCamera: () => Promise<void>;
+  attachVideo: (videoEl: HTMLVideoElement | null) => void;
+  pollVisionGreeting: () => Promise<void>;
+  enrollFace: (name: string) => Promise<void>;
+  deleteFace: (name: string) => void;
+
+  // Settings, voice & UI drawer actions
+  refreshCacheStats: () => Promise<void>;
+  clearVoiceCache: () => Promise<void>;
+  openSettings: () => void;
+  closeSettings: () => void;
+  toggleLanguage: () => void;
+  changeLanguage: (lang: Language) => void;
+  selectExpression: (exp: Expression) => void;
+  selectVoice: (preset: string) => void;
+  changeFaceStyle: (style: FaceStyle) => void;
+  changeSystemVoice: (voiceURI: string) => void;
+  changePitchBoost: (boost: number) => void;
+  toggleAiVoice: (enabled: boolean) => void;
+  retryAiVoice: () => void;
+  updateName: (name: string) => void;
+  updateOwnerName: (owner: string) => void;
+  updateEyeColor: (eyeColor: string) => void;
+  updateApiKey: (geminiApiKey: string) => void;
+}
+
+export type StoreSet = StoreApi<RobotStoreState>["setState"];
+export type StoreGet = StoreApi<RobotStoreState>["getState"];
+
+// Non-reactive hardware & browser controllers shared across slices
+export interface RobotStoreContext {
+  initialSettings: RobotSettings;
+  brain: Brain;
+  vision: Vision;
+  ears: Ears;
+  voice: Voice;
+  ble: BLEBody;
+  applySettings: (updater: (prev: RobotSettings) => RobotSettings) => RobotSettings;
+  abortBrain: () => void;
+  startBrainRequest: () => AbortController;
+  clearBrainRequest: (controller: AbortController) => void;
+  getLastSpeechSource: () => SpeechSource;
+  setLastSpeechSource: (source: SpeechSource) => void;
+  setExpression: (expression: Expression, extra?: Partial<RobotStoreState>) => void;
+  scheduleExpressionReset: () => void;
+  cancelExpressionReset: () => void;
+}

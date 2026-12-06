@@ -1,0 +1,45 @@
+---
+name: keep-code-style
+description: >-
+  Match and preserve the repository's existing TypeScript, React, CSS, and UI
+  code style whenever adding or changing code, and validate with ESLint before
+  finishing. Use for every code edit or new feature.
+---
+
+# Keep the Current Code Style
+
+Think of our codebase like a LEGO set where every brick clicks together cleanly: new code should look like it was written by the same team as the surrounding files.
+
+## 1. Match Surrounding Code Before Writing
+
+Before editing or adding files, read a neighboring file of the same kind and follow its exact conventions:
+- **Formatting:** 2-space indentation, double quotes (`"`), semicolons (`;`), trailing commas in multiline lists/objects, and clean blank lines between logical sections.
+- **Imports:**
+  - Use explicit `.ts` / `.tsx` file extensions on relative imports (e.g., `import { STRINGS } from "../robot/i18n.ts";`).
+  - Use `import type { ... }` for type-only imports (enforced by ESLint `@typescript-eslint/consistent-type-imports`).
+- **TypeScript strictness:**
+  - Avoid `any`; prefer narrow types, `readonly` arrays, and `as const` where appropriate.
+  - Use strict equality (`===` / `!==`), `const` by default, and never `var`.
+  - Prefix intentionally unused callback parameters with `_` (e.g. `(_ev)`).
+- **Comments:** Keep comments short, helpful, and friendly so a curious 10-year-old can read them. Explain *why*, not obvious syntax.
+
+## 2. Architecture & UI Consistency
+
+- **React Presenter Pattern:** Every interactive component splits its pure JSX View (`Foo.tsx`) from its sibling Presenter hook (`Foo.presenter.ts` exporting `usePresenter`). See `react-presenter-pattern`.
+- **Monochrome UI Icons:** All UI control icons live in `src/components/icons/` using `IconBase` (`fill="none"`, `stroke="currentColor"`). Do not scatter inline SVGs or colored emojis in HUD/drawer/control buttons; reuse or add an icon in `src/components/icons/index.tsx`.
+- **Bilingual (`en` + `pt-BR`):** Keep all user-facing strings in `src/robot/i18n.ts` (or presenter `isPt` pairs) so English and Brazilian Portuguese stay in sync.
+- **Keep edits focused:** Don't reformat unrelated lines or rewrite working code outside your task scope.
+
+## 3. Lint & Verify Every Change
+
+After adding or changing code:
+1. Run ESLint to catch style, TypeScript, and React Hooks issues:
+   ```bash
+   npm run lint
+   ```
+   (Use `npm run lint:fix` for safe auto-fixes.)
+2. Run the full project check suite (file hygiene, BLE parity, ESLint, `tsc --noEmit`, `vitest run`, and `vite build`):
+   ```bash
+   python3 scripts/check.py
+   ```
+3. Fix every lint error before finishing — never disable ESLint rules with `eslint-disable` unless there is a documented, unavoidable reason.

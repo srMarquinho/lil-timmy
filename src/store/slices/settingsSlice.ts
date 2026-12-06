@@ -1,0 +1,151 @@
+// Settings slice: drawer visibility, language, face style/expressions,
+// voice presets, pitch preview, audio cache, and robot profile fields.
+
+import { EXPRESSION_META, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
+import type { Language } from "../../types.ts";
+import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
+
+export type SettingsSlice = Pick<
+  RobotStoreState,
+  | "settings"
+  | "drawerOpen"
+  | "availableSystemVoices"
+  | "cacheStats"
+  | "refreshCacheStats"
+  | "clearVoiceCache"
+  | "openSettings"
+  | "closeSettings"
+  | "toggleLanguage"
+  | "changeLanguage"
+  | "selectExpression"
+  | "selectVoice"
+  | "changeFaceStyle"
+  | "changeSystemVoice"
+  | "changePitchBoost"
+  | "toggleAiVoice"
+  | "retryAiVoice"
+  | "updateName"
+  | "updateOwnerName"
+  | "updateEyeColor"
+  | "updateApiKey"
+>;
+
+export function createSettingsSlice(
+  set: StoreSet,
+  get: StoreGet,
+  ctx: RobotStoreContext
+): SettingsSlice {
+  const { initialSettings, voice, applySettings } = ctx;
+  let pitchPreviewTimer: number | null = null;
+
+  const speakCurrentVoiceSample = (lang: Language, voicePreset: string) => {
+    const meta = getVoicePresetMeta(voicePreset);
+    const line = lang === "pt" ? meta.samplePt : meta.sampleEn;
+    get().say(line, "happy");
+  };
+
+  return {
+    settings: initialSettings,
+    drawerOpen: false,
+    availableSystemVoices: voice.getAvailableVoices(initialSettings.language),
+    cacheStats: null,
+
+    refreshCacheStats: async () => {
+      const stats = await voice.getCacheStats();
+      set({ cacheStats: stats });
+    },
+
+    clearVoiceCache: async () => {
+      await voice.clearAudioCache();
+      const stats = await voice.getCacheStats();
+      set({ cacheStats: stats });
+    },
+
+    openSettings: () => set({ drawerOpen: true }),
+    closeSettings: () => set({ drawerOpen: false }),
+
+    toggleLanguage: () => {
+      const next: Language = get().settings.language === "pt" ? "en" : "pt";
+      void get().runCommand({ action: "lang", arg: next });
+    },
+
+    changeLanguage: (lang) => {
+      void get().runCommand({ action: "lang", arg: lang });
+    },
+
+    selectExpression: (exp) => {
+      const meta = EXPRESSION_META[exp];
+      const label = get().settings.language === "pt" ? meta.pt : meta.en;
+      ctx.setExpression(exp, { speechText: `${meta.emoji} ${label}` });
+    },
+
+    selectVoice: (preset) => {
+      void get().runCommand({ action: "voice", arg: preset });
+    },
+
+    changeFaceStyle: (style) => {
+      void get().runCommand({ action: "face_style", arg: style });
+    },
+
+    changeSystemVoice: (voiceURI) => {
+      const lang = get().settings.language;
+      const nextSettings = applySettings((prev) => ({
+        ...prev,
+        systemVoice: { ...prev.systemVoice, [lang]: voiceURI },
+      }));
+      const match = get().availableSystemVoices.find((v) => v.voiceURI === voiceURI);
+      const chosenName = match ? match.name : lang === "pt" ? "Automática" : "Auto";
+      const msg = STRINGS[lang].speakerVoiceChanged(chosenName);
+      const aiVoiceActive =
+        nextSettings.aiVoiceEnabled && Boolean(nextSettings.geminiApiKey.trim());
+      if (aiVoiceActive) {
+        set({ speechText: msg });
+      } else {
+        get().say(msg, "happy");
+      }
+    },
+
+    changePitchBoost: (boost) => {
+      applySettings((prev) => ({ ...prev, voicePitchBoost: boost }));
+      if (pitchPreviewTimer !== null) {
+        window.clearTimeout(pitchPreviewTimer);
+      }
+      pitchPreviewTimer = window.setTimeout(() => {
+        pitchPreviewTimer = null;
+        const { language: lang, voicePreset } = get().settings;
+        speakCurrentVoiceSample(lang, voicePreset);
+      }, 450);
+    },
+
+    toggleAiVoice: (enabled) => {
+      const lang = get().settings.language;
+      const nextSettings = applySettings((prev) => ({ ...prev, aiVoiceEnabled: enabled }));
+      speakCurrentVoiceSample(lang, nextSettings.voicePreset);
+    },
+
+    retryAiVoice: () => {
+      voice.clearRateLimitCooldown();
+      set({ brainQuotaExhausted: false });
+      const { language: lang, voicePreset } = get().settings;
+      speakCurrentVoiceSample(lang, voicePreset);
+    },
+
+    updateName: (name) => {
+      applySettings((prev) => ({ ...prev, robotName: name.trim() || "Lil Timmy" }));
+    },
+
+    updateOwnerName: (owner) => {
+      applySettings((prev) => ({ ...prev, ownerName: owner.trim() || "Alex" }));
+    },
+
+    updateEyeColor: (eyeColor) => {
+      applySettings((prev) => ({ ...prev, eyeColor }));
+    },
+
+    updateApiKey: (geminiApiKey) => {
+      applySettings((prev) => ({ ...prev, geminiApiKey }));
+      set({ brainQuotaExhausted: false });
+      ctx.scheduleExpressionReset();
+    },
+  };
+}

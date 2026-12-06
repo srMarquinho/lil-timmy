@@ -1,0 +1,28 @@
+---
+name: debug-robot
+description: >-
+  Troubleshoot Pixel 4 Chrome mic/camera/Web Bluetooth issues, EN/PT-BR voices,
+  LEGO tank Geekservo direction, or table-edge cliff sensor calibration. Use
+  when something on the robot misbehaves.
+---
+
+# Debug the Robot
+
+Stay cheerful — every real robot builder hits bugs! Test one piece at a time.
+
+## Quick Diagnostics
+
+1. **Run the automated check first:**
+   `python3 scripts/check.py`
+2. **Check the problem area:**
+   - **Camera, mic, or Bluetooth blocked on Pixel 4:** Chrome requires `https://` OR `http://localhost:...` (not `file://` and not plain `http://192.168...`). Use `adb reverse tcp:5173 tcp:5173` with `npm run dev`, or serve `dist/` in Termux on `http://localhost:8000`.
+   - **Web Bluetooth doesn't find `HomemadeRobot`:** Make sure Android **Bluetooth** and **Location** are enabled for Chrome, the ESP32 is powered, and the Serial Monitor says `Advertising BLE as 'HomemadeRobot'`.
+   - **No Portuguese voice / wrong accent:** On Android Pixel 4, open **Settings → System → Languages / Text-to-speech output** and make sure Google Speech Recognition & Synthesis has **Portuguese (Brazil)** downloaded.
+   - **Tank spins instead of driving straight (or drives backward):** Unplug power and swap the two wires on the backward motor (or swap its two pin numbers in `robot_body.ino`).
+   - **Table-edge sensor always says `EDGE!` or never stops:**
+     - Run `TEST` in Arduino Serial Monitor (`115200` baud).
+     - Adjust the blue screw on the IR sensor until LED is **ON** over the table and **OFF** over thin air.
+     - If `table` and `EDGE!` are inverted, flip `CLIFF_ACTIVE_HIGH` (`true` ↔ `false`) in `robot_body.ino`.
+     - Remember matte black tables absorb IR light!
+   - **3-pin 360° Geekservo slowly creeps on STOP:** Tune the `1500.0f` center pulse microsecond value slightly in `setTrackSpeed()` in `robot_body.ino`.
+3. **Validate:** Re-run `python3 scripts/check.py` after any code change.

@@ -1,0 +1,122 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  DEFAULT_CONFIG,
+  STORAGE_KEY,
+  buildGeminiEndpoint,
+  loadSettings,
+  normalizeApiKey,
+} from "../config.ts";
+
+describe("Face style defaults and safe config loading", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("defaults to Cozmo Glow with the original cyan and midnight navy colors", () => {
+    expect(DEFAULT_CONFIG.faceStyle).toBe("cozmo");
+    expect(DEFAULT_CONFIG.eyeColor).toBe("#50d2ff");
+    expect(DEFAULT_CONFIG.bgColor).toBe("#121622");
+  });
+
+  it("normalizes quoted API keys and builds Gemini endpoints", () => {
+    expect(normalizeApiKey('  "AQ.Ab8RN6TestKey"  ')).toBe("AQ.Ab8RN6TestKey");
+
+    const aqEndpoint = buildGeminiEndpoint("gemini-3.5-flash-lite", '"AQ.Ab8RN6TestKey"');
+    expect(aqEndpoint.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=AQ.Ab8RN6TestKey"
+    );
+    expect(aqEndpoint.headers["x-goog-api-key"]).toBeUndefined();
+
+    const aiStudioEndpoint = buildGeminiEndpoint("gemini-3.5-flash-lite", "AIzaSyFakeKey");
+    expect(aiStudioEndpoint.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=AIzaSyFakeKey"
+    );
+  });
+
+  it("falls back to cozmo when saved settings omit or invalidate faceStyle", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+    });
+
+    store.set(STORAGE_KEY, JSON.stringify({ robotName: "Timmy" }));
+    expect(loadSettings().faceStyle).toBe("cozmo");
+
+    store.set(STORAGE_KEY, JSON.stringify({ faceStyle: "not_a_real_style" }));
+    expect(loadSettings().faceStyle).toBe("cozmo");
+
+    store.set(STORAGE_KEY, JSON.stringify({ faceStyle: "pixel" }));
+    expect(loadSettings().faceStyle).toBe("pixel");
+  });
+
+  it("uses VITE_GEMINI_API_KEY as a fallback unless overridden in localStorage", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+    });
+    vi.stubEnv("VITE_GEMINI_API_KEY", "test-env-key");
+
+    expect(loadSettings().geminiApiKey).toBe("test-env-key");
+
+    store.set(STORAGE_KEY, JSON.stringify({ geminiApiKey: "" }));
+    expect(loadSettings().geminiApiKey).toBe("test-env-key");
+
+    store.set(STORAGE_KEY, JSON.stringify({ geminiApiKey: "custom-local-key" }));
+    expect(loadSettings().geminiApiKey).toBe("custom-local-key");
+  });
+
+  it("merges all 22 default voice presets, validates voicePreset, and merges systemVoice", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+    });
+
+    expect(DEFAULT_CONFIG.geminiModel).toBe("gemini-3.5-flash-lite");
+
+    store.set(
+      STORAGE_KEY,
+      JSON.stringify({
+        geminiModel: "gemini-2.5-flash",
+        voicePreset: "deleted_voice",
+        voicePresets: {
+          normal: { pitch: 1.9, rate: 1.9 },
+          robot: { pitch: 0.72, rate: 0.92 },
+          my_custom_voice: { pitch: 1.3, rate: 1.1 },
+        },
+        systemVoice: { en: "my-en-voice" },
+      })
+    );
+
+    const loaded = loadSettings();
+    expect(loaded.geminiModel).toBe("gemini-3.5-flash-lite");
+    expect(Object.keys(loaded.voicePresets)).toHaveLength(23);
+    expect(loaded.voicePresets.normal.pitch).toBe(DEFAULT_CONFIG.voicePresets.normal.pitch);
+    expect(loaded.voicePresets.normal.geminiVoice).toBe("Puck");
+    expect(loaded.voicePresets.robot.geminiVoice).toBe("Puck");
+    expect(loaded.voicePresets.robot.audioFx?.metallic).toBe(true);
+    expect(loaded.voicePresets.helium.audioFx?.pitchShift).toBe(1.76);
+    expect(loaded.voicePresets.my_custom_voice).toEqual({ pitch: 1.3, rate: 1.1 });
+    expect(loaded.aiVoiceEnabled).toBe(true);
+    expect(loaded.voicePitchBoost).toBe(1.0);
+    expect(loaded.voicePreset).toBe("normal");
+    expect(loaded.systemVoice).toEqual({ en: "my-en-voice", pt: "" });
+
+    store.set(
+      STORAGE_KEY,
+      JSON.stringify({ voicePreset: "dino", aiVoiceEnabled: false, voicePitchBoost: 5 })
+    );
+    expect(loadSettings().voicePreset).toBe("dino");
+    expect(loadSettings().aiVoiceEnabled).toBe(false);
+    expect(loadSettings().voicePitchBoost).toBe(1.4);
+  });
+});
