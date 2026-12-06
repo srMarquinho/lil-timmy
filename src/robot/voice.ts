@@ -2,7 +2,14 @@
 // 1. Expressive AI character voices via Gemini TTS (when API key + AI Voice are enabled)
 // 2. Smart natural-voice browser fallback (avoiding robotic novelty OS voices like Albert!)
 
-import type { Language, RobotSettings, VoiceAudioFx } from "../types.ts";
+import type {
+  FetchSegmentResult,
+  Language,
+  QueuedAudioSegment,
+  RawAudio,
+  RobotSettings,
+  VoiceAudioFx,
+} from "../types.ts";
 import { buildGeminiEndpoint } from "./config.ts";
 import {
   PersistentVoiceCache,
@@ -257,23 +264,6 @@ function base64ToBytes(b64: string): Uint8Array {
     out[i] = bin.charCodeAt(i);
   }
   return out;
-}
-
-interface RawAudio {
-  samples: Float32Array;
-  sampleRate: number;
-}
-
-type FetchSegmentResult =
-  | { ok: true; rawAudio: RawAudio | null }
-  | { ok: false; err: unknown };
-
-interface QueuedAudioSegment {
-  text: string;
-  lang: Language;
-  alternatives?: string[];
-  onFallbackText?: (text: string) => void;
-  promise?: Promise<FetchSegmentResult>;
 }
 
 export class Voice {
