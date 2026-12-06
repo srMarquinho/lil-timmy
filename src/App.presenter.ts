@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useRobotStore } from "./store/useRobotStore.ts";
+import { PET_SHORTCUT_BY_KEY } from "./utils/shortcuts.ts";
 
 export function usePresenter() {
   const drawerOpen = useRobotStore((s) => s.drawerOpen);
@@ -32,12 +33,8 @@ export function usePresenter() {
       if (tag === "INPUT" || tag === "SELECT") return;
       const key = ev.key.toLowerCase();
       const { pet, simEdge, toggleLanguage } = useRobotStore.getState();
-      if (key === "1") pet("head");
-      else if (key === "2") pet("left_cheek");
-      else if (key === "3") pet("right_cheek");
-      else if (key === "4") pet("back");
-      else if (key === "5") pet("stroke");
-      else if (key === "6") pet("double_tap");
+      const petSpot = PET_SHORTCUT_BY_KEY[key];
+      if (petSpot) pet(petSpot);
       else if (key === "e") simEdge();
       else if (key === "l") toggleLanguage();
     };

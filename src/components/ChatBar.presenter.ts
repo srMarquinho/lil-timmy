@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { EXPRESSIONS, EXPRESSION_META, STRINGS, getVoicePresetMeta, pickRandom } from "../robot/i18n.ts";
 import { useRobotStore } from "../store/useRobotStore.ts";
+import { CHAT_BAR_LABELS } from "../utils/uiLabels.ts";
+import { getVoiceStatusKind } from "../utils/voiceDisplay.ts";
 
 export function usePresenter() {
   const language = useRobotStore((s) => s.settings.language);
@@ -67,14 +69,8 @@ export function usePresenter() {
     };
   });
 
-  const voiceStatusKind =
-    voiceState.source === "browser-fallback"
-      ? "fallback"
-      : voiceState.source === "ai-cache"
-        ? "cache"
-        : voiceState.source === "ai-live"
-          ? "ai"
-          : "browser";
+  const voiceStatusKind = getVoiceStatusKind(voiceState.source);
+  const labels = CHAT_BAR_LABELS[language];
 
   return {
     draft,
@@ -85,12 +81,7 @@ export function usePresenter() {
     speechText,
     placeholder: strings.placeholder,
     sendLabel: strings.send,
-    facesAriaLabel: isPt ? "Expressões do rosto" : "Face expressions",
-    voicesAriaLabel: isPt ? "Vozes do robô" : "Robot voices",
-    facesTitle: isPt ? "Caras" : "Faces",
-    voicesTitle: isPt ? "Vozes" : "Voices",
-    randomTitle: isPt ? "Aleatório" : "Random",
-    randomLabel: isPt ? "aleatório" : "random",
+    ...labels,
     expressionItems,
     voiceItems,
     handleSubmit,

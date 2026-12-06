@@ -1,8 +1,13 @@
 import { STRINGS } from "../robot/i18n.ts";
 import { useRobotStore } from "../store/useRobotStore.ts";
-import type { Language, VoiceFallbackReason, VoiceState } from "../types.ts";
+import type { Language, VoiceState } from "../types.ts";
+import {
+  formatFallbackReason,
+  VOICE_BADGE_LABELS,
+  type VoiceStatusKind,
+} from "../utils/voiceDisplay.ts";
 
-export type VoiceBadgeKind = "ai" | "cache" | "browser" | "fallback";
+export type VoiceBadgeKind = VoiceStatusKind;
 
 export interface VoiceBadgeDisplay {
   kind: VoiceBadgeKind;
@@ -19,32 +24,20 @@ export function getMicButtonDisplay(isListening: boolean, language: Language) {
   };
 }
 
-function formatFallbackReason(reason: VoiceFallbackReason | undefined, isPt: boolean): string {
-  switch (reason) {
-    case "quota":
-      return isPt ? "limite do Gemini atingido" : "Gemini quota cooling down";
-    case "offline":
-      return isPt ? "sem internet" : "offline";
-    case "audio-unavailable":
-      return isPt ? "áudio do navegador indisponível" : "Web Audio unavailable";
-    default:
-      return isPt ? "erro temporário na voz IA" : "temporary AI voice error";
-  }
-}
-
 export function getVoiceBadgeDisplay(
   voiceState: VoiceState,
   aiVoiceConfigured: boolean,
   language: Language
 ): VoiceBadgeDisplay {
   const isPt = language === "pt";
+  const badgeLabels = VOICE_BADGE_LABELS[language];
 
   if (voiceState.source === "browser-fallback") {
-    const reason = formatFallbackReason(voiceState.fallbackReason, isPt);
+    const reason = formatFallbackReason(voiceState.fallbackReason, language);
     const voiceInfo = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
     return {
       kind: "fallback",
-      label: isPt ? "Voz Reserva" : "Fallback",
+      label: badgeLabels.fallback,
       title: isPt
         ? `Usando voz do navegador${voiceInfo} — ${reason}. Clique para abrir ajustes.`
         : `Using browser fallback voice${voiceInfo} — ${reason}. Click to open settings.`,
@@ -54,7 +47,7 @@ export function getVoiceBadgeDisplay(
   if (voiceState.source === "ai-cache") {
     return {
       kind: "cache",
-      label: isPt ? "IA · Cache" : "AI · Cached",
+      label: badgeLabels.cache,
       title: isPt
         ? `Voz Gemini IA salva em cache (${voiceState.voiceLabel}). Clique para abrir ajustes.`
         : `Cached Gemini AI voice (${voiceState.voiceLabel}). Click to open settings.`,
@@ -65,7 +58,7 @@ export function getVoiceBadgeDisplay(
     const detail = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
     return {
       kind: "ai",
-      label: isPt ? "Voz IA" : "AI Voice",
+      label: badgeLabels.ai,
       title: isPt
         ? `Voz Natural Gemini IA ativa${detail}. Clique para abrir ajustes.`
         : `Gemini AI Natural Voice active${detail}. Click to open settings.`,
@@ -75,7 +68,7 @@ export function getVoiceBadgeDisplay(
   const detail = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
   return {
     kind: "browser",
-    label: isPt ? "Navegador" : "Browser",
+    label: badgeLabels.browser,
     title: isPt
       ? `Usando voz do navegador${detail}. Clique para abrir ajustes.`
       : `Using browser voice${detail}. Click to open settings.`,

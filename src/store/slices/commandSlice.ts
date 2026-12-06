@@ -3,6 +3,7 @@
 
 import { FACE_STYLE_LABELS, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
 import type { BleMoveCommand } from "../../types.ts";
+import { QUICK_CHIP_PROMPTS } from "../../utils/uiLabels.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
 const MOVE_TO_BLE: Record<
@@ -112,11 +113,7 @@ export function createCommandSlice(
 
     quickChip: (chip) => {
       const lang = get().settings.language;
-      if (chip === "dance") {
-        void get().submitText(lang === "pt" ? "dança" : "dance");
-      } else if (chip === "joke") {
-        void get().submitText(lang === "pt" ? "conta uma piada" : "tell me a joke");
-      }
+      void get().submitText(QUICK_CHIP_PROMPTS[lang][chip]);
     },
 
     simEdge: () => {

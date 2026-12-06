@@ -38,6 +38,10 @@ robot together, in small steps. Assume the kid may be reading your answers.
   ESP32 must poll the cliff sensors (`CLIFF_ACTIVE_HIGH`) and brake immediately.
 - **Simulation mode must keep working** in a browser on any laptop or phone
   without ESP32 hardware connected.
+- **Prefer lookup objects in `src/utils/`:** Put static mappings (such as status
+  kinds, keyboard shortcuts, error-key maps, and bilingual `en`/`pt` UI labels)
+  into typed lookup objects in `src/utils/` instead of chained ternaries,
+  `if / else if` chains, or `switch` statements inside presenters or store slices.
 - Keep TypeScript, React, & Arduino comments friendly so the kid can read them.
 - After changes, run `python3 scripts/check.py` (BLE parity, `eslint`, `tsc --noEmit`, `vitest run`, and `vite build`).
 

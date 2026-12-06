@@ -4,6 +4,7 @@
 import { classifyBleError } from "../../robot/ble.ts";
 import { requestMicPermission as promptMicPermission } from "../../robot/ears.ts";
 import { STRINGS } from "../../robot/i18n.ts";
+import { BLE_ERROR_STRING_KEY } from "../../utils/uiLabels.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
 export type HardwareSlice = Pick<
@@ -60,13 +61,7 @@ export function createHardwareSlice(
       } catch (err) {
         const strings = STRINGS[get().settings.language];
         const kind = classifyBleError(err);
-        const speechText =
-          kind === "cancelled"
-            ? strings.bleCancelled
-            : kind === "unsupported"
-              ? strings.bleUnsupported
-              : strings.bleFailed;
-        set({ speechText });
+        set({ speechText: strings[BLE_ERROR_STRING_KEY[kind]] });
       }
     },
 
