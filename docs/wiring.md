@@ -49,7 +49,7 @@ Set `#define MOTOR_MODE MOTOR_MODE_SERVO360` at the top of `robot_body.ino`:
 
 ## 2. Table-Edge (Cliff) IR Sensors (`TCRT5000` / `FC-51`) — **3.3 V ONLY!**
 
-Think of IR edge sensors as **tiny invisible flashlights pointing down at the table**.
+Think of IR edge sensors as **tiny invisible torches pointing down at the table**.
 When the table is underneath, the light bounces back! When a corner reaches empty air,
 the bounce disappears — and the ESP32 hits the brakes in **10 milliseconds**.
 

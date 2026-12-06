@@ -1,7 +1,7 @@
-// Shared LEGO-compatible dimensions (in millimeters) for Anycubic Kobra 1 PLA prints.
+// Shared LEGO-compatible dimensions (in millimetres) for Anycubic Kobra 1 PLA prints.
 // Adjust FIT_TOL if pins/axles feel too tight or too loose on your printer!
 
-LEGO_PITCH      = 8.0;    // Distance from center of one stud/hole to the next
+LEGO_PITCH      = 8.0;    // Distance from centre of one stud/hole to the next
 LEGO_UNIT_H     = 3.2;    // Height of one LEGO plate (3 plates = 1 brick = 9.6 mm)
 LEGO_BEAM_W     = 7.8;    // Width/height of a standard Technic beam
 LEGO_STUD_D     = 4.8;    // Official stud diameter

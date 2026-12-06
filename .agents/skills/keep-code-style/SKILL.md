@@ -26,7 +26,7 @@ Before editing or adding files, read a neighboring file of the same kind and fol
 ## 2. Architecture & UI Consistency
 
 - **React Presenter Pattern:** Every interactive component splits its pure JSX View (`Foo.tsx`) from its sibling Presenter hook (`Foo.presenter.ts` exporting `usePresenter`). See `react-presenter-pattern`.
-- **Monochrome UI Icons:** All UI control icons live in `src/components/icons/` using `IconBase` (`fill="none"`, `stroke="currentColor"`). Do not scatter inline SVGs or colored emojis in HUD/drawer/control buttons; reuse or add an icon in `src/components/icons/index.tsx`.
+- **Monochrome UI Icons:** All UI control icons live in `src/components/icons/` using `IconBase` (`fill="none"`, `stroke="currentColor"`). Do not scatter inline SVGs or coloured emojis in HUD/drawer/control buttons; reuse or add an icon in `src/components/icons/index.tsx`.
 - **Bilingual (`en` + `pt-BR`):** Keep all user-facing strings in `src/robot/i18n.ts` (or presenter `isPt` pairs) so English and Brazilian Portuguese stay in sync.
 - **Keep edits focused:** Don't reformat unrelated lines or rewrite working code outside your task scope.
 

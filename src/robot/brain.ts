@@ -1,5 +1,5 @@
 // Child-safe bilingual AI brain: Gemini REST API (when user adds a key in Settings)
-// + fun offline buddy (jokes, science facts, math, greetings in EN & PT-BR).
+// + fun offline buddy (jokes, science facts, maths, greetings in EN & PT-BR).
 
 import type { Language, RobotSettings } from "../types.ts";
 import { normalizeText } from "./commands.ts";
@@ -138,7 +138,7 @@ export class Brain {
     const style = this.settings.personality.style;
     const languageLine = isPt
       ? "ALWAYS reply in friendly, informal Brazilian Portuguese (português do Brasil)."
-      : "ALWAYS reply in friendly, informal English.";
+      : "ALWAYS reply in friendly, informal British English, using metric units and British pounds (£) when relevant.";
     const isOwner = currentPerson?.trim().toLowerCase() === owner.toLowerCase();
     const personNote = currentPerson
       ? isOwner

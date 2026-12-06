@@ -17,7 +17,7 @@ Whenever you add or change a feature, add Vitest unit tests that verify:
 - **Happy path:** The feature works as expected with normal inputs.
 - **Bilingual (`en` + `pt-BR`) support:** User-facing commands, labels, voice presets, and reactions work in both English and Brazilian Portuguese (including accented and unaccented Portuguese where relevant).
 - **Edge cases & fallbacks:** Blank inputs, missing API keys, network errors, invalid values, or offline/simulation mode fail gracefully.
-- **No regressions to existing behavior:** Similar commands or states (for example, `face` vs `face_style` vs `voice`) still parse and behave correctly.
+- **No regressions to existing behaviour:** Similar commands or states (for example, `face` vs `face_style` vs `voice`) still parse and behave correctly.
 
 ## 2. Regression Tests for Bug Fixes (Red -> Green)
 

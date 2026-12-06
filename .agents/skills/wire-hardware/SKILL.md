@@ -20,6 +20,6 @@ Always put safety first — explain *why* each wire goes where it does using sim
 ## Steps
 
 1. Read [docs/wiring.md](../../../docs/wiring.md) and [firmware/robot_body/robot_body.ino](../../../firmware/robot_body/robot_body.ino) to confirm pins and motor mode (`MOTOR_MODE_DRV8833` vs `MOTOR_MODE_SERVO360`).
-2. Remind not to buy Gray 270° Geekservos for tank wheels (those are for waving arms only).
+2. Remind not to buy Grey 270° Geekservos for tank wheels (those are for waving arms only).
 3. Double-check **shared GND** between AA battery pack (−), DRV8833, and ESP32.
 4. **Validate:** After plugging in USB only (motors still switched off!), open Serial Monitor at `115200` baud and type `TEST` to verify all 3 cliff sensors over a book edge before doing a table-edge drive test with Dad ready to catch.

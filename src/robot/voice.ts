@@ -1,4 +1,4 @@
-// Bilingual (en-US & pt-BR) voice synthesis:
+// Bilingual (en-GB & pt-BR) voice synthesis:
 // 1. Expressive AI character voices via Gemini TTS (when API key + AI Voice are enabled)
 // 2. Smart natural-voice browser fallback (avoiding robotic novelty OS voices like Albert!)
 
@@ -76,6 +76,13 @@ const PREMIUM_VOICE_KEYWORDS = [
 ];
 
 const BRIGHT_HUMAN_OS_VOICE_KEYWORDS = [
+  "serena",
+  "kate",
+  "martha",
+  "stephanie",
+  "libby",
+  "amy",
+  "emma",
   "samantha",
   "ava",
   "allison",
@@ -105,7 +112,7 @@ export function scoreBrowserVoice(
 ): number {
   const name = voice.name.toLowerCase();
   const vLang = voice.lang.toLowerCase();
-  const target = lang === "pt" ? "pt-br" : "en-us";
+  const target = lang === "pt" ? "pt-br" : "en-gb";
   let score = 0;
 
   if (ROBOTIC_VOICE_KEYWORDS.some((kw) => name.includes(kw))) {
@@ -152,7 +159,8 @@ export function decodePcm16ToFloat32(bytes: Uint8Array): Float32Array {
 }
 
 export function buildGeminiTtsPrompt(text: string, lang: Language, stylePrompt: string): string {
-  const langLabel = lang === "pt" ? "Brazilian Portuguese (português do Brasil)" : "English";
+  const langLabel =
+    lang === "pt" ? "Brazilian Portuguese (português do Brasil)" : "British English";
   return [
     "Synthesize expressive cartoon speech exclusively for the transcript below. Do NOT read the audio profile or director's notes aloud.",
     "",
@@ -1146,7 +1154,7 @@ export class Voice {
     if (expectedToken !== this.speakToken) return;
 
     const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = lang === "pt" ? "pt-BR" : "en-US";
+    utter.lang = lang === "pt" ? "pt-BR" : "en-GB";
 
     const voiceObj = this._pickVoice(lang);
     if (voiceObj) utter.voice = voiceObj;
@@ -1161,7 +1169,7 @@ export class Voice {
     utter.rate = preset?.rate ?? 1.0;
     utter.volume = preset?.volume ?? 1.0;
 
-    const voiceLabel = voiceObj?.name ?? (lang === "pt" ? "pt-BR" : "en-US");
+    const voiceLabel = voiceObj?.name ?? (lang === "pt" ? "pt-BR" : "en-GB");
     this._setStatus(
       fallbackReason
         ? `📱 Browser (${voiceLabel}) — fallback: ${fallbackReason}`

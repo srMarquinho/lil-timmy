@@ -9,7 +9,7 @@ Each mission ends with something that works! Tick the boxes as you go.
 **Goal:** Draw a blueprint so we know what our LEGO tank robot looks like and who it is.
 
 - [ ] 🧒 Draw the robot from the front and the side (wide Pixel 4 face on top, LEGO tank tracks on the bottom!)
-- [ ] 🧒 Pick a name (named `Lil Timmy`!) and choose an eye color!
+- [ ] 🧒 Pick a name (named `Lil Timmy`!) and choose an eye colour!
 - [ ] 🧒 Pick its ears/antennas for the 3D-printed Pixel 4 helmet (cat ears, space antennas, or smooth)
 - [ ] 🧒 Write 3 things your robot loves (dinosaurs? rockets? futebol?)
 - [x] 👨 Create a GitHub repo (`srMarquinho/lil-timmy`) and push this project
@@ -54,11 +54,11 @@ Each mission ends with something that works! Tick the boxes as you go.
 
 ---
 
-## Mission 4 — Recognize family faces 👀
+## Mission 4 — Recognise family faces 👀
 **Goal:** The Pixel 4 front camera spots who is talking to it.
 
 - [ ] 🤝 Open `⚙️ Settings → Family Faces`, allow camera access, type a name, and tap **Save Face** 3–4 times from slightly different angles
-- [ ] 🤝 Enroll everyone in the family!
+- [ ] 🤝 Enrol everyone in the family!
 - [ ] 🧒 Walk in front of the Pixel 4 and ask `"who am I?"` or `"quem sou eu?"`
 
 **Done when:** the robot greets each family member by name!
@@ -110,7 +110,7 @@ Each mission ends with something that works! Tick the boxes as you go.
 Pick whatever sounds most fun next:
 
 - [ ] 👨 Wire 2× TTP223 touch sensors (3.3 V) to the LEGO back/side (`GPIO 26` & `27`) for extra petting spots
-- [ ] 🤝 Add a **Gray 270° Geekservo** on an unused GPIO pin for waving LEGO Technic arms!
+- [ ] 🤝 Add a **Grey 270° Geekservo** on an unused GPIO pin for waving LEGO Technic arms!
 - [ ] 🧒 Invent a brand-new bilingual voice trick in `src/robot/commands.ts` + `src/robot/i18n.ts`
 - [ ] 🧒 Teach the robot a "Simon Says" / "O Mestre Mandou" game
 - [ ] 🧒 Add a bedtime story mode in Portuguese & English

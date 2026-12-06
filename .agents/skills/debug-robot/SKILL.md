@@ -24,5 +24,5 @@ Stay cheerful — every real robot builder hits bugs! Test one piece at a time.
      - Adjust the blue screw on the IR sensor until LED is **ON** over the table and **OFF** over thin air.
      - If `table` and `EDGE!` are inverted, flip `CLIFF_ACTIVE_HIGH` (`true` ↔ `false`) in `robot_body.ino`.
      - Remember matte black tables absorb IR light!
-   - **3-pin 360° Geekservo slowly creeps on STOP:** Tune the `1500.0f` center pulse microsecond value slightly in `setTrackSpeed()` in `robot_body.ino`.
+   - **3-pin 360° Geekservo slowly creeps on STOP:** Tune the `1500.0f` centre pulse microsecond value slightly in `setTrackSpeed()` in `robot_body.ino`.
 3. **Validate:** Re-run `python3 scripts/check.py` after any code change.

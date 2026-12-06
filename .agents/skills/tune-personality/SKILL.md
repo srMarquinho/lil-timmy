@@ -1,21 +1,21 @@
 ---
 name: tune-personality
 description: >-
-  Customize the robot's name, interests, speaking style, voice presets, or
+  Customise the robot's name, interests, speaking style, voice presets, or
   bilingual offline jokes/facts while preserving strict child-safety guardrails.
   Use when changing how the robot talks or sounds.
 ---
 
 # Tune Robot Personality & Voice
 
-Help the 10-year-old customize their bilingual robot buddy safely.
+Help the 10-year-old customise their bilingual robot buddy safely.
 
 ## Steps
 
 1. Inspect [src/robot/config.ts](../../../src/robot/config.ts) (`robotName`, `personality`, `voicePresets`), [src/robot/i18n.ts](../../../src/robot/i18n.ts) (`OFFLINE_JOKES`, `OFFLINE_FACTS`, `TOUCH_REACTIONS`), and [src/robot/brain.ts](../../../src/robot/brain.ts).
-2. Let the kid customize:
-   - Default robot name & eye color (`DEFAULT_CONFIG`)
-   - Favorite topics (`likes` in English and `likesPt` in Brazilian Portuguese)
+2. Let the kid customise:
+   - Default robot name & eye colour (`DEFAULT_CONFIG`)
+   - Favourite topics (`likes` in English and `likesPt` in Brazilian Portuguese)
    - New voice presets in `voicePresets` (`pitch` 0.1–2.0, `rate` 0.5–2.0) — also add PT-BR/EN aliases in `src/robot/commands.ts` if desired
    - New jokes or fun science facts in both `en` and `pt` in `src/robot/i18n.ts`
 3. **Safety guardrail check (mandatory):**

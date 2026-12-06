@@ -9,7 +9,7 @@ robot together, in small steps. Assume the kid may be reading your answers.
   analogies ("the motor driver is like a traffic cop for electricity").
 - When planning work, split tasks into **🧒 Kid jobs** and **👨 Dad jobs**.
   Kid jobs: designing, drawing blueprints, choosing names/voices/expressions,
-  LEGO tank building, testing on the Pixel 4, measuring with a ruler/calipers.
+  LEGO tank building, testing on the Pixel 4, measuring with a ruler/callipers.
   Dad jobs: soldering, power/wiring checks, flashing the ESP32, API keys.
 - Celebrate progress. Every step should end with something that visibly works.
 - Keep sessions small: one change at a time, test it, then the next.

@@ -151,7 +151,7 @@ export const EXPRESSION_META: Record<
   shy: { emoji: "😳", en: "shy", pt: "tímido" },
   surprised: { emoji: "😮", en: "surprised", pt: "surpreso" },
   thinking: { emoji: "🤔", en: "thinking", pt: "pensando" },
-  skeptical: { emoji: "🤨", en: "skeptical", pt: "desconfiado" },
+  skeptical: { emoji: "🤨", en: "sceptical", pt: "desconfiado" },
   dizzy: { emoji: "😵‍💫", en: "dizzy", pt: "tonto" },
   scared: { emoji: "😱", en: "scared", pt: "assustado" },
   sad: { emoji: "😢", en: "sad", pt: "triste" },
@@ -481,7 +481,7 @@ export const TOUCH_REACTIONS: Record<Language, Record<TouchSpot, TouchReaction>>
   en: {
     head: { mood: "happy", lines: ["Hehe, hey, that tickles!", "Ooh, nice head pats!", "Whoa, I love head rubs!"] },
     left_cheek: { mood: "happy", lines: ["Aww, awesome cheek scratches!", "My left cheek feels super cozy!"] },
-    right_cheek: { mood: "excited", lines: ["Wheee! Right cheek boop!", "Haha, that's my favorite tickle spot!"] },
+    right_cheek: { mood: "excited", lines: ["Wheee! Right cheek boop!", "Haha, that's my favourite tickle spot!"] },
     back: { mood: "sleepy", lines: ["Mmmm... gentle back rubs make me sleepy.", "Purr... wait, do LEGO tanks purr?"] },
     side: { mood: "happy", lines: ["Hey! That tickles my tank armor!"] },
     love_overload: { mood: "love", lines: ["WHOA! Best pets ever! My heart is totally glowing!"] },
@@ -544,7 +544,7 @@ export const CLIFF_REACTIONS: Record<Language, readonly string[]> = {
 export const OFFLINE_JOKES: Record<Language, readonly string[]> = {
   en: [
     "Why did the robot go on summer vacation? To recharge its batteries!",
-    "What is a robot's favorite snack? Computer chips!",
+    "What is a robot's favourite snack? Computer chips!",
     "Why did the dinosaur cross the road? Because chickens hadn't been invented yet!",
     "What do you call a sleeping dinosaur? A dino-snore!",
     "Why did the robot pet cross the living room? To get gentle strokes from its best friend!",
@@ -567,7 +567,7 @@ export const OFFLINE_FACTS: Record<Language, readonly string[]> = {
     "Octopuses have three hearts and blue blood! Pretty wild, right?",
     "A day on Venus is longer than a whole year on Venus!",
     "LEGO bricks made in 1958 still snap together with brand-new bricks today!",
-    "Honeybees can recognize human faces, just like I am learning to do!",
+    "Honeybees can recognise human faces, just like I am learning to do!",
   ],
   pt: [
     "Polvos têm três corações e sangue azul! Demais, né?",

@@ -31,7 +31,7 @@ const FACE_ALIASES: Record<Exclude<Expression, "talking">, readonly string[]> = 
   silly: ["silly", "goofy", "derpy", "crazy", "maluco", "maluca", "bobo", "boba", "doido", "careta"],
   shy: ["shy", "blush", "embarrassed", "timido", "timida", "vergonha", "envergonhado", "envergonhada"],
   scared: ["scared", "afraid", "spooked", "terrified", "medo", "assustado", "assustada", "apavorado", "susto"],
-  skeptical: ["skeptical", "suspicious", "sus", "desconfiado", "desconfiada", "suspeito"],
+  skeptical: ["skeptical", "sceptical", "suspicious", "sus", "desconfiado", "desconfiada", "suspeito"],
   dead: ["dead", "knockout", "ko", "game over", "fainted", "desmaiado", "nocaute", "sem bateria"],
   money: ["money", "rich", "cash", "dinheiro", "rico", "rica"],
   neutral: ["neutral", "calm", "normal", "neutro", "neutra", "calmo", "calma"],

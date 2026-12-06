@@ -19,8 +19,8 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 | 🫶 React to petting | Tap/pet the Pixel 4 screen (plus optional body touch sensors) | 1 & 8 |
 | 🗣️ Change its voice | Voice presets: `normal`, `robot`, `chipmunk`, `giant`, `whisper` | 2 |
 | 🌍 Bilingual (`EN` + `PT-BR`) | Understands & speaks English and Brazilian Portuguese | 1–7 |
-| 💬 Friendly chats & Q&A | Kid-safe Gemini AI (or built-in offline jokes, facts & math) | 3 |
-| 👀 Recognize faces | Pixel 4 front camera (stored privately on the phone!) | 4 |
+| 💬 Friendly chats & Q&A | Kid-safe Gemini AI (or built-in offline jokes, facts & maths) | 3 |
+| 👀 Recognise faces | Pixel 4 front camera (stored privately on the phone!) | 4 |
 | 🚗 Move around on tank treads | LEGO Technic tank tracks + 2× Geekservos over Bluetooth LE | 5–7 |
 | 🛑 Won't fall off tables | 3× downward IR edge sensors on the ESP32 slam the brakes in 10 ms | 6–7 |
 | 🫡 Follow orders | `"go forward"`, `"dance"`, `"vai pra frente"`, `"cara de surpreso"` | 7 |
@@ -41,7 +41,7 @@ flowchart LR
         Brain["🧠 Kid-Safe AI (Gemini / Offline)"]
     end
     subgraph Body["🧱 LEGO Tank Chassis + ESP32"]
-        ESP["⚡ ESP32 (~$6)"]
+        ESP["⚡ ESP32 (~£5)"]
         Cliff["🛑 3x IR Table-Edge Sensors"]
         Motors["🚗 2x Geekservos + Tank Treads"]
         Touch["🫶 Optional Body Touch Spots"]
@@ -98,7 +98,7 @@ Open **`http://localhost:5173`** in Google Chrome!
 - **Test table-edge safety:** Tap **`🛑 Edge`** (or press **`E`**, or say `"table edge"` / `"beira da mesa"`).
 - **Switch language:** Tap **`🇬🇧 EN` / `🇧🇷 PT`** (or press **`L`**, or say `"fala português"` / `"speak English"`).
 - **Talk or type:** Tap **`🎤`** to speak, or type in the bottom bar.
-- **Customize:** Tap **`⚙️`** for robot name, eye color, voice preset, Gemini API key, family face enrollment, and Bluetooth pairing with the ESP32.
+- **Customise:** Tap **`⚙️`** for robot name, eye colour, voice preset, Gemini API key, family face enrolment, and Bluetooth pairing with the ESP32.
 
 ---
 
@@ -112,23 +112,23 @@ Each mission ends with something that **works and is fun**. Full checklist: [doc
 | 1 | Wake up the face on Pixel 4 / laptop (expressions, petting, edge test) | 📱 / 💻 |
 | 2 | Play with voices (`EN` + `PT-BR`) & invent a custom voice | 📱 / 💻 |
 | 3 | Add a kid-safe AI brain (free Gemini key or offline buddy) | 📱 + optional key |
-| 4 | Teach it to recognize family faces (front camera) | 📱 |
+| 4 | Teach it to recognise family faces (front camera) | 📱 |
 | 5 | Build the LEGO tank chassis & 3D-print the Pixel 4 helmet | 🧱 + 🖨️ Kobra 1 |
-| 6 | Flash the ESP32 sketch, wire Geekservos + 3.3 V table-edge sensors | ⚡ ~$30 parts |
+| 6 | Flash the ESP32 sketch, wire Geekservos + 3.3 V table-edge sensors | ⚡ ~£25 parts |
 | 7 | Pair Pixel 4 ↔ ESP32 over Bluetooth & give voice orders | 🤝 full robot! |
 | 8 | Optional extra body petting spots & waving LEGO arms | 🚀 upgrades |
 
 ---
 
-## 🧰 Parts (~$30 total!)
+## 🧰 Parts (~£25 total!)
 
 You already have the expensive stuff (**Google Pixel 4**, **LEGO**, **Anycubic Kobra 1**)!
 Full list: [docs/parts-list.md](docs/parts-list.md) · Wiring: [docs/wiring.md](docs/wiring.md).
 
-- **ESP32 dev board** (~$6)
-- **2× Red 2-pin Geekservos + DRV8833 driver** (or 3-pin 360° continuous Geekservos) (~$16)
-- **3× IR reflective sensors** (`TCRT5000` / `FC-51`) so it won't fall off tables (~$3)
-- **4× AA battery holder with switch** + jumper wires (~$5)
+- **ESP32 dev board** (~£5)
+- **2× Red 2-pin Geekservos + DRV8833 driver** (or 3-pin 360° continuous Geekservos) (~£13)
+- **3× IR reflective sensors** (`TCRT5000` / `FC-51`) so it won't fall off tables (~£2.50)
+- **4× AA battery holder with switch** + jumper wires (~£5)
 - **LEGO Technic tank tracks + sprockets**
 
 ---
@@ -151,7 +151,7 @@ homemade-ai-robot/
 │   │   ├── FaceCanvas.tsx       #   60 FPS animated eyes, mouth & screen petting
 │   │   ├── TopHud.tsx           #   status pill, EN/PT, mic, BLE & edge buttons
 │   │   ├── ChatBar.tsx          #   speech bubble, chat input & quick chips
-│   │   └── SettingsDrawer.tsx   #   name, eye color, Gemini key, faces & D-pad
+│   │   └── SettingsDrawer.tsx   #   name, eye colour, Gemini key, faces & D-pad
 │   └── robot/                   # Pure TypeScript robot logic & tests
 │       ├── brain.ts             #   kid-safe Gemini AI + bilingual offline buddy
 │       ├── commands.ts          #   EN + PT-BR order parser
@@ -160,7 +160,7 @@ homemade-ai-robot/
 │       ├── ears.ts              #   EN + PT-BR voice recognition
 │       ├── vision.ts            #   private on-device front-camera face recognition
 │       ├── i18n.ts              #   English & Brazilian Portuguese phrases
-│       ├── config.ts            #   default name, colors & voice presets
+│       ├── config.ts            #   default name, colours & voice presets
 │       └── __tests__/           #   Vitest unit tests
 ├── firmware/robot_body/
 │   └── robot_body.ino           # ESP32 Arduino sketch (motors + 100 Hz cliff safety)
@@ -183,7 +183,7 @@ This repo includes **skills** in [`.agents/skills/`](.agents/skills) and rules i
 - *"What's our next mission?"*
 - *"Teach the robot a new Portuguese and English trick when I say..."*
 - *"Help me flash the ESP32 sketch"*
-- *"Design a 3D-printed LEGO arm for a Gray 270° Geekservo"*
+- *"Design a 3D-printed LEGO arm for a Grey 270° Geekservo"*
 - *"Help me wire the table-edge sensors"*
 
 ---
@@ -199,6 +199,6 @@ This repo includes **skills** in [`.agents/skills/`](.agents/skills) and rules i
 
 ---
 
-## 📜 License
+## 📜 Licence
 
 [MIT](LICENSE) — build your own and share what you make!

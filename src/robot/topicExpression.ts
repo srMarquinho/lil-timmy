@@ -75,7 +75,7 @@ export const TOPIC_RULES: readonly TopicRule[] = [
   { moods: ["gamer"], keywords: ["video game", "video games", "gaming", "gamer", "minecraft", "roblox", "fortnite", "nintendo", "playstation", "xbox", "videogame", "jogo", "jogos"] },
   { moods: ["matrix"], keywords: ["computer", "computers", "coding", "code", "hacker", "programming", "internet", "computador", "codigo", "programacao", "programar"] },
   { moods: ["scientist"], keywords: ["science", "scientist", "experiment", "experiments", "chemistry", "biology", "physics", "lab", "cientista", "ciencia", "experimento", "quimica", "laboratorio"] },
-  { moods: ["nerd"], keywords: ["math", "homework", "algebra", "multiply", "divide", "school", "study", "matematica", "licao", "escola", "estudar"] },
+  { moods: ["nerd"], keywords: ["math", "maths", "homework", "algebra", "multiply", "divide", "school", "study", "matematica", "licao", "escola", "estudar"] },
   { moods: ["cyberpunk"], keywords: ["cyborg", "terminator", "ciborgue"] },
   { moods: ["radar"], keywords: ["radar", "sonar", "satellite", "satelite"] },
   { moods: ["laser"], keywords: ["laser", "lasers", "raio laser"] },

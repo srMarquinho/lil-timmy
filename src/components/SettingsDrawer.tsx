@@ -115,7 +115,7 @@ export function SettingsDrawer() {
           </div>
           <div className="field-row">
             <label className="field">
-              <span>Eye Color</span>
+              <span>Eye Colour</span>
               <input
                 type="color"
                 value={settings.eyeColor}

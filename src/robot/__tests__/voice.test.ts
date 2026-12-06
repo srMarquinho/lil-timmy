@@ -58,6 +58,7 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     const prompt = buildGeminiTtsPrompt("Ahoy matey!", "en", "Speak like a jolly pirate");
     expect(prompt).toContain("# AUDIO PROFILE");
     expect(prompt).toContain("animated TV cartoon voice actor");
+    expect(prompt).toContain("Language: British English");
     expect(prompt).toContain("Consistency: Stay 100% in this exact character voice");
     expect(prompt).toContain("### DIRECTOR'S NOTES");
     expect(prompt).toContain("Speak like a jolly pirate");
@@ -136,23 +137,23 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
 
     const settings = structuredClone(DEFAULT_CONFIG);
     settings.voicePreset = "pirate";
-    settings.systemVoice = { en: "en-b", pt: "pt-b" };
+    settings.systemVoice = { en: "en-a", pt: "pt-b" };
 
     const voice = new Voice(settings);
-    expect(voice.getAvailableVoices("en").map((v) => v.voiceURI)).toEqual(["en-a", "en-b"]);
+    expect(voice.getAvailableVoices("en").map((v) => v.voiceURI)).toEqual(["en-b", "en-a"]);
 
     voice.speak("Ahoy!", "en");
-    expect(spoken[0].voice?.voiceURI).toBe("en-b");
+    expect(spoken[0].voice?.voiceURI).toBe("en-a");
     expect(spoken[0].pitch).toBe(DEFAULT_CONFIG.voicePresets.pirate.pitch);
     expect(spoken[0].rate).toBe(DEFAULT_CONFIG.voicePresets.pirate.rate);
 
     voice.speak("Olá!", "pt");
     expect(spoken[1].voice?.voiceURI).toBe("pt-b");
 
-    // Wrong-language URI or missing URI falls back to default language match (en-US / pt-BR)
+    // Wrong-language URI or missing URI falls back to default language match (en-GB / pt-BR)
     voice.setSystemVoice("en", "pt-a");
     voice.speak("Fallback!", "en");
-    expect(spoken[2].voice?.voiceURI).toBe("en-a");
+    expect(spoken[2].voice?.voiceURI).toBe("en-b");
 
     voice.setSystemVoice("pt", "missing-uri");
     voice.speak("Oi!", "pt");

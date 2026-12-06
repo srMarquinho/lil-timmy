@@ -17,7 +17,7 @@ Create parts that snap onto LEGO Technic beams/pins and print cleanly without me
 
 ## Steps
 
-1. **Kid job 🧒:** Measure the real part (Pixel 4 with/without case, IR sensor, Gray 270° Geekservo) with a ruler or calipers and sketch where LEGO pins should attach.
+1. **Kid job 🧒:** Measure the real part (Pixel 4 with/without case, IR sensor, Grey 270° Geekservo) with a ruler or callipers and sketch where LEGO pins should attach.
 2. **Design rules:**
    - Orient a flat side down on the build plate and keep overhangs ≤ 45° so no supports are needed.
    - Keep parts well inside `220 × 220 × 250 mm`.

@@ -1,4 +1,4 @@
-// Bilingual microphone ears (en-US & pt-BR) using Web Speech Recognition.
+// Bilingual microphone ears (en-GB & pt-BR) using Web Speech Recognition.
 
 import type { Language } from "../types.ts";
 
@@ -173,7 +173,7 @@ export class Ears {
   setLanguage(lang: Language): void {
     this.lang = lang;
     if (!this.rec) return;
-    this.rec.lang = lang === "pt" ? "pt-BR" : "en-US";
+    this.rec.lang = lang === "pt" ? "pt-BR" : "en-GB";
     if (this.listening) {
       this.clearRestartTimer();
       try {
@@ -210,7 +210,7 @@ export class Ears {
       return false;
     }
     this.listening = true;
-    this.rec.lang = this.lang === "pt" ? "pt-BR" : "en-US";
+    this.rec.lang = this.lang === "pt" ? "pt-BR" : "en-GB";
     try {
       this.rec.start();
     } catch (err) {
