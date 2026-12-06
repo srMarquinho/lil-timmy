@@ -21,8 +21,8 @@ Each mission ends with something that works! Tick the boxes as you go.
 ## Mission 1 — Wake up the face on your Pixel 4 😊
 **Goal:** Bring the robot's face alive in landscape mode — no extra hardware needed!
 
-- [ ] 👨 Start the dev server (`npm run dev`) on your laptop (or build `dist/` and serve via `python3 -m http.server --directory dist 8000`)
-- [ ] 🤝 Open it in Chrome on the Pixel 4 (landscape!) and tap **Add to Home screen**
+- [ ] 👨 Enable **GitHub Pages** (**Settings → Pages → Source: GitHub Actions**) so Lil Timmy publishes to `https://srmarquinho.github.io/lil-timmy/` (or run `npm run dev` locally)
+- [ ] 🤝 Open `https://srmarquinho.github.io/lil-timmy/` in Chrome on the Pixel 4 (landscape!) and tap **Add to Home screen**
 - [ ] 🧒 Tap the forehead & cheeks to pet it! Pet 3 times quickly for 😍 *love overload*
 - [ ] 🧒 Tap **`🛑 Edge`** (or press **`E`**) to pretend the robot spotted a table edge!
 - [ ] 🧒 Tap **`🇬🇧 EN` / `🇧🇷 PT`** and try `cara de surpreso`, `make a sleepy face`, `dança`

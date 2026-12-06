@@ -3,6 +3,7 @@
   "short_name": "Lil Timmy",
   "description": "Friendly bilingual (EN + PT-BR) LEGO tank AI robot face.",
   "start_url": "./",
+  "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#121622",

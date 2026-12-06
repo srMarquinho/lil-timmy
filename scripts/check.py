@@ -16,6 +16,7 @@ REQUIRED_FILES = [
     "LICENSE",
     ".gitignore",
     ".githooks/pre-commit",
+    ".github/workflows/deploy-pages.yml",
     "index.html",
     "package.json",
     "tsconfig.json",
@@ -90,7 +91,9 @@ def check_manifest() -> None:
     manifest = json.loads((ROOT / "public/manifest.json").read_text(encoding="utf-8"))
     assert manifest.get("orientation") == "landscape", "manifest.json should be landscape!"
     assert manifest.get("display") == "fullscreen", "manifest.json should be fullscreen!"
-    print("OK  public/manifest.json valid (landscape + fullscreen)")
+    assert manifest.get("start_url") == "./", "manifest.json start_url should be relative ('./')!"
+    assert manifest.get("scope") == "./", "manifest.json scope should be relative ('./')!"
+    print("OK  public/manifest.json valid (landscape + fullscreen + relative subpath scope)")
 
 
 def check_ble_parity_and_ino() -> None:

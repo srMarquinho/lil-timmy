@@ -52,41 +52,41 @@ flowchart LR
 
 ---
 
-## 🔒 Private GitHub + Local Setup (No Public Website Needed!)
+## 🌐 Run on Pixel 4 via GitHub Pages (or Locally!)
 
-Can you keep this GitHub repo **Private** so people on the internet can't access it? **Yes, 100%!**
+Every push to `main` automatically tests, builds, and publishes Lil Timmy to **GitHub Pages** via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)!
 
-- Your GitHub repository can stay **Private**.
-- Your **Gemini API key** and **family face photos** are NEVER pushed to GitHub — they live strictly inside your phone/laptop browser's local storage.
-- You do **not** need a public website! Serving the built `dist/` folder at `http://localhost:8000` is treated as a secure origin by Chrome, so **Camera, Microphone, Speaker, and Web Bluetooth** all work privately at home.
+- **Live HTTPS URL:** `https://srmarquinho.github.io/lil-timmy/`
+- **Privacy stays 100% on your device:** Your **Gemini API key** and **family face photos** are NEVER pushed to GitHub or baked into the website — they live strictly inside your Pixel 4's browser `localStorage`.
+- **HTTPS unlocks everything:** Chrome on the Pixel 4 automatically enables **Camera, Microphone, Speaker, Web Bluetooth, and fullscreen Home Screen install** with zero laptop or USB cables!
 
-### 🚀 Option A — Develop tonight on your laptop (100% private)
+### 📱 Option A — GitHub Pages on your Google Pixel 4 (easiest!)
+
+1. In GitHub repo **Settings → Pages → Source**, choose **GitHub Actions** (on GitHub Free, the repo must be **Public**; on GitHub Pro it can stay **Private**).
+2. Open **`https://srmarquinho.github.io/lil-timmy/`** in Chrome on the Pixel 4.
+3. Rotate to **Landscape** and tap Chrome menu `⋮` → **Add to Home screen**!
+
+### 🚀 Option B — Develop locally on your laptop
 
 ```bash
-cd homemade-ai-robot
 npm install
 npm run dev
 ```
 
 Open **`http://localhost:5173`** in Google Chrome!
 
-### 📱 Option B — Run privately on your Google Pixel 4
+### 🔌 Option C — Local USB or Termux testing on Pixel 4
 
-1. **Quick USB testing from your laptop:** run `npm run dev` on your laptop, plug in the Pixel 4 via USB, and run:
+1. **Quick USB testing from your laptop:** run `npm run dev`, plug in the Pixel 4 via USB, and run:
    ```bash
    adb reverse tcp:5173 tcp:5173
    ```
    Then open **`http://localhost:5173`** in Chrome on the Pixel 4!
-2. **Standalone on the Pixel 4 (no laptop needed!):**
-   Build the static app (`npm run build`), then serve `dist/` in **Termux** on the Pixel 4:
+2. **Offline standalone via Termux:** build (`npm run build`), then serve `dist/` in **Termux**:
    ```bash
    python3 -m http.server --directory dist 8000
    ```
-   Open **`http://localhost:8000`** in Chrome on the Pixel 4, rotate to **Landscape**, and tap Chrome menu `⋮` → **Add to Home screen**!
-
-### 🌐 Option C — Optional GitHub Pages (only if you choose a public repo)
-
-On a free GitHub plan, GitHub Pages requires a public repo. You can deploy the `dist/` folder via GitHub Actions if you ever decide to make it public.
+   Open **`http://localhost:8000`** in Chrome on the Pixel 4.
 
 ---
 
