@@ -585,6 +585,14 @@ export const STRINGS = {
     micOff: "Mic Off",
     micOnTitle: "Microphone is ON — tap to stop listening",
     micOffTitle: "Microphone is OFF — tap to start listening",
+    micUnsupported: "Speech recognition isn't supported here — use Chrome or type below!",
+    micNotAllowed:
+      "Mic permission is blocked! Allow Microphone in Chrome site settings (and make sure the URL uses https://).",
+    micNoDevice:
+      "I couldn't find a working microphone on this device — check that no other app is using it!",
+    micNetwork:
+      "Voice recognition needs internet (or an offline language pack) — check Wi-Fi or type below!",
+    micFailed: "Oops, my ears hit a snag! Tap Mic again or type below.",
     connectBody: "Body",
     connectedBody: "BLE On",
     bleCancelled: "No problem! Staying in simulation mode for now.",
@@ -614,6 +622,14 @@ export const STRINGS = {
     micOff: "Mic Off",
     micOnTitle: "Microfone LIGADO — toque para parar de ouvir",
     micOffTitle: "Microfone DESLIGADO — toque para começar a ouvir",
+    micUnsupported: "Microfone não suportado neste navegador — use Chrome ou digite abaixo!",
+    micNotAllowed:
+      "O microfone está bloqueado! Libere o Microfone nas permissões do Chrome (e veja se o endereço usa https://).",
+    micNoDevice:
+      "Não encontrei um microfone funcionando neste aparelho — veja se outro app não está usando ele!",
+    micNetwork:
+      "O reconhecimento de voz precisa de internet (ou pacote offline) — veja o Wi-Fi ou digite abaixo!",
+    micFailed: "Ops, meus ouvidos travaram! Toque em Mic de novo ou digite abaixo.",
     connectBody: "Corpo",
     connectedBody: "BLE Ok",
     bleCancelled: "Sem problemas! Continuo no modo simulação por enquanto.",

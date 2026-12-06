@@ -67,7 +67,7 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().settings.ownerName).toBe("Sam");
 
     useRobotStore.getState().updateOwnerName("");
-    expect(useRobotStore.getState().settings.ownerName).toBe("Alex");
+    expect(useRobotStore.getState().settings.ownerName).toBe("Buddy");
   });
 
   it("switches language between English and Brazilian Portuguese", async () => {

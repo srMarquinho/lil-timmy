@@ -132,7 +132,7 @@ export class Brain {
 
   buildSystemPrompt(lang: Language = "en", currentPerson: string | null = null): string {
     const name = this.settings.robotName || "Lil Timmy";
-    const owner = this.settings.ownerName || "Alex";
+    const owner = this.settings.ownerName || "Buddy";
     const isPt = lang === "pt";
     const likes = isPt ? this.settings.personality.likesPt : this.settings.personality.likes;
     const style = this.settings.personality.style;
@@ -366,7 +366,7 @@ export class Brain {
   askOffline(text: string, lang: Language = "en", currentPerson: string | null = null): string {
     const low = normalizeText(text);
     const name = this.settings.robotName || "Lil Timmy";
-    const owner = this.settings.ownerName || "Alex";
+    const owner = this.settings.ownerName || "Buddy";
     const isPt = lang === "pt";
     const friend = currentPerson ? ` ${currentPerson}` : "";
 

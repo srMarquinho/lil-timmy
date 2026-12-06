@@ -283,7 +283,7 @@ export function SettingsDrawer() {
           <div className="field-row">
             <input
               type="text"
-              placeholder="Name (e.g. Alex)"
+              placeholder="Name (e.g. Buddy)"
               maxLength={24}
               value={enrollName}
               onChange={(ev) => setEnrollName(ev.target.value)}

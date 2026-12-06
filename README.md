@@ -6,6 +6,8 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 **Anycubic Kobra 1** 3D printer — speaking both **English** and **Brazilian Portuguese (`pt-BR`)**!
 
 > **Our robot's name:** `Lil Timmy` (change `robotName` anytime right in the `⚙️ Settings` drawer or [`src/robot/config.ts`](src/robot/config.ts)!)
+>
+> **Live app (HTTPS for Pixel 4):** https://srmarquinho.github.io/lil-timmy/
 
 ---
 
@@ -165,6 +167,8 @@ homemade-ai-robot/
 ├── hardware/3d-models/          # OpenSCAD files for Anycubic Kobra 1
 ├── docs/                        # Missions, parts list & ESP32 wiring
 ├── scripts/check.py             # Automated typecheck, Vitest, build & BLE checks
+├── .github/workflows/
+│   └── deploy-pages.yml         # Auto lint, unit tests, build & GitHub Pages deploy
 ├── .agents/skills/              # AI-assistant skills to help us build
 └── AGENTS.md                    # Rules for AI coding assistants
 ```

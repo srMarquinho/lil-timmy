@@ -52,7 +52,7 @@ export function createSpeechSlice(
 
     pet: (spot) => {
       const { language: lang, ownerName } = get().settings;
-      const owner = ownerName || "Alex";
+      const owner = ownerName || "Buddy";
       const table = TOUCH_REACTIONS[lang];
       const reaction = table[spot] ?? table.head;
       ctx.setExpression(reaction.mood);

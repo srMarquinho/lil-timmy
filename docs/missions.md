@@ -12,7 +12,7 @@ Each mission ends with something that works! Tick the boxes as you go.
 - [ ] 🧒 Pick a name (named `Lil Timmy`!) and choose an eye color!
 - [ ] 🧒 Pick its ears/antennas for the 3D-printed Pixel 4 helmet (cat ears, space antennas, or smooth)
 - [ ] 🧒 Write 3 things your robot loves (dinosaurs? rockets? futebol?)
-- [x] 👨 Create a **Private** GitHub repo and push this project
+- [x] 👨 Create a GitHub repo (`srMarquinho/lil-timmy`) and push this project
 
 **Done when:** the drawing is on the fridge and the repo is safely backed up.
 
@@ -21,7 +21,7 @@ Each mission ends with something that works! Tick the boxes as you go.
 ## Mission 1 — Wake up the face on your Pixel 4 😊
 **Goal:** Bring the robot's face alive in landscape mode — no extra hardware needed!
 
-- [ ] 👨 Enable **GitHub Pages** (**Settings → Pages → Source: GitHub Actions**) so Lil Timmy publishes to `https://srmarquinho.github.io/lil-timmy/` (or run `npm run dev` locally)
+- [x] 👨 Enable **GitHub Pages** (**Settings → Pages → Source: GitHub Actions**) so Lil Timmy publishes to `https://srmarquinho.github.io/lil-timmy/` (or run `npm run dev` locally)
 - [ ] 🤝 Open `https://srmarquinho.github.io/lil-timmy/` in Chrome on the Pixel 4 (landscape!) and tap **Add to Home screen**
 - [ ] 🧒 Tap the forehead & cheeks to pet it! Pet 3 times quickly for 😍 *love overload*
 - [ ] 🧒 Tap **`🛑 Edge`** (or press **`E`**) to pretend the robot spotted a table edge!

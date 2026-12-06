@@ -49,7 +49,7 @@ Whenever you fix a bug:
 
 Before creating any Git commit (and only commit when the user asks):
 1. **Check for PII and secrets** in `git status` and `git diff --cached`:
-   - No real family names, personal emails, phone numbers, home addresses, or family face photos in code, comments, tests, or docs (use generic placeholders like `Alex`).
+   - No real family names, personal emails, phone numbers, home addresses, or family face photos in code, comments, tests, or docs (use generic placeholders like `Buddy`).
    - No local machine paths containing usernames (e.g., `/Users/...` or `/home/...`).
    - No real API keys, tokens, `.env`, or `dist/` build files staged (only fake placeholder keys in tests).
    - Verify the git commit author uses the GitHub privacy noreply email rather than a personal email.

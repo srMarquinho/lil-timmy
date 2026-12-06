@@ -2,6 +2,7 @@
 // and camera / family face recognition.
 
 import { classifyBleError } from "../../robot/ble.ts";
+import { requestMicPermission as promptMicPermission } from "../../robot/ears.ts";
 import { STRINGS } from "../../robot/i18n.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
@@ -13,6 +14,7 @@ export type HardwareSlice = Pick<
   | "currentPerson"
   | "faceProfiles"
   | "toggleMic"
+  | "requestMicPermission"
   | "toggleBle"
   | "manualMove"
   | "toggleCamera"
@@ -38,15 +40,14 @@ export function createHardwareSlice(
 
     toggleMic: () => {
       if (!ears.supported) {
-        set({
-          speechText:
-            get().settings.language === "pt"
-              ? "Microfone não suportado neste navegador — use Chrome ou digite abaixo!"
-              : "Speech recognition isn't supported here — use Chrome or type below!",
-        });
+        set({ speechText: STRINGS[get().settings.language].micUnsupported });
         return;
       }
       ears.toggle();
+    },
+
+    requestMicPermission: async () => {
+      await promptMicPermission();
     },
 
     toggleBle: async () => {

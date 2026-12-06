@@ -8,7 +8,7 @@ export const STORAGE_KEY = "homemade_robot_settings_v1";
 
 export const DEFAULT_CONFIG: RobotSettings = {
   robotName: "Lil Timmy",
-  ownerName: "Alex",
+  ownerName: "Buddy",
   language: "en",
   faceStyle: "cozmo",
   eyeColor: "#50d2ff",

@@ -135,7 +135,7 @@ export function createSettingsSlice(
     },
 
     updateOwnerName: (owner) => {
-      applySettings((prev) => ({ ...prev, ownerName: owner.trim() || "Alex" }));
+      applySettings((prev) => ({ ...prev, ownerName: owner.trim() || "Buddy" }));
     },
 
     updateEyeColor: (eyeColor) => {

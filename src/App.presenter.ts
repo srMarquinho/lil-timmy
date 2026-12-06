@@ -12,6 +12,11 @@ export function usePresenter() {
     void refreshCacheStats();
   }, [drawerOpen, voiceStatus, refreshCacheStats]);
 
+  // Politely ask for microphone permission on load so the phone prompts early
+  useEffect(() => {
+    void useRobotStore.getState().requestMicPermission();
+  }, []);
+
   // Periodic family face recognition greeting when camera is active
   useEffect(() => {
     const id = window.setInterval(() => {

@@ -39,9 +39,9 @@ describe("Bilingual topic-to-expression matcher", () => {
       text: "The ocean is super deep!",
       pendingTag: false,
     });
-    expect(extractFaceTag("Hello Alex!")).toEqual({
+    expect(extractFaceTag("Hello Buddy!")).toEqual({
       expression: null,
-      text: "Hello Alex!",
+      text: "Hello Buddy!",
       pendingTag: false,
     });
   });

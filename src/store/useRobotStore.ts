@@ -8,6 +8,7 @@ import { BLEBody } from "../robot/ble.ts";
 import { Brain } from "../robot/brain.ts";
 import { loadSettings, saveSettings } from "../robot/config.ts";
 import { Ears } from "../robot/ears.ts";
+import { STRINGS } from "../robot/i18n.ts";
 import { Vision } from "../robot/vision.ts";
 import { Voice, isQuotaExhaustedStatus } from "../robot/voice.ts";
 import type { Expression, RobotSettings } from "../types.ts";
@@ -81,7 +82,19 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     (heard) => {
       void get().submitText(heard);
     },
-    (listening) => set({ isListening: listening })
+    (listening) => set({ isListening: listening }),
+    (kind) => {
+      const strings = STRINGS[get().settings.language];
+      const speechText =
+        kind === "not-allowed"
+          ? strings.micNotAllowed
+          : kind === "no-mic"
+            ? strings.micNoDevice
+            : kind === "network"
+              ? strings.micNetwork
+              : strings.micFailed;
+      set({ speechText });
+    }
   );
   ears.setLanguage(initialSettings.language);
 

@@ -52,6 +52,7 @@ export interface RobotStoreState {
 
   // Hardware, mic, BLE body & camera actions
   toggleMic: () => void;
+  requestMicPermission: () => Promise<void>;
   toggleBle: () => Promise<void>;
   manualMove: (cmd: BleMoveCommand) => void;
   toggleCamera: () => Promise<void>;
