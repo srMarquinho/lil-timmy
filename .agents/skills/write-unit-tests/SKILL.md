@@ -2,8 +2,9 @@
 name: write-unit-tests
 description: >-
   Write Vitest unit tests for every new feature and every bug fix (regression
-  tests), and run the full test and check suite before committing any changes.
-  Use whenever adding a feature, fixing a bug, or preparing to commit.
+  tests), check for exposed PII or secrets, and run the full test and check
+  suite before committing any changes. Use whenever adding a feature, fixing a
+  bug, or preparing to commit.
 ---
 
 # Write Unit Tests & Test Before Committing
@@ -44,15 +45,20 @@ Whenever you fix a bug:
   - Never call real external APIs or put real API keys in tests.
 - **Keep tests readable:** Use clear, friendly `describe(...)` and `it(...)` names so both Dad and a 10-year-old can tell what each test checks.
 
-## 4. Run Tests Before Committing (Mandatory Gate)
+## 4. Pre-Commit Checklist: Privacy (PII), Secrets & Tests (Mandatory Gate)
 
 Before creating any Git commit (and only commit when the user asks):
-1. Run the unit tests:
+1. **Check for PII and secrets** in `git status` and `git diff --cached`:
+   - No real family names, personal emails, phone numbers, home addresses, or family face photos in code, comments, tests, or docs (use generic placeholders like `Alex`).
+   - No local machine paths containing usernames (e.g., `/Users/...` or `/home/...`).
+   - No real API keys, tokens, `.env`, or `dist/` build files staged (only fake placeholder keys in tests).
+   - Verify the git commit author uses the GitHub privacy noreply email rather than a personal email.
+2. Run the unit tests:
    ```bash
    npm test
    ```
-2. Run the full project check suite (file hygiene, BLE UUID parity, TypeScript `tsc --noEmit`, `vitest run`, and `vite build`):
+3. Run the full project check suite (file hygiene, BLE UUID parity, ESLint, TypeScript `tsc --noEmit`, `vitest run`, and `vite build`):
    ```bash
    python3 scripts/check.py
    ```
-3. **Never commit on a red build.** If any test, typecheck, parity check, or build fails, fix it and re-run `python3 scripts/check.py` until it exits with code `0`.
+4. **Never commit on a red build or with exposed PII/secrets.** If any check fails, fix it and re-run `python3 scripts/check.py` until it exits with code `0`.
