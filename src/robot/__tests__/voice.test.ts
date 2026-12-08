@@ -62,7 +62,8 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     const prompt = buildGeminiTtsPrompt("Ahoy matey!", "en", "Speak like a jolly pirate");
     expect(prompt).toContain("# AUDIO PROFILE");
     expect(prompt).toContain("animated TV cartoon voice actor");
-    expect(prompt).toContain("Language: British English");
+    expect(prompt).toContain("Language: English");
+    expect(prompt).not.toMatch(/british/i);
     expect(prompt).toContain("Consistency: Stay 100% in this exact character voice");
     expect(prompt).toContain("### DIRECTOR'S NOTES");
     expect(prompt).toContain("Speak like a jolly pirate");

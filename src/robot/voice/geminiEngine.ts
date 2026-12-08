@@ -36,8 +36,7 @@ export const MEMORY_AUDIO_CACHE_MAX_BYTES = 6 * 1024 * 1024;
 const TTS_MODEL_SESSION_KEY = "homemade_robot_tts_model_v1";
 
 export function buildGeminiTtsPrompt(text: string, lang: Language, stylePrompt: string): string {
-  const langLabel =
-    lang === "pt" ? "Brazilian Portuguese (português do Brasil)" : "British English";
+  const langLabel = lang === "pt" ? "Brazilian Portuguese (português do Brasil)" : "English";
   return [
     "Synthesize expressive cartoon speech exclusively for the transcript below. Do NOT read the audio profile or director's notes aloud.",
     "",

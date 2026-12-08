@@ -138,7 +138,7 @@ export class Brain {
     const style = this.settings.personality.style;
     const languageLine = isPt
       ? "ALWAYS reply in friendly, informal Brazilian Portuguese (português do Brasil)."
-      : "ALWAYS reply in friendly, informal British English, using metric units and British pounds (£) when relevant.";
+      : "ALWAYS reply in friendly, informal English.";
     const isOwner = currentPerson?.trim().toLowerCase() === owner.toLowerCase();
     const personNote = currentPerson
       ? isOwner

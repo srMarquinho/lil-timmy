@@ -20,9 +20,8 @@ describe("Kid-safe bilingual Brain", () => {
     expect(promptEn).toContain("Naruto");
     expect(promptEn).toContain("do NOT repeat catchphrases");
     expect(promptEn).toContain("child-safe");
-    expect(promptEn).toContain("British English");
-    expect(promptEn).toContain("metric units");
-    expect(promptEn).toContain("British pounds");
+    expect(promptEn).toContain("friendly, informal English.");
+    expect(promptEn).not.toMatch(/british/i);
     expect(promptEn).toContain("Sam");
     expect(promptPt).toContain("Brazilian Portuguese");
     expect(promptPt).toContain("Naruto");

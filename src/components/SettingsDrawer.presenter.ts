@@ -5,6 +5,32 @@ import { useRobotStore } from "../store/useRobotStore.ts";
 import { SETTINGS_LABELS } from "../utils/uiLabels.ts";
 import { getVoiceStatusKind, VOICE_SECTION_TITLES } from "../utils/voiceDisplay.ts";
 
+// Pure draft-input helpers so kids can clear the Robot Name / Owner Name box
+// or type spaces between words without it snapping back to the default mid-edit.
+export function getNameInputValue(draft: string | null, saved: string): string {
+  return draft ?? saved;
+}
+
+export function applyNameDraftChange(
+  nextValue: string,
+  saveName: (name: string) => void
+): string {
+  if (nextValue.trim()) {
+    saveName(nextValue);
+  }
+  return nextValue;
+}
+
+export function commitNameDraft(
+  draft: string | null,
+  saveName: (name: string) => void
+): null {
+  if (draft !== null) {
+    saveName(draft);
+  }
+  return null;
+}
+
 export function usePresenter() {
   const open = useRobotStore((s) => s.drawerOpen);
   const settings = useRobotStore((s) => s.settings);
@@ -17,9 +43,9 @@ export function usePresenter() {
   const faceProfiles = useRobotStore((s) => s.faceProfiles);
 
   const attachVideo = useRobotStore((s) => s.attachVideo);
-  const onClose = useRobotStore((s) => s.closeSettings);
-  const onUpdateName = useRobotStore((s) => s.updateName);
-  const onUpdateOwnerName = useRobotStore((s) => s.updateOwnerName);
+  const closeSettings = useRobotStore((s) => s.closeSettings);
+  const updateName = useRobotStore((s) => s.updateName);
+  const updateOwnerName = useRobotStore((s) => s.updateOwnerName);
   const onUpdateEyeColor = useRobotStore((s) => s.updateEyeColor);
   const onChangeFaceStyle = useRobotStore((s) => s.changeFaceStyle);
   const onChangeLanguage = useRobotStore((s) => s.changeLanguage);
@@ -40,6 +66,37 @@ export function usePresenter() {
   const onManualMove = useRobotStore((s) => s.manualMove);
 
   const [enrollName, setEnrollName] = useState("");
+  const [robotNameDraft, setRobotNameDraft] = useState<string | null>(null);
+  const [ownerNameDraft, setOwnerNameDraft] = useState<string | null>(null);
+
+  const robotNameValue = getNameInputValue(robotNameDraft, settings.robotName);
+  const ownerNameValue = getNameInputValue(ownerNameDraft, settings.ownerName);
+
+  const onUpdateName = (nextValue: string) => {
+    setRobotNameDraft(applyNameDraftChange(nextValue, updateName));
+  };
+
+  const onCommitName = () => {
+    if (robotNameDraft !== null) {
+      setRobotNameDraft(commitNameDraft(robotNameDraft, updateName));
+    }
+  };
+
+  const onUpdateOwnerName = (nextValue: string) => {
+    setOwnerNameDraft(applyNameDraftChange(nextValue, updateOwnerName));
+  };
+
+  const onCommitOwnerName = () => {
+    if (ownerNameDraft !== null) {
+      setOwnerNameDraft(commitNameDraft(ownerNameDraft, updateOwnerName));
+    }
+  };
+
+  const onClose = () => {
+    onCommitName();
+    onCommitOwnerName();
+    closeSettings();
+  };
   const voicePresets = Object.keys(settings.voicePresets);
   const isPt = settings.language === "pt";
   const hasApiKey = Boolean(settings.geminiApiKey.trim());
@@ -83,6 +140,8 @@ export function usePresenter() {
   return {
     open,
     settings,
+    robotNameValue,
+    ownerNameValue,
     enrollName,
     setEnrollName,
     aiVoiceActive,
@@ -122,7 +181,9 @@ export function usePresenter() {
     noFacesLabel: labels.noFacesLabel,
     onClose,
     onUpdateName,
+    onCommitName,
     onUpdateOwnerName,
+    onCommitOwnerName,
     onUpdateEyeColor,
     onChangeFaceStyle,
     onChangeLanguage,

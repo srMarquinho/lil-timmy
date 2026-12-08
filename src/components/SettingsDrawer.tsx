@@ -27,6 +27,8 @@ export function SettingsDrawer() {
   const {
     open,
     settings,
+    robotNameValue,
+    ownerNameValue,
     enrollName,
     setEnrollName,
     aiVoiceActive,
@@ -62,7 +64,9 @@ export function SettingsDrawer() {
     noFacesLabel,
     onClose,
     onUpdateName,
+    onCommitName,
     onUpdateOwnerName,
+    onCommitOwnerName,
     onUpdateEyeColor,
     onChangeFaceStyle,
     onChangeLanguage,
@@ -107,8 +111,9 @@ export function SettingsDrawer() {
               <input
                 type="text"
                 maxLength={24}
-                value={settings.robotName}
+                value={robotNameValue}
                 onChange={(ev) => onUpdateName(ev.target.value)}
+                onBlur={onCommitName}
               />
             </label>
             <label className="field">
@@ -116,8 +121,9 @@ export function SettingsDrawer() {
               <input
                 type="text"
                 maxLength={24}
-                value={settings.ownerName}
+                value={ownerNameValue}
                 onChange={(ev) => onUpdateOwnerName(ev.target.value)}
+                onBlur={onCommitOwnerName}
               />
             </label>
           </div>
