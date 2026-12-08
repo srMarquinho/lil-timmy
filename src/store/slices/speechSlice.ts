@@ -47,8 +47,7 @@ export function createSpeechSlice(
       if (mood) {
         ctx.setExpression(mood, { speechText: text });
       } else {
-        set({ speechText: text });
-        ctx.scheduleExpressionReset();
+        ctx.setSpeechText(text);
       }
       voice.speak(text, get().settings.language);
     },
@@ -68,7 +67,7 @@ export function createSpeechSlice(
       ctx.setLastSpeechSource(spot === "stroke" ? "stroke" : "other");
 
       const lines = reaction.lines.map((line) => line.replace(/\{owner\}/g, owner));
-      voice.speakReaction(lines, lang, (chosen) => set({ speechText: chosen }));
+      voice.speakReaction(lines, lang, (chosen) => ctx.setSpeechText(chosen));
     },
 
     reactToCliff: (side) => {

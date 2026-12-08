@@ -61,17 +61,17 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     cancelExpressionReset();
     const state = get();
     if (!state) return;
-    // Keep the current face while the robot is still talking or thinking.
+    // Keep the current face and caption while the robot is still talking or thinking.
     if (state.isSpeaking || brainAbort !== null) return;
-    if (state.expression === getRestingExpression(state)) return;
+    if (state.expression === getRestingExpression(state) && !state.speechText) return;
 
     expressionResetTimer = globalThis.setTimeout(() => {
       expressionResetTimer = null;
       const latest = get();
       if (!latest || latest.isSpeaking || brainAbort !== null) return;
       const target = getRestingExpression(latest);
-      if (latest.expression !== target) {
-        set({ expression: target });
+      if (latest.expression !== target || latest.speechText !== "") {
+        set({ expression: target, speechText: "" });
       }
     }, EXPRESSION_RESET_DELAY_MS);
   };
@@ -82,6 +82,11 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     } else {
       set({ expression });
     }
+    scheduleExpressionReset();
+  };
+
+  const setSpeechText = (speechText: string) => {
+    set({ speechText });
     scheduleExpressionReset();
   };
 
@@ -100,7 +105,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
             : kind === "network"
               ? strings.micNetwork
               : strings.micFailed;
-      set({ speechText });
+      setSpeechText(speechText);
     }
   );
   ears.setLanguage(initialSettings.language);
@@ -134,7 +139,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
         ) {
           if (["happy", "neutral", "thinking"].includes(state.expression)) {
             set({ expression: "sleepy" });
-            cancelExpressionReset();
+            scheduleExpressionReset();
           } else {
             // Keep the active action face for a moment, then drift to sleepy.
             scheduleExpressionReset();
@@ -198,6 +203,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
       lastSpeechSource = source;
     },
     setExpression,
+    setSpeechText,
     scheduleExpressionReset,
     cancelExpressionReset,
   };

@@ -41,7 +41,7 @@ export function createHardwareSlice(
 
     toggleMic: () => {
       if (!ears.supported) {
-        set({ speechText: STRINGS[get().settings.language].micUnsupported });
+        ctx.setSpeechText(STRINGS[get().settings.language].micUnsupported);
         return;
       }
       ears.toggle();
@@ -61,7 +61,7 @@ export function createHardwareSlice(
       } catch (err) {
         const strings = STRINGS[get().settings.language];
         const kind = classifyBleError(err);
-        set({ speechText: strings[BLE_ERROR_STRING_KEY[kind]] });
+        ctx.setSpeechText(strings[BLE_ERROR_STRING_KEY[kind]]);
       }
     },
 
@@ -78,7 +78,7 @@ export function createHardwareSlice(
       const ok = await vision.startCamera();
       set({ cameraActive: ok });
       if (!ok) {
-        set({ speechText: "Could not start camera (check browser permissions)." });
+        ctx.setSpeechText("Could not start camera (check browser permissions).");
       }
     },
 
@@ -106,7 +106,7 @@ export function createHardwareSlice(
         });
         get().say(STRINGS[get().settings.language].greetFace(cleanName), "excited");
       } else {
-        set({ speechText: `Could not save face (${res.reason ?? "unknown"}).` });
+        ctx.setSpeechText(`Could not save face (${res.reason ?? "unknown"}).`);
       }
     },
 

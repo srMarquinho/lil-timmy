@@ -103,6 +103,7 @@ export interface RobotStoreContext {
   getLastSpeechSource: () => SpeechSource;
   setLastSpeechSource: (source: SpeechSource) => void;
   setExpression: (expression: Expression, extra?: Partial<RobotStoreState>) => void;
+  setSpeechText: (speechText: string) => void;
   scheduleExpressionReset: () => void;
   cancelExpressionReset: () => void;
 }

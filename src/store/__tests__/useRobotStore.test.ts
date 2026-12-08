@@ -13,6 +13,7 @@ afterEach(() => {
   useRobotStore.setState({
     expression: DEFAULT_EXPRESSION,
     isSpeaking: false,
+    speechText: "",
     voiceStatus: "",
     brainQuotaExhausted: false,
   });
@@ -147,20 +148,39 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().speechText).toContain("Bluetooth");
   });
 
-  it("keeps an action face for a bit, then returns to the default happy face", async () => {
+  it("keeps an action face and caption for a bit, then resets the face and clears the caption", async () => {
     vi.useFakeTimers();
     useRobotStore.getState().updateApiKey("");
 
     await useRobotStore.getState().submitText("tell me about the ocean");
     expect(useRobotStore.getState().expression).toBe("mermaid");
+    expect(useRobotStore.getState().speechText).not.toBe("");
 
-    // Still showing the topic face right before the timeout
+    // Still showing the topic face and caption right before the timeout
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS - 100);
     expect(useRobotStore.getState().expression).toBe("mermaid");
+    expect(useRobotStore.getState().speechText).not.toBe("");
 
-    // Returns to default happy face after the timeout
+    // Returns to default happy face and clears captions after the timeout
     vi.advanceTimersByTime(100);
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
+    expect(useRobotStore.getState().speechText).toBe("");
+  });
+
+  it("clears captions after the reset delay even when already on the resting happy face", () => {
+    vi.useFakeTimers();
+    useRobotStore.getState().updateApiKey("");
+
+    useRobotStore.getState().say("Hello friend!", DEFAULT_EXPRESSION);
+    expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
+    expect(useRobotStore.getState().speechText).toBe("Hello friend!");
+
+    vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS - 100);
+    expect(useRobotStore.getState().speechText).toBe("Hello friend!");
+
+    vi.advanceTimersByTime(100);
+    expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
+    expect(useRobotStore.getState().speechText).toBe("");
   });
 
   it("restarts the face reset timer when a new action happens", () => {
@@ -213,18 +233,21 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().expression).toBe("surprised");
     expect(useRobotStore.getState().isSpeaking).toBe(true);
 
-    // Even after a long speech, the face stays surprised while speaking
+    // Even after a long speech, the face and caption stay visible while speaking
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS * 2);
     expect(useRobotStore.getState().expression).toBe("surprised");
+    expect(useRobotStore.getState().speechText).toBe("Whoa, table edge!");
 
-    // Once speaking ends, keep the face for the full delay, then reset
+    // Once speaking ends, keep the face and caption for the full delay, then reset both
     (activeUtter as { onend?: () => void } | null)?.onend?.();
     expect(useRobotStore.getState().isSpeaking).toBe(false);
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS - 100);
     expect(useRobotStore.getState().expression).toBe("surprised");
+    expect(useRobotStore.getState().speechText).toBe("Whoa, table edge!");
 
     vi.advanceTimersByTime(100);
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
+    expect(useRobotStore.getState().speechText).toBe("");
   });
 
   it("returns to sleepy instead of happy after an action when AI quota is exhausted", async () => {
@@ -266,9 +289,10 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().brainQuotaExhausted).toBe(true);
     expect(useRobotStore.getState().expression).toBe("mermaid");
 
-    // After the delay, drifts to sleepy because AI quota is exhausted
+    // After the delay, drifts to sleepy because AI quota is exhausted and clears the caption
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS);
     expect(useRobotStore.getState().expression).toBe("sleepy");
+    expect(useRobotStore.getState().speechText).toBe("");
 
     // A quick pet wakes the face up to happy/love, then drifts back to sleepy
     useRobotStore.getState().pet("head");

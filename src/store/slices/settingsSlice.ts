@@ -109,7 +109,7 @@ export function createSettingsSlice(
       const chosenName = match ? match.name : lang === "pt" ? "Automática" : "Auto";
       const msg = STRINGS[lang].speakerVoiceChanged(chosenName);
       if (voice.canUseAiVoice()) {
-        set({ speechText: msg });
+        ctx.setSpeechText(msg);
       } else {
         get().say(msg, "happy");
       }
