@@ -4,6 +4,7 @@ import type { BleErrorKind } from "../robot/ble.ts";
 import type { Language } from "../types.ts";
 
 export interface SettingsLabels {
+  quickControlsTitle: string;
   faceStyleLabel: string;
   voicePresetLabel: string;
   systemVoiceLabel: string;
@@ -23,6 +24,7 @@ export interface SettingsLabels {
 
 export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
   en: {
+    quickControlsTitle: "Quick Controls",
     faceStyleLabel: "Face Style",
     voicePresetLabel: "Character Voice Preset",
     systemVoiceLabel: "System Speaker Voice",
@@ -43,6 +45,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
     noFacesLabel: "No faces saved yet.",
   },
   pt: {
+    quickControlsTitle: "Controles Rápidos",
     faceStyleLabel: "Estilo do Rosto",
     voicePresetLabel: "Personagem de Voz",
     systemVoiceLabel: "Voz do Sistema",
@@ -65,6 +68,8 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
 };
 
 export interface ChatBarLabels {
+  danceTitle: string;
+  jokeTitle: string;
   facesAriaLabel: string;
   voicesAriaLabel: string;
   facesTitle: string;
@@ -75,6 +80,8 @@ export interface ChatBarLabels {
 
 export const CHAT_BAR_LABELS: Record<Language, ChatBarLabels> = {
   en: {
+    danceTitle: "Dance",
+    jokeTitle: "Joke",
     facesAriaLabel: "Face expressions",
     voicesAriaLabel: "Robot voices",
     facesTitle: "Faces",
@@ -83,6 +90,8 @@ export const CHAT_BAR_LABELS: Record<Language, ChatBarLabels> = {
     randomLabel: "random",
   },
   pt: {
+    danceTitle: "Dançar",
+    jokeTitle: "Piada",
     facesAriaLabel: "Expressões do rosto",
     voicesAriaLabel: "Vozes do robô",
     facesTitle: "Caras",

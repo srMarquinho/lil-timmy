@@ -46,6 +46,7 @@ export interface RobotStoreState {
   reactToCliff: (side: string) => void;
   warmUpAudio: () => void;
   submitText: (rawText: string) => Promise<void>;
+  handleHeardSpeech: (rawText: string) => Promise<void>;
 
   // Command routing actions
   runCommand: (cmd: RobotCommand) => Promise<void>;
@@ -54,6 +55,7 @@ export interface RobotStoreState {
 
   // Hardware, mic, BLE body & camera actions
   toggleMic: () => void;
+  ensureMicListening: () => void;
   requestMicPermission: () => Promise<void>;
   toggleBle: () => Promise<void>;
   manualMove: (cmd: BleMoveCommand) => void;

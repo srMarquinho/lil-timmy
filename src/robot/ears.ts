@@ -9,6 +9,69 @@ export type MicPermissionState = "granted" | "denied" | "unavailable";
 // doesn't freeze or drop the next listening session.
 export const RESTART_DELAY_MS = 250;
 
+// If the user says ONLY "Hey {robotName}", keep a short follow-up window open
+// so they can ask their question right after the robot says "Yeah?".
+export const WAKE_FOLLOWUP_WINDOW_MS = 10_000;
+
+export interface WakeWordMatch {
+  matched: boolean;
+  command: string;
+}
+
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function stripDiacriticsWithMap(text: string): { normalized: string; indexMap: number[] } {
+  let normalized = "";
+  const indexMap: number[] = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const stripped = text[i].normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    for (let j = 0; j < stripped.length; j += 1) {
+      normalized += stripped[j];
+      indexMap.push(i);
+    }
+  }
+  indexMap.push(text.length);
+  return { normalized, indexMap };
+}
+
+// Checks whether a spoken transcript includes "Hey {robotName}" (or PT-BR
+// equivalents "Ei {robotName}" / "Oi {robotName}") and returns whatever
+// command or question follows it.
+export function extractWakeCommand(rawText: string, robotName: string): WakeWordMatch {
+  const trimmed = rawText.trim();
+  const cleanName = robotName.trim() || "Lil Timmy";
+  if (!trimmed) return { matched: false, command: "" };
+
+  const { normalized, indexMap } = stripDiacriticsWithMap(trimmed);
+  const nameTokens = cleanName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(escapeRegex);
+
+  if (nameTokens.length === 0) return { matched: false, command: "" };
+
+  const namePattern = nameTokens.join("[\\s'.-]+");
+  const wakeRe = new RegExp(
+    `(?:^|[^\\p{L}\\p{N}])(?:hey|hay|ei|oi)\\s*[,.!?;:—–-]*\\s*${namePattern}(?=$|[^\\p{L}\\p{N}])`,
+    "iu"
+  );
+
+  const match = wakeRe.exec(normalized);
+  if (!match) return { matched: false, command: "" };
+
+  const origEnd = indexMap[match.index + match[0].length] ?? trimmed.length;
+  const afterWake = trimmed
+    .slice(origEnd)
+    .replace(/^[\s,.!?;:—–-]+/, "")
+    .trim();
+
+  return { matched: true, command: afterWake };
+}
+
 interface SpeechRecognitionResultItem {
   isFinal: boolean;
   0?: { transcript?: string };
@@ -192,23 +255,15 @@ export class Ears {
       if (isSpeaking) this.rec.stop();
       else this.rec.start();
     } catch {
-      // Ignore state race
+      // If unmuting raced with onend, schedule a clean restart so always-on mic never stalls.
+      if (!isSpeaking) this.scheduleRestart();
     }
   }
 
-  toggle(): boolean {
+  start(): boolean {
     if (!this.supported || !this.rec) return false;
+    if (this.listening) return true;
     this.clearRestartTimer();
-    if (this.listening) {
-      this.listening = false;
-      try {
-        this.rec.stop();
-      } catch {
-        // Ignore
-      }
-      this.onStateChange?.(false);
-      return false;
-    }
     this.listening = true;
     this.rec.lang = this.lang === "pt" ? "pt-BR" : "en-GB";
     try {
@@ -224,5 +279,26 @@ export class Ears {
     }
     this.onStateChange?.(true);
     return true;
+  }
+
+  stop(): void {
+    this.clearRestartTimer();
+    if (!this.listening) return;
+    this.listening = false;
+    try {
+      this.rec?.stop();
+    } catch {
+      // Ignore
+    }
+    this.onStateChange?.(false);
+  }
+
+  toggle(): boolean {
+    if (!this.supported || !this.rec) return false;
+    if (this.listening) {
+      this.stop();
+      return false;
+    }
+    return this.start();
   }
 }

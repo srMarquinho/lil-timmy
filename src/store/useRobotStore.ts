@@ -92,7 +92,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
 
   const ears = new Ears(
     (heard) => {
-      void get().submitText(heard);
+      void get().handleHeardSpeech(heard);
     },
     (listening) => set({ isListening: listening }),
     (kind) => {

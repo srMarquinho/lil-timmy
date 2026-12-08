@@ -420,6 +420,22 @@ body,
   align-items: center;
 }
 
+.drawer-quick-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.drawer-mood-tray {
+  max-width: 100%;
+  flex-wrap: wrap;
+  max-height: 180px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
 .field input,
 .field select,
 .field-row input {

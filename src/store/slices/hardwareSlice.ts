@@ -15,6 +15,7 @@ export type HardwareSlice = Pick<
   | "currentPerson"
   | "faceProfiles"
   | "toggleMic"
+  | "ensureMicListening"
   | "requestMicPermission"
   | "toggleBle"
   | "manualMove"
@@ -31,6 +32,8 @@ export function createHardwareSlice(
   ctx: RobotStoreContext
 ): HardwareSlice {
   const { ble, ears, vision } = ctx;
+  // Stays false so the mic auto-starts and stays on; flips true only if the user manually mutes it.
+  let micManuallyMuted = false;
 
   return {
     isListening: false,
@@ -44,11 +47,20 @@ export function createHardwareSlice(
         ctx.setSpeechText(STRINGS[get().settings.language].micUnsupported);
         return;
       }
-      ears.toggle();
+      const nowListening = ears.toggle();
+      micManuallyMuted = !nowListening;
+    },
+
+    ensureMicListening: () => {
+      if (micManuallyMuted || ears.listening || !ears.supported) return;
+      ears.start();
     },
 
     requestMicPermission: async () => {
-      await promptMicPermission();
+      const state = await promptMicPermission();
+      if (state === "granted" && !micManuallyMuted && ears.supported) {
+        ears.start();
+      }
     },
 
     toggleBle: async () => {

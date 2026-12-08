@@ -384,4 +384,101 @@ describe("useRobotStore (Zustand shared store)", () => {
     await useRobotStore.getState().runCommand({ action: "voice", arg: "normal" });
     useRobotStore.getState().updateApiKey("");
   });
+
+  it("ignores background speech and only answers when called with 'Hey {robotName}'", async () => {
+    useRobotStore.getState().updateApiKey("");
+    useRobotStore.getState().updateName("Naruto");
+    await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
+    useRobotStore.setState({ expression: "happy", speechText: "" });
+
+    // Random room chatter without wake phrase is ignored
+    await useRobotStore.getState().handleHeardSpeech("make a surprised face");
+    expect(useRobotStore.getState().expression).toBe("happy");
+    expect(useRobotStore.getState().speechText).toBe("");
+
+    // Calling "Hey Naruto" + command runs the command
+    await useRobotStore.getState().handleHeardSpeech("Hey Naruto, make a surprised face");
+    expect(useRobotStore.getState().expression).toBe("surprised");
+
+    // Renaming the robot dynamically updates the wake phrase
+    useRobotStore.getState().updateName("Astro");
+    useRobotStore.setState({ expression: "happy", speechText: "" });
+    await useRobotStore.getState().handleHeardSpeech("Hey Naruto, make a ninja face");
+    expect(useRobotStore.getState().expression).toBe("happy");
+
+    await useRobotStore.getState().handleHeardSpeech("Hey Astro, make a ninja face");
+    expect(useRobotStore.getState().expression).toBe("ninja");
+
+    // Restore default name
+    useRobotStore.getState().updateName("Lil Timmy");
+  });
+
+  it("acknowledges bare 'Hey {robotName}' and accepts one immediate follow-up in EN and PT-BR", async () => {
+    vi.useFakeTimers();
+    useRobotStore.getState().updateApiKey("");
+    useRobotStore.getState().updateName("Naruto");
+    await useRobotStore.getState().runCommand({ action: "lang", arg: "pt" });
+    useRobotStore.setState({ expression: "happy", speechText: "" });
+
+    // Bare wake phrase in Portuguese wakes the robot up
+    await useRobotStore.getState().handleHeardSpeech("Ei Naruto.");
+    expect(useRobotStore.getState().expression).toBe("surprised");
+    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+
+    // Immediate follow-up command is answered without repeating the wake phrase
+    await useRobotStore.getState().handleHeardSpeech("cara de ninja");
+    expect(useRobotStore.getState().expression).toBe("ninja");
+
+    // After the follow-up is used, random speech is ignored again
+    useRobotStore.setState({ expression: "happy", speechText: "" });
+    await useRobotStore.getState().handleHeardSpeech("cara de surpreso");
+    expect(useRobotStore.getState().expression).toBe("happy");
+    expect(useRobotStore.getState().speechText).toBe("");
+
+    // Restore clean store state
+    await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
+    useRobotStore.getState().updateName("Lil Timmy");
+  });
+
+  it("auto-starts always-on listening when microphone permission is granted", async () => {
+    const startMock = vi.fn();
+    class MockSpeechRecognition {
+      continuous = false;
+      interimResults = false;
+      lang = "";
+      onresult = null;
+      onerror = null;
+      onend = null;
+      start = startMock;
+      stop = vi.fn();
+    }
+
+    const prevWindow = globalThis.window;
+    Object.defineProperty(globalThis, "window", {
+      value: { webkitSpeechRecognition: MockSpeechRecognition },
+      configurable: true,
+    });
+    vi.stubGlobal("navigator", {
+      userAgent: "Mozilla/5.0 (Macintosh)",
+      permissions: {
+        query: vi.fn().mockResolvedValue({ state: "granted" }),
+      },
+      mediaDevices: {
+        getUserMedia: vi.fn(),
+      },
+    });
+
+    try {
+      vi.resetModules();
+      const mod = await import("../useRobotStore.ts");
+      await mod.useRobotStore.getState().requestMicPermission();
+      expect(mod.useRobotStore.getState().isListening).toBe(true);
+      expect(startMock).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(globalThis, "window", {
+        value: prevWindow,
+        configurable: true,
+      });
+    }
+  });
 });

@@ -577,13 +577,19 @@ export const OFFLINE_FACTS: Record<Language, readonly string[]> = {
   ],
 };
 
+export const WAKE_ACKS: Record<Language, readonly string[]> = {
+  en: ["Yeah? I'm listening!", "Hey! What's up?", "I'm here! What do you need?"],
+  pt: ["Oi? Tô ouvindo!", "E aí! Pode falar!", "Tô aqui! O que manda?"],
+};
+
 export const STRINGS = {
   en: {
     placeholder: "Ask me anything or give an order...",
     send: "Send",
     micOn: "Mic On",
     micOff: "Mic Off",
-    micOnTitle: "Microphone is ON — tap to stop listening",
+    micOnTitle: (name: string) =>
+      `Microphone is ON — say "Hey ${name}" to talk, or tap to mute`,
     micOffTitle: "Microphone is OFF — tap to start listening",
     micUnsupported: "Speech recognition isn't supported here — use Chrome or type below!",
     micNotAllowed:
@@ -620,7 +626,8 @@ export const STRINGS = {
     send: "Enviar",
     micOn: "Ouvindo",
     micOff: "Mic Off",
-    micOnTitle: "Microfone LIGADO — toque para parar de ouvir",
+    micOnTitle: (name: string) =>
+      `Microfone LIGADO — diga "Hey ${name}" para falar, ou toque para silenciar`,
     micOffTitle: "Microfone DESLIGADO — toque para começar a ouvir",
     micUnsupported: "Microfone não suportado neste navegador — use Chrome ou digite abaixo!",
     micNotAllowed:

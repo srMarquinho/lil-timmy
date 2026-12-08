@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Ears, RESTART_DELAY_MS, classifyMicError, requestMicPermission } from "../ears.ts";
+import {
+  Ears,
+  RESTART_DELAY_MS,
+  classifyMicError,
+  extractWakeCommand,
+  requestMicPermission,
+} from "../ears.ts";
 
 interface FakeRecognition {
   continuous: boolean;
@@ -131,6 +137,109 @@ describe("Ears (bilingual speech recognition)", () => {
     expect(ears.listening).toBe(true);
     expect(onError).not.toHaveBeenCalled();
     expect(rec.start).toHaveBeenCalledTimes(2);
+  });
+
+  it("supports idempotent start() and stop() for always-on listening", () => {
+    const instances = stubSpeechRecognition();
+    const onStateChange = vi.fn();
+    const ears = new Ears(vi.fn(), onStateChange);
+    const rec = instances[0];
+
+    expect(ears.start()).toBe(true);
+    expect(ears.start()).toBe(true);
+    expect(rec.start).toHaveBeenCalledTimes(1);
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+
+    ears.stop();
+    expect(ears.listening).toBe(false);
+    expect(rec.stop).toHaveBeenCalledTimes(1);
+    expect(onStateChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("recovers with a delayed restart if unmuting after speech races with onend", () => {
+    vi.useFakeTimers();
+    const instances = stubSpeechRecognition();
+    const ears = new Ears(vi.fn());
+    const rec = instances[0];
+
+    ears.start();
+    ears.setMutedForSpeech(true);
+
+    // Simulate InvalidStateError if Chrome hasn't finished stopping yet when unmuting
+    rec.start.mockImplementationOnce(() => {
+      throw new DOMException("already started", "InvalidStateError");
+    });
+    ears.setMutedForSpeech(false);
+
+    vi.advanceTimersByTime(RESTART_DELAY_MS);
+    expect(rec.start).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("extractWakeCommand (Hey {robotName} wake word)", () => {
+  it("matches 'Hey {robotName}' in English with or without a trailing command", () => {
+    expect(extractWakeCommand("Hey Naruto.", "Naruto")).toEqual({
+      matched: true,
+      command: "",
+    });
+    expect(extractWakeCommand("Hey Naruto, tell me a joke", "Naruto")).toEqual({
+      matched: true,
+      command: "tell me a joke",
+    });
+    expect(extractWakeCommand("um hey naruto dance!", "Naruto")).toEqual({
+      matched: true,
+      command: "dance!",
+    });
+  });
+
+  it("adapts automatically to multi-word or renamed robots", () => {
+    expect(extractWakeCommand("Hey Lil Timmy, make a ninja face", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "make a ninja face",
+    });
+    expect(extractWakeCommand("Hey Astro, spin around", "Astro")).toEqual({
+      matched: true,
+      command: "spin around",
+    });
+    // Blank robot name falls back safely to Lil Timmy
+    expect(extractWakeCommand("Hey Lil Timmy, dance", "   ")).toEqual({
+      matched: true,
+      command: "dance",
+    });
+  });
+
+  it("works in Brazilian Portuguese and preserves accents in the command", () => {
+    expect(extractWakeCommand("Ei Naruto, fala português", "Naruto")).toEqual({
+      matched: true,
+      command: "fala português",
+    });
+    expect(extractWakeCommand("Oi Naruto! Conta uma piada", "Naruto")).toEqual({
+      matched: true,
+      command: "Conta uma piada",
+    });
+    expect(extractWakeCommand("Ei Robô, dança!", "Robô")).toEqual({
+      matched: true,
+      command: "dança!",
+    });
+  });
+
+  it("ignores background speech that does not address the robot with the wake phrase", () => {
+    expect(extractWakeCommand("tell me a joke", "Naruto")).toEqual({
+      matched: false,
+      command: "",
+    });
+    expect(extractWakeCommand("Naruto is my favourite anime", "Naruto")).toEqual({
+      matched: false,
+      command: "",
+    });
+    expect(extractWakeCommand("Hey Buddy, pass the salt", "Naruto")).toEqual({
+      matched: false,
+      command: "",
+    });
+    expect(extractWakeCommand("   ", "Naruto")).toEqual({
+      matched: false,
+      command: "",
+    });
   });
 });
 

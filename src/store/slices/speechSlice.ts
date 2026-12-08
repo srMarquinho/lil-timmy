@@ -2,7 +2,14 @@
 // and streaming replies from the robot's AI brain.
 
 import { parseCommand } from "../../robot/commands.ts";
-import { CLIFF_REACTIONS, STRINGS, TOUCH_REACTIONS, pickRandom } from "../../robot/i18n.ts";
+import { WAKE_FOLLOWUP_WINDOW_MS, extractWakeCommand } from "../../robot/ears.ts";
+import {
+  CLIFF_REACTIONS,
+  STRINGS,
+  TOUCH_REACTIONS,
+  WAKE_ACKS,
+  pickRandom,
+} from "../../robot/i18n.ts";
 import { pickTopicExpression, resolveChatExpression } from "../../robot/topicExpression.ts";
 import { IDLE_VOICE_STATE } from "../../robot/voice.ts";
 import type { Expression } from "../../types.ts";
@@ -21,6 +28,7 @@ export type SpeechSlice = Pick<
   | "reactToCliff"
   | "warmUpAudio"
   | "submitText"
+  | "handleHeardSpeech"
 >;
 
 export function createSpeechSlice(
@@ -29,6 +37,25 @@ export function createSpeechSlice(
   ctx: RobotStoreContext
 ): SpeechSlice {
   const { initialSettings, brain, vision, voice } = ctx;
+  let wakeFollowUpActive = false;
+  let wakeFollowUpTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearWakeFollowUp = () => {
+    wakeFollowUpActive = false;
+    if (wakeFollowUpTimer !== null) {
+      globalThis.clearTimeout(wakeFollowUpTimer);
+      wakeFollowUpTimer = null;
+    }
+  };
+
+  const openWakeFollowUp = () => {
+    clearWakeFollowUp();
+    wakeFollowUpActive = true;
+    wakeFollowUpTimer = globalThis.setTimeout(() => {
+      wakeFollowUpTimer = null;
+      wakeFollowUpActive = false;
+    }, WAKE_FOLLOWUP_WINDOW_MS);
+  };
 
   return {
     expression: "happy",
@@ -79,6 +106,31 @@ export function createSpeechSlice(
 
     warmUpAudio: () => {
       voice.warmUpAudio();
+    },
+
+    // Filters microphone transcripts so the robot only answers when called by
+    // "Hey {robotName}" (or PT-BR "Ei/Oi {robotName}"), or right after waking up.
+    handleHeardSpeech: async (rawText) => {
+      const text = rawText.trim();
+      if (!text) return;
+
+      const { robotName, language } = get().settings;
+      const wake = extractWakeCommand(text, robotName);
+      if (wake.matched) {
+        clearWakeFollowUp();
+        if (wake.command) {
+          await get().submitText(wake.command);
+        } else {
+          openWakeFollowUp();
+          get().say(pickRandom(WAKE_ACKS[language]), "surprised");
+        }
+        return;
+      }
+
+      if (wakeFollowUpActive) {
+        clearWakeFollowUp();
+        await get().submitText(text);
+      }
     },
 
     submitText: async (rawText) => {

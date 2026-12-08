@@ -13,9 +13,26 @@ export function usePresenter() {
     void refreshCacheStats();
   }, [drawerOpen, voiceStatus, refreshCacheStats]);
 
-  // Politely ask for microphone permission on load so the phone prompts early
+  // Politely ask for microphone permission on load and start always-on wake-word listening.
+  // Also retry on the first user tap/keypress in case the browser blocks mic auto-start before a gesture.
   useEffect(() => {
     void useRobotStore.getState().requestMicPermission();
+
+    const onPointerDown = (ev: PointerEvent) => {
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest("button")) return;
+      useRobotStore.getState().ensureMicListening();
+    };
+    const onKeyDown = () => {
+      useRobotStore.getState().ensureMicListening();
+    };
+
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("keydown", onKeyDown, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   // Periodic family face recognition greeting when camera is active
