@@ -9,9 +9,9 @@ All pin numbers below match [`firmware/robot_body/robot_body.ino`](../firmware/r
 ```mermaid
 flowchart LR
     PB["5V USB Power Bank"] -- "USB" --> ESP["ESP32 Dev Board"]
-    AA["4x AA Batteries"] -- "VM (+6V)" --> DRV["DRV8833 Motor Driver"]
+    AA["4x AA Batteries"] -- "VM (+6V)" --> DRV["TB6612FNG Motor Driver"]
     AA -- "GND (shared!)" --> ESP
-    ESP -- "GPIO 16, 17, 18, 19" --> DRV
+    ESP -- "3.3V (VCC + STBY) + GPIO 16,17,18,19,21,22" --> DRV
     DRV --> ML["Left Geekservo (Tank Track)"]
     DRV --> MR["Right Geekservo (Tank Track)"]
     ESP -- "3.3V + GPIO 32, 33, 25" --> Cliff["3x IR Table-Edge Sensors"]
@@ -24,23 +24,34 @@ motors (with a **shared GND wire** so they speak the same electrical language) m
 
 ---
 
-## 1. Motors — Option 1 (Default): Red 2-pin Geekservos + DRV8833
+## 1. Motors — Option 1 (Default): Red 2-pin Geekservos + TB6612FNG
 
-| DRV8833 pin | Connect to |
+Uses `#define MOTOR_MODE MOTOR_MODE_TB6612` (default in `robot_body.ino`).
+
+| TB6612FNG pin | Connect to |
 |---|---|
-| `VCC` / `VM` | 4× AA battery pack **+** (via switch) |
-| `GND` | 4× AA battery pack **−** **AND** an ESP32 `GND` pin (common ground!) |
-| `EEP` / `SLP` *(if present)* | ESP32 **`3.3V`** (wakes up the driver!) |
-| `IN1` | ESP32 **`GPIO 16`** (Left forward) |
-| `IN2` | ESP32 **`GPIO 17`** (Left backward) |
-| `IN3` | ESP32 **`GPIO 18`** (Right forward) |
-| `IN4` | ESP32 **`GPIO 19`** (Right backward) |
-| `OUT1` / `OUT2` | Left Red Geekservo (2 wires) |
-| `OUT3` / `OUT4` | Right Red Geekservo (2 wires) |
+| `VM` | 4× AA battery pack **+** (via switch) |
+| `VCC` | ESP32 **`3.3V`** (logic power) |
+| `STBY` | ESP32 **`3.3V`** (wakes up the driver!) |
+| `GND` *(any GND pin)* | 4× AA battery pack **−** **AND** an ESP32 `GND` pin (common ground!) |
+| `AIN1` | ESP32 **`GPIO 16`** (Left forward) |
+| `AIN2` | ESP32 **`GPIO 17`** (Left backward) |
+| `PWMA` | ESP32 **`GPIO 21`** (Left speed) |
+| `BIN1` | ESP32 **`GPIO 18`** (Right forward) |
+| `BIN2` | ESP32 **`GPIO 19`** (Right backward) |
+| `PWMB` | ESP32 **`GPIO 22`** (Right speed) |
+| `AO1` / `AO2` | Left Red Geekservo (2 wires) |
+| `BO1` / `BO2` | Right Red Geekservo (2 wires) |
 
-*If a track spins the wrong way:* unplug power and swap that motor's two wires (or swap its two pin numbers in `robot_body.ino`).
+*If a track spins the wrong way:* unplug power and swap that motor's two wires (or swap its two direction pin numbers in `robot_body.ino`).
 
-### Option 2 (Alternative): 3-pin 360° Continuous Geekservos (no DRV8833)
+### Option 2 (Alternative): Red 2-pin Geekservos + DRV8833
+Set `#define MOTOR_MODE MOTOR_MODE_DRV8833` at the top of `robot_body.ino`:
+- `VCC`/`VM` → 4× AA **+**, `GND` → 4× AA **−** + ESP32 `GND`, `EEP`/`SLP` → ESP32 **`3.3V`**
+- `IN1`/`IN2` → `GPIO 16`/`17` (Left), `IN3`/`IN4` → `GPIO 18`/`19` (Right)
+- `OUT1`/`OUT2` → Left Geekservo, `OUT3`/`OUT4` → Right Geekservo
+
+### Option 3 (Alternative): 3-pin 360° Continuous Geekservos (no driver board)
 Set `#define MOTOR_MODE MOTOR_MODE_SERVO360` at the top of `robot_body.ino`:
 - Left servo signal (orange/yellow) → **`GPIO 16`**, Right servo signal → **`GPIO 18`**
 - Servo `+` (red) → **4× AA battery pack +**, Servo `−` (brown/black) → **4× AA − AND ESP32 `GND`**

@@ -109,8 +109,9 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 
 ### 9. 🚗 LEGO Tank Body, Bluetooth LE & 100 Hz Table-Edge Safety
 - **Zero-wire Bluetooth LE (`HomemadeRobot`):** Pairs the Pixel 4 Chrome app with the ESP32 body using matching GATT Service/Characteristic UUIDs ([`src/robot/ble.ts`](src/robot/ble.ts) ↔ [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino)).
-- **Two Geekservo Motor Modes:**
-  - `MOTOR_MODE_DRV8833` *(default)* — 2× Red 2-pin Geekservos + DRV8833 motor driver
+- **Three Geekservo Motor Modes:**
+  - `MOTOR_MODE_TB6612` *(default)* — 2× Red 2-pin Geekservos + TB6612FNG dual motor driver
+  - `MOTOR_MODE_DRV8833` — 2× Red 2-pin Geekservos + DRV8833 motor driver
   - `MOTOR_MODE_SERVO360` — 2× 3-pin 360° continuous Geekservos
 - **100 Hz Cliff-Edge Reflex:** 3× downward 3.3 V IR sensors (front-left, front-right, back) are polled every **10 ms** inside a non-blocking state machine. The instant a sensor sees thin air over a table edge, the ESP32 slams the brakes and sends `CLIFF:<side>` to the Pixel 4 so Lil Timmy reacts!
 - **Simulation Mode:** When no ESP32 is connected, every movement, D-pad button, and table-edge test works right in the browser on any laptop or phone.
@@ -229,7 +230,7 @@ Full verified UK shopping basket with links: [docs/parts-list.md](docs/parts-lis
 
 - **LEGO Technic `57518` smooth tank tracks (×54) + `57519` large sprockets (×4)** (£16.23 on eBay UK)
 - **ESP32 NodeMCU WROOM-32 (30-pin)** (£5.49 on eBay UK)
-- **2× Red 2-pin Geekservos + 2× DRV8833 drivers** (£12.00 on The Pi Hut + £4.49 on eBay UK)
+- **2× Red 2-pin Geekservos + 2× TB6612FNG drivers** (£12.00 on The Pi Hut + £4.49 on eBay UK)
 - **3× `TCRT5000` IR reflective cliff sensors** so it won't fall off tables (£6.00 on The Pi Hut)
 - **4× AA battery holder with switch + mini breadboard + F/M jumper wires** (£6.30 on The Pi Hut)
 - **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, 3 walls, 20% gyroid, no supports): `tank_chassis.scad` (start with the 15-min `fit_test`, then `all`), `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, and `cliff_sensor_lego_mount.scad` ×3 (using shared `lego.scad`)

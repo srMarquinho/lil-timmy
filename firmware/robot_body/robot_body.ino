@@ -11,19 +11,22 @@
 #include <BLE2902.h>
 
 // ============================================================
-// 1. CHOOSE YOUR GEEKSERVO MOTOR TYPE
+// 1. CHOOSE YOUR GEEKSERVO MOTOR DRIVER TYPE
 // ============================================================
-#define MOTOR_MODE_DRV8833  1   // Default: 2x Red 2-pin Geekservos + DRV8833 driver
-#define MOTOR_MODE_SERVO360 2   // Alternative: 2x 3-pin 360-degree continuous Geekservos
-#define MOTOR_MODE MOTOR_MODE_DRV8833
+#define MOTOR_MODE_TB6612   1   // Default: 2x Red 2-pin Geekservos + TB6612FNG driver
+#define MOTOR_MODE_DRV8833  2   // Alternative: 2x Red 2-pin Geekservos + DRV8833 driver
+#define MOTOR_MODE_SERVO360 3   // Alternative: 2x 3-pin 360-degree continuous Geekservos
+#define MOTOR_MODE MOTOR_MODE_TB6612
 
 // Motor pins (ESP32 GPIO)
-const int PIN_L_FWD = 16;   // Also Left Servo signal pin in SERVO360 mode
-const int PIN_L_BWD = 17;
-const int PIN_R_FWD = 18;   // Also Right Servo signal pin in SERVO360 mode
-const int PIN_R_BWD = 19;
+const int PIN_L_FWD = 16;   // TB6612 AIN1 / DRV8833 IN1 / Left SERVO360 signal
+const int PIN_L_BWD = 17;   // TB6612 AIN2 / DRV8833 IN2
+const int PIN_R_FWD = 18;   // TB6612 BIN1 / DRV8833 IN3 / Right SERVO360 signal
+const int PIN_R_BWD = 19;   // TB6612 BIN2 / DRV8833 IN4
+const int PIN_L_PWM = 21;   // TB6612 PWMA (speed PWM for left track)
+const int PIN_R_PWM = 22;   // TB6612 PWMB (speed PWM for right track)
 
-// Speed for DRV8833 (0 to 255)
+// Speed for TB6612FNG / DRV8833 (0 to 255)
 const int DRIVE_SPEED = 190;
 
 // ============================================================
@@ -83,7 +86,14 @@ void notifyBrain(const String& msg) {
 
 // --- Motor helpers ---
 void setupMotors() {
-#if MOTOR_MODE == MOTOR_MODE_DRV8833
+#if MOTOR_MODE == MOTOR_MODE_TB6612
+  pinMode(PIN_L_FWD, OUTPUT);
+  pinMode(PIN_L_BWD, OUTPUT);
+  pinMode(PIN_R_FWD, OUTPUT);
+  pinMode(PIN_R_BWD, OUTPUT);
+  pinMode(PIN_L_PWM, OUTPUT);
+  pinMode(PIN_R_PWM, OUTPUT);
+#elif MOTOR_MODE == MOTOR_MODE_DRV8833
   pinMode(PIN_L_FWD, OUTPUT);
   pinMode(PIN_L_BWD, OUTPUT);
   pinMode(PIN_R_FWD, OUTPUT);
@@ -98,7 +108,37 @@ void setupMotors() {
 
 void setTrackSpeed(int left, int right) {
   // left / right range: -255 (full reverse) to +255 (full forward)
-#if MOTOR_MODE == MOTOR_MODE_DRV8833
+#if MOTOR_MODE == MOTOR_MODE_TB6612
+  // Left track (AIN1 / AIN2 / PWMA) — HIGH/HIGH = instant short-brake at table edges!
+  if (left > 0) {
+    digitalWrite(PIN_L_FWD, HIGH);
+    digitalWrite(PIN_L_BWD, LOW);
+    analogWrite(PIN_L_PWM, left);
+  } else if (left < 0) {
+    digitalWrite(PIN_L_FWD, LOW);
+    digitalWrite(PIN_L_BWD, HIGH);
+    analogWrite(PIN_L_PWM, -left);
+  } else {
+    digitalWrite(PIN_L_FWD, HIGH);
+    digitalWrite(PIN_L_BWD, HIGH);
+    analogWrite(PIN_L_PWM, 0);
+  }
+
+  // Right track (BIN1 / BIN2 / PWMB)
+  if (right > 0) {
+    digitalWrite(PIN_R_FWD, HIGH);
+    digitalWrite(PIN_R_BWD, LOW);
+    analogWrite(PIN_R_PWM, right);
+  } else if (right < 0) {
+    digitalWrite(PIN_R_FWD, LOW);
+    digitalWrite(PIN_R_BWD, HIGH);
+    analogWrite(PIN_R_PWM, -right);
+  } else {
+    digitalWrite(PIN_R_FWD, HIGH);
+    digitalWrite(PIN_R_BWD, HIGH);
+    analogWrite(PIN_R_PWM, 0);
+  }
+#elif MOTOR_MODE == MOTOR_MODE_DRV8833
   analogWrite(PIN_L_FWD, left > 0 ? left : 0);
   analogWrite(PIN_L_BWD, left < 0 ? -left : 0);
   analogWrite(PIN_R_FWD, right > 0 ? right : 0);

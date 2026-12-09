@@ -21,7 +21,7 @@ Below is our chosen **Option 2 UK Shopping Basket** — **The Pi Hut** + **eBay 
 | **LEGO Technic `57518` Tank Track Links (×54)** | 1 pack | Genuine smooth plastic LEGO treads *(turn much more easily on tables than grippy rubber!)* — same UK seller as sprockets so postage combines | £10.79 | [eBay UK](https://www.ebay.co.uk/itm/227652868434) |
 | **LEGO Technic `57519` Large Sprocket Wheels (×4)** | 1 pack | Genuine LEGO sprocket wheels matching `57518` treads *(2 driven + 2 idler)* | £5.44 | [eBay UK](https://www.ebay.co.uk/itm/227652873495) |
 | **ESP32 NodeMCU WROOM-32 (30-pin)** | 1× | The robot's Bluetooth LE "spinal cord" *(free UK delivery)* | £5.49 | [eBay UK](https://www.ebay.co.uk/itm/205601892851) |
-| **DRV8833 Dual Motor Driver (2-pack)** | 1 pack | Tiny "traffic cop" board for both Geekservos *(includes 1 spare, free UK delivery)* | £4.49 | [eBay UK](https://www.ebay.co.uk/itm/336107821989) |
+| **TB6612FNG Dual Motor Driver (2-pack)** | 1 pack | Tiny "traffic cop" board for both Geekservos *(upgraded substitute from `diybits` for DRV8833 — includes 1 spare, free UK delivery)* | £4.49 | [eBay UK](https://www.ebay.co.uk/itm/336107821989) |
 
 ## Optional extras (Mission 8 / nice-to-have)
 - **Small USB power bank** *(reuse one you already have!)* — keeps ESP32 power super clean & separate from motor spikes
