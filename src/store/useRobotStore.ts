@@ -73,15 +73,15 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     cancelExpressionReset();
     brainAbort?.abort();
     brainAbort = null;
-    voice.stop();
-    if (ble.connected) {
-      void ble.sendCommand("STOP");
-    }
     set({
       isStandby: true,
       drawerOpen: false,
       speechText: "",
     });
+    voice.stop();
+    if (ble.connected) {
+      void ble.sendCommand("STOP");
+    }
   };
 
   const scheduleStandby = () => {
@@ -104,7 +104,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     if (state?.isStandby) {
       set({
         isStandby: false,
-        expression: getRestingExpression(state),
+        expression: DEFAULT_EXPRESSION,
         speechText: "",
       });
     }

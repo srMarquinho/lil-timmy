@@ -610,4 +610,17 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().isStandby).toBe(false);
     expect(useRobotStore.getState().expression).toBe("happy");
   });
+
+  it("always wakes from standby with a happy face even if AI quota was previously exhausted", () => {
+    useRobotStore.setState({
+      brainQuotaExhausted: true,
+      voiceStatus: "📱 Browser — fallback: Gemini TTS HTTP 429",
+    });
+    useRobotStore.getState().enterStandby();
+    expect(useRobotStore.getState().isStandby).toBe(true);
+
+    useRobotStore.getState().recordInteraction();
+    expect(useRobotStore.getState().isStandby).toBe(false);
+    expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
+  });
 });

@@ -52,6 +52,7 @@ export function usePresenter() {
     let width = window.innerWidth;
     let height = window.innerHeight;
     const startTime = performance.now();
+    let standbyStartTime: number | null = null;
     let lastBlink = performance.now();
     let blinkUntil = 0;
     let rafId = 0;
@@ -83,15 +84,19 @@ export function usePresenter() {
       ctx.fillRect(0, 0, width, height);
 
       if (isStandby) {
+        if (standbyStartTime === null) {
+          standbyStartTime = now;
+        }
         drawStandby(ctx, {
           width,
           height,
           eyeColor: settings.eyeColor,
           bgColor: settings.bgColor,
           blinking,
-          t,
+          t: (now - standbyStartTime) / 1000,
         });
       } else {
+        standbyStartTime = null;
         drawFaceByStyle(ctx, settings.faceStyle, {
           width,
           height,
