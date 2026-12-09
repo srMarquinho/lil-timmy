@@ -259,7 +259,7 @@ lil-timmy/
 │   │   ├── FaceCanvas.tsx       #   60 FPS canvas face, 7 styles, 100 expressions & gestures
 │   │   ├── faceDrawing.ts       #   Shared face colours & canvas drawing helpers
 │   │   ├── faceStyles.ts        #   Picks the right face style
-│   │   ├── faceStyles/          #   One file per face style (cozmo + extras, anime, pixel, visor, cartoon, mech, classic) & mood badges
+│   │   ├── faceStyles/          #   One file per face style (cozmo + themed cozmoExtras/, anime, pixel, visor, cartoon, mech, classic) & mood badges
 │   │   ├── standbyDonuts.ts     #   Quiet doughnut-munching standby animation
 │   │   ├── TopHud.tsx           #   Recognised person badge & Settings trigger
 │   │   ├── ChatBar.tsx          #   Live speech bubble

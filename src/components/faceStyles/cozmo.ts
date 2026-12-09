@@ -1,8 +1,6 @@
 // Cozmo Glow: big glowing OLED eyes with 100 expressive animations!
 
 import { drawCozmoExtra } from "./cozmoExtras.ts";
-import { drawCozmoExtra2 } from "./cozmoExtras2.ts";
-import { drawCozmoExtra3 } from "./cozmoExtras3.ts";
 import {
   ANNOYED_ORANGE,
   DARK_PUPIL,
@@ -24,8 +22,6 @@ import { drawMoodBadges, drawSweatDrop } from "./moodBadges.ts";
 export function drawCozmo(ctx: CanvasRenderingContext2D, s: FaceRenderState): void {
   const { cx, minDim, eyeOffsetX, eyeW, eyeH } = getGeometry(s.width, s.height);
   if (drawCozmoExtra(ctx, s, { cx, minDim, eyeOffsetX, eyeW, eyeH })) return;
-  if (drawCozmoExtra2(ctx, s, { cx, minDim, eyeOffsetX, eyeW, eyeH })) return;
-  if (drawCozmoExtra3(ctx, s, { cx, minDim, eyeOffsetX, eyeW, eyeH })) return;
   const exp = s.expression;
   const speaking = s.isSpeaking || exp === "talking";
   const cyBase =
