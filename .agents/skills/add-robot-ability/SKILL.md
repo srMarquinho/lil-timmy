@@ -19,4 +19,5 @@ Every new trick must work in **both** English and Brazilian Portuguese (`en` + `
    - New tank movement → `src/robot/ble.ts` + `firmware/robot_body/robot_body.ino` (`handleCommand`), keeping the **100 Hz cliff safety check** active during the entire move!
 2. **Keep UUIDs & command names in sync:** `src/robot/ble.ts` and `firmware/robot_body/robot_body.ino` must always share identical Service/Char UUIDs and ASCII command strings.
 3. **Keep code kid-readable & typed:** Add friendly comments and unit tests in the matching `src/robot/__tests__/<module>.test.ts` (or `src/components/__tests__/faceStyles.test.ts` for new expressions).
-4. **Validate:** Run `python3 scripts/check.py` (BLE parity, `tsc --noEmit`, `vitest run`, and `vite build` must pass with exit code `0`), then invite the kid to try the trick in Chrome!
+4. **Update `README.md`:** Document the new ability, command, expression, voice preset, or hardware behaviour in `README.md` so the documentation always stays up to date.
+5. **Validate:** Run `python3 scripts/check.py` (BLE parity, `tsc --noEmit`, `vitest run`, and `vite build` must pass with exit code `0`), then invite the kid to try the trick in Chrome!

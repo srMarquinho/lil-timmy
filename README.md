@@ -1,70 +1,182 @@
-# 🤖 Homemade AI Robot (Pixel 4 + ESP32 + LEGO Tank)
+# 🤖 Lil Timmy — Homemade AI Robot (Pixel 4 + ESP32 + LEGO Tank)
 
 A family robot built **step by step** by a 10-year-old and their dad, using a
 **Google Pixel 4** (in landscape mode running **React + TypeScript + Vite**), a tiny
 **ESP32** board, **LEGO Technic tank treads**, **Geekservo** motors, and an
-**Anycubic Kobra 1** 3D printer — speaking both **English** and **Brazilian Portuguese (`pt-BR`)**!
+**Anycubic Kobra 1** 3D printer — speaking both **English (`en-GB`)** and **Brazilian Portuguese (`pt-BR`)**!
 
-> **Our robot's name:** `Lil Timmy` (change `robotName` anytime right in the `⚙️ Settings` drawer or [`src/robot/config.ts`](src/robot/config.ts)!)
+> **Our robot's name:** `Lil Timmy` (change `robotName` and `ownerName` anytime in the `⚙️ Settings` drawer or [`src/robot/config.ts`](src/robot/config.ts)!)
 >
 > **Live app (HTTPS for Pixel 4):** https://srmarquinho.github.io/lil-timmy/
 
 ---
 
-## ✨ What our robot can do
+## ✨ What Lil Timmy Can Do (At a Glance)
 
-| Ability | How it works | Mission |
+| Ability | What it does | Where it lives |
 |---|---|---|
-| 😊 Facial expressions | Smooth 60 FPS animated eyes & mouth on the Pixel 4 OLED screen | 1 |
-| 🫶 React to petting | Tap/pet the Pixel 4 screen (plus optional body touch sensors) | 1 & 8 |
-| 🗣️ Change its voice | Voice presets: `normal`, `robot`, `chipmunk`, `giant`, `whisper` | 2 |
-| 🌍 Bilingual (`EN` + `PT-BR`) | Understands & speaks English and Brazilian Portuguese | 1–7 |
-| 💬 Friendly chats & Q&A | Kid-safe Gemini AI (or built-in offline jokes, facts & maths) | 3 |
-| 👀 Recognise faces | Pixel 4 front camera (stored privately on the phone!) | 4 |
-| 🚗 Move around on tank treads | LEGO Technic tank tracks + 2× Geekservos over Bluetooth LE | 5–7 |
-| 🛑 Won't fall off tables | 3× downward IR edge sensors on the ESP32 slam the brakes in 10 ms | 6–7 |
-| 🫡 Follow orders | `"go forward"`, `"dance"`, `"vai pra frente"`, `"cara de surpreso"` | 7 |
+| 😊 **7 Face Styles & 100 Expressions** | Smooth 60 FPS OLED face with auto-blinking, custom eye colour, 7 art styles, 100 moods & automatic topic-aware faces | [`src/components/FaceCanvas.tsx`](src/components/FaceCanvas.tsx), [`src/components/faceStyles.ts`](src/components/faceStyles.ts), [`src/robot/topicExpression.ts`](src/robot/topicExpression.ts) |
+| 🫶 **Touch, Strokes & Petting** | Gentle strokes spawn sparkles & happy reactions; single taps on head/cheeks; 3× quick pets = *love overload*; double-tap = playfully annoyed; plus optional ESP32 body touch pads | [`src/robot/gestures.ts`](src/robot/gestures.ts), [`src/robot/i18n.ts`](src/robot/i18n.ts) |
+| 🍩 **Quiet Doughnut Standby Mode** | After 2.5 minutes idle (or via Settings), quietly munches frosted sprinkled doughnuts in 5 flavours with zero talking or motor movement | [`src/components/standbyDonuts.ts`](src/components/standbyDonuts.ts) |
+| 👂 **Bilingual Ears & Wake Word** | Listens in `EN` & `PT-BR`, responds to `"Hey Lil Timmy"` / `"Ei Lil Timmy"` / `"Oi Lil Timmy"` with a 10 s follow-up window, and auto-mutes while talking | [`src/robot/ears.ts`](src/robot/ears.ts) |
+| 🗣️ **22 Character Voices (Dual Engine)** | Expressive **Gemini AI TTS** with Web Audio FX + RAM/IndexedDB audio cache, plus automatic **Browser Speech** fallback | [`src/robot/voice.ts`](src/robot/voice.ts), [`src/robot/voice/`](src/robot/voice) |
+| 🧠 **Kid-Safe Streaming AI + Offline Buddy** | Streams short, child-safe Gemini replies sentence-by-sentence, remembers recent chat, and falls back to built-in bilingual jokes, science facts & maths | [`src/robot/brain.ts`](src/robot/brain.ts) |
+| 👀 **Private On-Device Face Recognition** | Recognises enrolled family members via the front camera (100% private in browser `localStorage`), greets them by name, and answers `"Who am I?"` | [`src/robot/vision.ts`](src/robot/vision.ts) |
+| 🚗 **LEGO Tank Movement over BLE** | Wireless Bluetooth LE driving (`FWD`, `BACK`, `LEFT`, `RIGHT`, `SPIN`, `DANCE`, `STOP`) for Red 2-pin Geekservos + DRV8833 or 3-pin 360° Geekservos, plus built-in **Simulation Mode** | [`src/robot/ble.ts`](src/robot/ble.ts), [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
+| 🛑 **100 Hz Table-Edge Cliff Safety** | 3× downward 3.3 V IR sensors on the ESP32 slam the brakes within 10 ms so Lil Timmy never falls off a table | [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
+| 🖨️ **3D-Printable LEGO Parts** | OpenSCAD models for the Pixel 4 helmet, ESP32/DRV8833 plate, and cliff-sensor mounts tuned for an Anycubic Kobra 1 | [`hardware/3d-models/`](hardware/3d-models/) |
 
-**The best part:** Missions 1–4 run tonight on your **laptop** or **Pixel 4** —
-no electronics or soldering needed to start!
+**The best part:** Everything on the Pixel 4 (face, voices, AI brain, face recognition, doughnut standby, and simulated tank controls) runs right now on your **laptop** or **Pixel 4** — no electronics or soldering needed to start!
 
 ---
 
-## 🧠 How it works ("Brain + Reflexes")
+## 📖 Full Guide to Lil Timmy's Functionalities
+
+### 1. 😊 Animated Face, 7 Face Styles & 100 Expressions
+Lil Timmy's face renders at a smooth **60 FPS** on an HTML5 Canvas designed for the Pixel 4's dark landscape OLED screen, complete with natural blinking and a customisable **eye colour**.
+
+- **7 Switchable Face Styles:**
+  1. **`cozmo`** *(default)* — Glowing expressive robot eyes
+  2. **`anime`** — Anime eyes with cute whiskers
+  3. **`pixel`** — Retro arcade LED pixel eyes
+  4. **`visor`** — Sleek cyber visor (EVE style)
+  5. **`cartoon`** — Classic Saturday-morning cartoon face
+  6. **`mech`** — Mech Ninja helmet/visor look
+  7. **`classic`** — Original clean geometric robot eyes
+- **100 Facial Expressions:** Browse and tap any of the 100 expressions inside the Settings **Faces tray**, hit **Random** to surprise yourself, or ask by voice/text! Includes emotions (`happy`, `sad`, `surprised`, `sleepy`, `love`, `thinking`, `excited`, `annoyed`, `angry`, `wink`, `laugh`, `dizzy`, `cool`, `starry`, `silly`, `shy`, `scared`, `skeptical`, `crying`, `mind_blown`), tech & robot states (`glitch`, `loading`, `battery_low`, `charging`, `laser`, `radar`, `cyberpunk`, `matrix`, `dead`), characters & costumes (`ninja`, `pirate`, `alien`, `ghost`, `king`, `superhero`, `vampire`, `devil`, `angel`, `gamer`, `detective`, `astronaut`, `wizard`, `cowboy`, `knight`, `chef`, `clown`, `zombie`, `samurai`, `mermaid`, `mummy`, `pharaoh`, `viking`, `dj`, `scientist`, `nerd`), animals (`puppy`, `cat`, `dino`, `dragon`, `shark`, `unicorn`, `dog`, `panda`, `frog`, `bee`, `octopus`, `fox`, `owl`, `bunny`, `lion`, `penguin`, `butterfly`, `spider`), sports & hobbies (`soccer`, `basketball`, `skateboard`, `karate`, `music`, `party`, `disco`, `trophy`), food (`hungry`, `pizza`, `ice_cream`, `birthday`), and nature & space (`fire`, `frozen`, `lightning`, `rainbow`, `tornado`, `volcano`, `snowman`, `pumpkin`, `rocket`, `galaxy`, `black_hole`, `money`, `hypnotized`).
+- **Automatic Topic-Aware Faces:** Just chat naturally in English or Portuguese and Lil Timmy automatically picks a matching expression — talk about sharks, Ancient Egypt or pyramids, black holes, dinosaurs, Minecraft/gaming, football, pizza, volcanoes, or jokes and watch his face react! He also understands `[face:NAME]` tags from Gemini.
+- **Resting Mood:** After 8 seconds of finishing an action, Lil Timmy relaxes back to `happy` — or shows `sleepy` if Gemini AI quota is cooling down.
+
+### 2. 🫶 Touch, Petting & Gesture Reactions
+Lil Timmy's screen knows *how* you touch him:
+- **Gentle stroke / swipe across his face:** Leaves a glowing particle trail and makes him super happy and affectionate!
+- **Single tap** on his **forehead**, **left cheek**, or **right cheek:** Triggers cute spot-specific reactions.
+- **3 quick pets in a row:** Triggers **Love Overload** 😍.
+- **Quick double-tap:** Makes him **playfully annoyed** — he loves gentle strokes, not double-taps!
+- **Optional Body Touch Spots (ESP32):** Supports 2× `TTP223` capacitive touch sensors (`back` and `side`) wired to the ESP32 and sent over Bluetooth LE.
+
+### 3. 🍩 Quiet Doughnut Standby Mode
+- After **2.5 minutes** without interaction (or anytime you tap the **Standby** button in `⚙️ Settings`), Lil Timmy enters quiet standby mode.
+- On screen, he happily munches frosted, sprinkled doughnuts cycling through **5 flavours** — with **zero talking** and **zero motor movement**.
+- Tap the screen, press any key, or say his wake word to wake him up instantly.
+
+### 4. 👂 Bilingual Ears & Hands-Free Wake Word (`EN` + `PT-BR`)
+- Uses browser **Web Speech Recognition** tuned for both **English (`en-GB`)** and **Brazilian Portuguese (`pt-BR`)**, with Android Chrome auto-restart handling.
+- **Wake word:** Say **`"Hey Lil Timmy ..."`** (or **`"Ei Lil Timmy ..."`** / **`"Oi Lil Timmy ..."`**) — automatically adapts if you rename him in Settings!
+- **Follow-up window:** If you say *only* `"Hey Lil Timmy"`, he perks up and keeps a **10-second follow-up window** open so you can say your question or order right away.
+- **Echo protection:** Automatically mutes his microphone while speaking so he never hears his own voice.
+
+### 5. 🗣️ Dual-Engine Voice System & 22 Character Presets
+Lil Timmy has **two completely separate voice engines** that never talk over each other, plus a live status badge in Settings showing whether he is speaking via **AI Live**, **AI Cache**, **Browser**, or **Fallback**:
+
+- **22 Built-in Character Voice Presets:**
+  `normal` *(Naruto-style energetic boy hero)*, `gumball`, `richard`, `robot`, `chipmunk`, `giant`, `whisper`, `ninja`, `alien`, `pirate`, `baby`, `dino`, `turbo`, `sloth`, `ghost`, `hero`, `helium`, `sleepy`, `kitty`, `wizard`, `gamer`, and `king`.
+- **Engine 1 — Gemini AI Character Voices (when a Gemini API key is set & AI Voice is enabled):**
+  - Uses Gemini TTS with automatic model failover (`gemini-3.8-flash-tts` → `gemini-3.8-flash-lite-tts` → `gemini-3.1-flash-tts-preview` → `gemini-2.5-flash-preview-tts`) and custom character director's notes.
+  - Real-time **Web Audio FX pipeline:** WSOLA pitch-shifting at natural speed, metallic robot filter, alien wobble, echo/reverb, bright/warm EQ, plus an **AI Pitch Boost** slider (`0.75×`–`1.35×`).
+  - **Two-Tier Audio Cache:** Stores generated clips in RAM (up to 32 entries / 6 MB) and persistent **IndexedDB** so repeated phrases play instantly and conserve API quota (view cache stats or clear cache in Settings).
+- **Engine 2 — Browser Speech Synthesis (Automatic Fallback & Offline Mode):**
+  - Automatically kicks in when offline, when AI Voice is switched off, or during a 45-second rate-limit cooldown.
+  - Includes a per-language **System Voice** selector, a separate **Browser Pitch Boost** slider, a **Test Browser Voice** preview button, and a **Retry AI Voice** button after cooldowns.
+
+### 6. 🧠 Kid-Safe Streaming AI Brain + Offline Buddy
+- **Streaming Gemini AI (`gemini-3.5-flash-lite` by default):**
+  - Streams replies sentence-by-sentence so Lil Timmy starts speaking right away instead of waiting for a full response.
+  - Remembers the last **10 conversation turns**, knows his **robot name**, his **owner's name**, who he is currently looking at, and speaks in the style of his active **voice preset**.
+  - **Hardwired child-safety guardrails:** Always 100% kid-safe, kind, upbeat, short (1–2 sentences), never asks for personal info (address, school, phone, passwords), and gently steers away from anything unsafe.
+- **Built-in Offline Buddy (no API key needed):**
+  - Works 100% offline in both English and Portuguese: greetings, `"Who are you?"` / `"Who is your owner?"`, random kid-friendly **jokes**, **space & dinosaur science facts**, and a **spoken maths helper** (`+`, `-`, `*`/`x`, `/`, plus `mais`, `menos`, `vezes`, `dividido por`).
+
+### 7. 👀 Private On-Device Family Face Recognition
+- Uses the Pixel 4 front camera (`FaceDetector` API when available, with centre-crop fallback) and lightweight on-device 24×24 greyscale cosine matching — **zero external servers or CDNs**.
+- **Enrol family members** in `⚙️ Settings` (stores up to 8 samples per person strictly in browser `localStorage`) and delete profiles anytime.
+- When the camera is active, Lil Timmy checks every 1.5 seconds, shows the recognised person's name badge in the top HUD, greets them by name (with a 60-second cooldown so he doesn't repeat himself), and answers **`"Who am I?"`** / **`"Quem sou eu?"`**.
+
+### 8. 🫡 Bilingual Voice & Command Reference
+
+All commands are accent-insensitive and work in both **English** and **Brazilian Portuguese**:
+
+| Category | English Examples | Português (BR) Examples |
+|---|---|---|
+| **Move Tank** | `"go forward"`, `"go back"`, `"turn left"`, `"turn right"`, `"spin"`, `"dance"`, `"stop"` | `"vai pra frente"`, `"vai pra trás"` / `"dá ré"`, `"vira pra esquerda"`, `"vira pra direita"`, `"gira"`, `"dança"`, `"para"` |
+| **Switch Language** | `"speak English"`, `"in English"` | `"fala português"`, `"modo português"` |
+| **Switch Voice** | `"pirate voice"`, `"talk like a robot"`, `"gumball"`, `"richard"`, `"list voices"` | `"voz de pirata"`, `"fala como robô"`, `"gumball"`, `"richard"`, `"quais vozes"` |
+| **Face Style** | `"pixel face"`, `"visor mode"`, `"ninja style"`, `"cozmo style"` | `"rosto pixel"`, `"modo visor"`, `"estilo ninja"`, `"rosto cozmo"` |
+| **100 Expressions** | `"surprised face"`, `"make a pirate face"`, `"ninja"`, `"dragon"` | `"cara de surpreso"`, `"rosto de pirata"`, `"ninja"`, `"dragão"` |
+| **Face Recognition** | `"who am I?"`, `"do you know me?"` | `"quem sou eu?"`, `"você me conhece?"` |
+| **Table-Edge Test** | `"table edge"`, `"test cliff"` | `"beira da mesa"`, `"testar queda"` |
+| **Help** | `"help"`, `"what can you do?"` | `"ajuda"`, `"o que você sabe fazer?"` |
+
+### 9. 🚗 LEGO Tank Body, Bluetooth LE & 100 Hz Table-Edge Safety
+- **Zero-wire Bluetooth LE (`HomemadeRobot`):** Pairs the Pixel 4 Chrome app with the ESP32 body using matching GATT Service/Characteristic UUIDs ([`src/robot/ble.ts`](src/robot/ble.ts) ↔ [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino)).
+- **Two Geekservo Motor Modes:**
+  - `MOTOR_MODE_DRV8833` *(default)* — 2× Red 2-pin Geekservos + DRV8833 motor driver
+  - `MOTOR_MODE_SERVO360` — 2× 3-pin 360° continuous Geekservos
+- **100 Hz Cliff-Edge Reflex:** 3× downward 3.3 V IR sensors (front-left, front-right, back) are polled every **10 ms** inside a non-blocking state machine. The instant a sensor sees thin air over a table edge, the ESP32 slams the brakes and sends `CLIFF:<side>` to the Pixel 4 so Lil Timmy reacts!
+- **Simulation Mode:** When no ESP32 is connected, every movement, D-pad button, and table-edge test works right in the browser on any laptop or phone.
+
+### 10. ⚙️ Settings Drawer & Customisation
+Tap the top-right **`⚙️`** button to access everything in one tidy drawer:
+- **Quick Controls:** Live Voice Engine badge, `EN`/`PT` toggle, Mic toggle, BLE Connect/Disconnect, Doughnut Standby button, plus quick buttons for **Dance**, **Joke**, the **100 Faces tray**, and the **22 Voices tray** (each with a **Random** shuffle button).
+- **Personality & Look:** Robot Name, Owner Name, Eye Colour picker, Language selector, Face Style selector, and Voice Preset selector.
+- **AI Character Voices:** Enable/disable Gemini AI TTS, AI Pitch Boost slider, Retry AI Voice button, and Saved Voice Audio Cache summary + Clear Cache button.
+- **Browser Fallback Voice:** System Voice picker per language, Browser Pitch Boost slider, and Test Browser Voice button.
+- **AI Brain:** Private Gemini API Key input (stored only in `localStorage`) + Clear Key button.
+- **Family Faces:** Live camera preview, Start/Stop Camera, enrol new faces, and manage/delete saved profiles.
+- **Tank Body & Table-Edge Safety:** Connect/Disconnect ESP32, **Test Table Edge** button, and a manual **D-Pad** (Forward, Back, Left, Right, Stop, Dance).
+
+---
+
+## 🧠 How It Works ("Brain + Reflexes")
 
 ```mermaid
 flowchart LR
     subgraph Head["📱 Google Pixel 4 (Landscape React + TS PWA)"]
-        Face["😊 Animated Face + Touchscreen Petting"]
-        Cam["👀 Front Camera (Face Recognition)"]
-        Mic["👂 Mic & 🗣️ Voice Presets (EN / PT-BR)"]
-        Brain["🧠 Kid-Safe AI (Gemini / Offline)"]
+        Face["😊 7 Face Styles, 100 Moods & Doughnut Standby"]
+        Touch["🫶 Touch & Stroke Gesture Detector"]
+        Cam["👀 Front Camera (Private Face Recognition)"]
+        Mic["👂 Bilingual Ears + Wake Word (EN / PT-BR)"]
+        Brain["🧠 Streaming Kid-Safe AI (Gemini / Offline)"]
+        Voice["🗣️ 22 Voices (Gemini TTS + Audio FX + Cache / Browser)"]
     end
     subgraph Body["🧱 LEGO Tank Chassis + ESP32"]
         ESP["⚡ ESP32 (~£5)"]
-        Cliff["🛑 3x IR Table-Edge Sensors"]
+        Cliff["🛑 3x IR Table-Edge Sensors (100 Hz)"]
         Motors["🚗 2x Geekservos + Tank Treads"]
-        Touch["🫶 Optional Body Touch Spots"]
+        BodyTouch["🫶 Optional TTP223 Body Touch Spots"]
     end
     Head <-- "Bluetooth LE (zero wires!)" --> ESP
     Cliff -- "10 ms reflex brake!" --> ESP
     ESP --> Motors
-    Touch --> ESP
+    BodyTouch --> ESP
 ```
+
+---
+
+## 🎮 Controls (Pixel 4 & Laptop Sim Mode)
+
+- **Pet or stroke Lil Timmy:** Gently swipe across his face for sparkles & happy reactions, tap his forehead or left/right cheeks, pet 3× quickly for *love overload* 😍, or double-tap to playfully annoy him!
+- **Laptop keyboard shortcuts:**
+  - **`1`** — Pet forehead · **`2`** — Left cheek · **`3`** — Right cheek · **`4`** — Back touch sensor
+  - **`5`** — Gentle stroke · **`6`** — Double-tap (annoyed)
+  - **`E`** — Test table-edge safety (`CLIFF` simulation)
+  - **`L`** — Switch language (`EN` ↔ `PT-BR`)
+- **Talk hands-free:** Say `"Hey Lil Timmy ..."` / `"Ei Lil Timmy ..."` (or tap the Mic toggle in `⚙️ Settings`).
+- **Customise & drive:** Tap **`⚙️`** in the top-right corner for quick controls, 100 faces, 22 voices, camera face enrolment, Bluetooth pairing, and the manual tank D-pad.
 
 ---
 
 ## 🌐 Run on Pixel 4 via GitHub Pages (or Locally!)
 
-Every push to `main` automatically tests, builds, and publishes Lil Timmy to **GitHub Pages** via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)!
+Every push to `main` automatically lints, runs unit tests, builds, and publishes Lil Timmy to **GitHub Pages** via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)!
 
 - **Live HTTPS URL:** `https://srmarquinho.github.io/lil-timmy/`
-- **Privacy stays 100% on your device:** Your **Gemini API key** and **family face photos** are NEVER pushed to GitHub or baked into the website — they live strictly inside your Pixel 4's browser `localStorage`.
+- **Privacy stays 100% on your device:** Your **Gemini API key** and **family face profiles** are NEVER pushed to GitHub or baked into the website — they live strictly inside your Pixel 4's browser `localStorage`.
 - **HTTPS unlocks everything:** Chrome on the Pixel 4 automatically enables **Camera, Microphone, Speaker, Web Bluetooth, and fullscreen Home Screen install** with zero laptop or USB cables!
 
 ### 📱 Option A — GitHub Pages on your Google Pixel 4 (easiest!)
 
-1. In GitHub repo **Settings → Pages → Source**, choose **GitHub Actions** (on GitHub Free, the repo must be **Public**; on GitHub Pro it can stay **Private**).
+1. In GitHub repo **Settings → Pages → Source**, choose **GitHub Actions**.
 2. Open **`https://srmarquinho.github.io/lil-timmy/`** in Chrome on the Pixel 4.
 3. Rotate to **Landscape** and tap Chrome menu `⋮` → **Add to Home screen**!
 
@@ -92,17 +204,7 @@ Open **`http://localhost:5173`** in Google Chrome!
 
 ---
 
-## 🎮 Controls (Pixel 4 & Laptop Sim Mode)
-
-- **Pet the robot:** Tap/rub the Pixel 4 forehead or left/right cheeks — or press keys **`1` `2` `3` `4`** on a laptop! Pet 3 times quickly for *love overload* 😍.
-- **Test table-edge safety:** Tap **`🛑 Edge`** (or press **`E`**, or say `"table edge"` / `"beira da mesa"`).
-- **Switch language:** Tap **`🇬🇧 EN` / `🇧🇷 PT`** (or press **`L`**, or say `"fala português"` / `"speak English"`).
-- **Talk or type:** Tap **`🎤`** to speak, or type in the bottom bar.
-- **Customise:** Tap **`⚙️`** for robot name, eye colour, voice preset, Gemini API key, family face enrolment, and Bluetooth pairing with the ESP32.
-
----
-
-## 🗺️ The missions
+## 🗺️ The Missions
 
 Each mission ends with something that **works and is fun**. Full checklist: [docs/missions.md](docs/missions.md).
 
@@ -120,65 +222,85 @@ Each mission ends with something that **works and is fun**. Full checklist: [doc
 
 ---
 
-## 🧰 Parts (~£25 total!)
+## 🧰 Parts (~£25 total!) & 3D-Printed Hardware
 
 You already have the expensive stuff (**Google Pixel 4**, **LEGO**, **Anycubic Kobra 1**)!
-Full list: [docs/parts-list.md](docs/parts-list.md) · Wiring: [docs/wiring.md](docs/wiring.md).
+Full list: [docs/parts-list.md](docs/parts-list.md) · Wiring: [docs/wiring.md](docs/wiring.md) · 3D models: [hardware/3d-models/README.md](hardware/3d-models/README.md).
 
 - **ESP32 dev board** (~£5)
 - **2× Red 2-pin Geekservos + DRV8833 driver** (or 3-pin 360° continuous Geekservos) (~£13)
 - **3× IR reflective sensors** (`TCRT5000` / `FC-51`) so it won't fall off tables (~£2.50)
 - **4× AA battery holder with switch** + jumper wires (~£5)
 - **LEGO Technic tank tracks + sprockets**
+- **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, no supports): `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, `cliff_sensor_lego_mount.scad` (using shared `lego.scad`)
 
 ---
 
-## 📁 Project structure
+## 📁 Project Structure
 
 ```
-homemade-ai-robot/
+lil-timmy/
 ├── index.html                   # Vite HTML entry
-├── package.json                 # React + TypeScript + Vite + Vitest scripts
+├── package.json                 # React 19 + TypeScript + Vite + Zustand + Vitest scripts
 ├── tsconfig.json                # Strict TypeScript settings
+├── eslint.config.js             # ESLint rules
 ├── vite.config.ts               # Vite bundler config (base: "./")
 ├── public/                      # PWA manifest, icon & service worker
 ├── src/
 │   ├── main.tsx                 # React entry point
-│   ├── App.tsx                  # Main robot UI & controller
-│   ├── types.ts                 # Shared TypeScript types
-│   ├── style.css                # Landscape-first dark UI
-│   ├── components/              # React UI components
-│   │   ├── FaceCanvas.tsx       #   60 FPS animated eyes, mouth & screen petting
-│   │   ├── TopHud.tsx           #   status pill, EN/PT, mic, BLE & edge buttons
-│   │   ├── ChatBar.tsx          #   speech bubble, chat input & quick chips
-│   │   └── SettingsDrawer.tsx   #   name, eye colour, Gemini key, faces & D-pad
-│   └── robot/                   # Pure TypeScript robot logic & tests
-│       ├── brain.ts             #   kid-safe Gemini AI + bilingual offline buddy
-│       ├── commands.ts          #   EN + PT-BR order parser
-│       ├── ble.ts               #   Web Bluetooth link to ESP32 (+ sim mode)
-│       ├── voice.ts             #   EN + PT-BR speech synthesis + presets
-│       ├── ears.ts              #   EN + PT-BR voice recognition
-│       ├── vision.ts            #   private on-device front-camera face recognition
-│       ├── i18n.ts              #   English & Brazilian Portuguese phrases
-│       ├── config.ts            #   default name, colours & voice presets
+│   ├── App.tsx                  # Main robot UI shell (+ App.presenter.ts)
+│   ├── types.ts / src/types/    # Shared TypeScript types (face, voice, commands, hardware, vision)
+│   ├── style.css                # Landscape-first dark OLED UI
+│   ├── store/                   # Zustand store & slices (speech, settings, command, hardware)
+│   ├── utils/                   # Typed lookup tables (shortcuts, UI labels, voice display)
+│   ├── components/              # View + sibling *.presenter.ts components
+│   │   ├── FaceCanvas.tsx       #   60 FPS canvas face, 7 styles, 100 expressions & gestures
+│   │   ├── faceStyles.ts        #   7 face style renderers & Cozmo extras
+│   │   ├── standbyDonuts.ts     #   Quiet doughnut-munching standby animation
+│   │   ├── TopHud.tsx           #   Recognised person badge & Settings trigger
+│   │   ├── ChatBar.tsx          #   Live speech bubble
+│   │   ├── SettingsDrawer.tsx   #   Quick controls, 100 faces, 22 voices, AI, camera & D-pad
+│   │   └── icons/               #   Custom inline SVG icon library
+│   └── robot/                   # Pure TypeScript robot logic & Vitest unit tests
+│       ├── brain.ts             #   Kid-safe streaming Gemini AI + bilingual offline buddy
+│       ├── commands.ts          #   Accent-insensitive EN + PT-BR order parser
+│       ├── topicExpression.ts   #   Auto topic-to-expression matcher + [face:NAME] parser
+│       ├── gestures.ts          #   Touch stroke, single-tap, love-overload & double-tap detector
+│       ├── ble.ts               #   Web Bluetooth link to ESP32 (+ simulation mode)
+│       ├── voice.ts             #   Dual-engine voice router (AI TTS + Browser fallback)
+│       ├── voice/               #   geminiEngine.ts, browserEngine.ts & Web Audio FX (audioFx.ts)
+│       ├── voiceCache.ts        #   Persistent IndexedDB voice audio cache
+│       ├── ears.ts              #   EN + PT-BR speech recognition & wake word ("Hey Lil Timmy")
+│       ├── vision.ts            #   Private on-device front-camera face recognition
+│       ├── i18n.ts              #   English & Brazilian Portuguese phrases, jokes, facts & labels
+│       ├── config.ts            #   Default name, colours, personality & 22 voice presets
 │       └── __tests__/           #   Vitest unit tests
 ├── firmware/robot_body/
-│   └── robot_body.ino           # ESP32 Arduino sketch (motors + 100 Hz cliff safety)
+│   └── robot_body.ino           # ESP32 Arduino sketch (motors + 100 Hz cliff safety + BLE)
 ├── hardware/3d-models/          # OpenSCAD files for Anycubic Kobra 1
-├── docs/                        # Missions, parts list & ESP32 wiring
-├── scripts/check.py             # Automated typecheck, Vitest, build & BLE checks
+├── docs/                        # Missions, parts list & ESP32 wiring guide
+├── scripts/check.py             # Automated BLE parity, ESLint, tsc, Vitest & Vite build check
 ├── .github/workflows/
 │   └── deploy-pages.yml         # Auto lint, unit tests, build & GitHub Pages deploy
 ├── .agents/skills/              # AI-assistant skills to help us build
-└── AGENTS.md                    # Rules for AI coding assistants
+└── AGENTS.md                    # Rules for AI coding assistants (including keeping README up to date)
 ```
 
 ---
 
-## 🤝 Building with an AI assistant
+## 🧪 Testing & Health Check
 
-This repo includes **skills** in [`.agents/skills/`](.agents/skills) and rules in
-[`AGENTS.md`](AGENTS.md). Try asking:
+Run the full automated check suite anytime (file hygiene, BLE UUID parity between TypeScript and Arduino, ESLint, TypeScript typecheck, Vitest unit tests, and production Vite build):
+
+```bash
+python3 scripts/check.py
+```
+
+---
+
+## 🤝 Building with an AI Assistant
+
+This repo includes **skills** in [`.agents/skills/`](.agents/skills) and rules in [`AGENTS.md`](AGENTS.md) — including a rule to **keep this `README.md` automatically up to date** whenever Lil Timmy's features change! Try asking:
 
 - *"What's our next mission?"*
 - *"Teach the robot a new Portuguese and English trick when I say..."*
@@ -188,13 +310,13 @@ This repo includes **skills** in [`.agents/skills/`](.agents/skills) and rules i
 
 ---
 
-## ⚠️ Safety & privacy rules
+## ⚠️ Safety & Privacy Rules
 
 1. 🔌 **Unplug power** (both the USB cable and the AA battery pack) before changing any wires.
 2. 🔥 Soldering iron and the 3D printer nozzle/bed are **hot** — grown-up handles hot tools; kid checks pin numbers & tests!
 3. 🔋 Use a **4× AA battery pack** (or USB power bank) — **no bare LiPo batteries**.
 4. ⚡ Always power ESP32 sensors (`TCRT5000`/`FC-51` & `TTP223`) from **3.3 V**, never 5 V.
-5. 🔒 Never put API keys in code or commit `.env`. Keep Gemini keys and family face photos in browser `localStorage` only.
+5. 🔒 Never put API keys in code or commit `.env`. Keep Gemini keys and family face profiles in browser `localStorage` only.
 6. 🤖 The AI prompt stays **kind and child-safe** at all times.
 
 ---
