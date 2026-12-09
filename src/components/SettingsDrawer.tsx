@@ -8,6 +8,7 @@ import {
   BrainIcon,
   CloseIcon,
   DatabaseIcon,
+  DonutIcon,
   EyeIcon,
   GamepadIcon,
   GlobeIcon,
@@ -57,6 +58,8 @@ export function SettingsDrawer() {
     expressionItems,
     voiceItems,
     quickControlsTitle,
+    standbyButtonLabel,
+    standbyButtonTitle,
     danceTitle,
     jokeTitle,
     facesAriaLabel,
@@ -86,6 +89,7 @@ export function SettingsDrawer() {
     showClearCache,
     clearCacheLabel,
     noFacesLabel,
+    enrollNamePlaceholder,
     onClose,
     onToggleLanguage,
     onToggleMic,
@@ -117,6 +121,7 @@ export function SettingsDrawer() {
     onToggleBle,
     onSimEdge,
     onManualMove,
+    onEnterStandby,
   } = usePresenter();
 
   return (
@@ -175,6 +180,15 @@ export function SettingsDrawer() {
             >
               <BluetoothIcon />
               {bleLabel}
+            </button>
+            <button
+              className="btn-hud"
+              type="button"
+              title={standbyButtonTitle}
+              onClick={onEnterStandby}
+            >
+              <DonutIcon />
+              {standbyButtonLabel}
             </button>
           </div>
           <div className="drawer-quick-controls">
@@ -503,7 +517,7 @@ export function SettingsDrawer() {
           <div className="field-row">
             <input
               type="text"
-              placeholder="Name (e.g. Buddy)"
+              placeholder={enrollNamePlaceholder}
               maxLength={24}
               value={enrollName}
               onChange={(ev) => setEnrollName(ev.target.value)}

@@ -3,7 +3,7 @@
 
 import type { Language, RobotSettings } from "../types.ts";
 import { normalizeText } from "./commands.ts";
-import { buildGeminiEndpoint, buildGeminiStreamEndpoint } from "./config.ts";
+import { DEFAULT_CONFIG, buildGeminiEndpoint, buildGeminiStreamEndpoint } from "./config.ts";
 import { OFFLINE_FACTS, OFFLINE_JOKES, pickRandom } from "./i18n.ts";
 
 interface HistoryItem {
@@ -131,8 +131,8 @@ export class Brain {
   }
 
   buildSystemPrompt(lang: Language = "en", currentPerson: string | null = null): string {
-    const name = this.settings.robotName || "Lil Timmy";
-    const owner = this.settings.ownerName || "Buddy";
+    const name = this.settings.robotName || DEFAULT_CONFIG.robotName;
+    const owner = this.settings.ownerName || DEFAULT_CONFIG.ownerName;
     const isPt = lang === "pt";
     const likes = isPt ? this.settings.personality.likesPt : this.settings.personality.likes;
     const style = this.settings.personality.style;
@@ -378,8 +378,8 @@ export class Brain {
 
   askOffline(text: string, lang: Language = "en", currentPerson: string | null = null): string {
     const low = normalizeText(text);
-    const name = this.settings.robotName || "Lil Timmy";
-    const owner = this.settings.ownerName || "Buddy";
+    const name = this.settings.robotName || DEFAULT_CONFIG.robotName;
+    const owner = this.settings.ownerName || DEFAULT_CONFIG.ownerName;
     const isPt = lang === "pt";
     const friend = currentPerson ? ` ${currentPerson}` : "";
 

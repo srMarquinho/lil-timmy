@@ -5,6 +5,8 @@ import type { Language } from "../types.ts";
 
 export interface SettingsLabels {
   quickControlsTitle: string;
+  standbyButtonLabel: string;
+  standbyButtonTitle: string;
   faceStyleLabel: string;
   voicePresetLabel: string;
   systemVoiceLabel: string;
@@ -25,6 +27,8 @@ export interface SettingsLabels {
 export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
   en: {
     quickControlsTitle: "Quick Controls",
+    standbyButtonLabel: "Standby Mode",
+    standbyButtonTitle: "Test standby mode (quietly munching doughnuts)",
     faceStyleLabel: "Face Style",
     voicePresetLabel: "Character Voice Preset",
     systemVoiceLabel: "System Speaker Voice",
@@ -46,6 +50,8 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
   },
   pt: {
     quickControlsTitle: "Controles Rápidos",
+    standbyButtonLabel: "Modo Espera",
+    standbyButtonTitle: "Testar modo de espera (comendo rosquinhas em silêncio)",
     faceStyleLabel: "Estilo do Rosto",
     voicePresetLabel: "Personagem de Voz",
     systemVoiceLabel: "Voz do Sistema",

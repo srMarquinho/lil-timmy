@@ -8,7 +8,7 @@ export const STORAGE_KEY = "homemade_robot_settings_v1";
 
 export const DEFAULT_CONFIG: RobotSettings = {
   robotName: "Lil Timmy",
-  ownerName: "Buddy",
+  ownerName: "Luca",
   language: "en",
   faceStyle: "cozmo",
   eyeColor: "#50d2ff",
@@ -324,6 +324,14 @@ export function loadSettings(): RobotSettings {
       typeof rawBrowserBoost === "number" && Number.isFinite(rawBrowserBoost)
         ? Math.min(1.4, Math.max(0.7, rawBrowserBoost))
         : base.browserPitchBoost;
+    const robotName =
+      typeof saved.robotName === "string" && saved.robotName.trim()
+        ? saved.robotName.trim()
+        : base.robotName;
+    const ownerName =
+      typeof saved.ownerName === "string" && saved.ownerName.trim()
+        ? saved.ownerName.trim()
+        : base.ownerName;
     const geminiModel =
       typeof saved.geminiModel === "string" &&
       saved.geminiModel.trim() &&
@@ -333,6 +341,8 @@ export function loadSettings(): RobotSettings {
     return {
       ...base,
       ...saved,
+      robotName,
+      ownerName,
       faceStyle: validFaceStyle,
       voicePreset: validVoicePreset,
       systemVoice,

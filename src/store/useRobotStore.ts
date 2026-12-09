@@ -26,6 +26,9 @@ export type { RobotStoreState } from "./types.ts";
 
 export const DEFAULT_EXPRESSION: Expression = "happy";
 export const EXPRESSION_RESET_DELAY_MS = 8_000;
+// After 2.5 minutes without talking or interacting, Lil Timmy enters quiet
+// standby mode and munches doughnuts on his screen.
+export const STANDBY_DELAY_MS = 150_000;
 
 // When the robot finishes an action and relaxes, it goes back to happy —
 // or sleepy if Gemini AI ran out of quota ("no more AI").
@@ -49,6 +52,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
   let brainAbort: AbortController | null = null;
   let lastSpeechSource: SpeechSource = null;
   let expressionResetTimer: ReturnType<typeof setTimeout> | null = null;
+  let standbyTimer: ReturnType<typeof setTimeout> | null = null;
 
   const cancelExpressionReset = () => {
     if (expressionResetTimer !== null) {
@@ -57,18 +61,68 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     }
   };
 
+  const cancelStandbyTimer = () => {
+    if (standbyTimer !== null) {
+      globalThis.clearTimeout(standbyTimer);
+      standbyTimer = null;
+    }
+  };
+
+  const enterStandby = () => {
+    cancelStandbyTimer();
+    cancelExpressionReset();
+    brainAbort?.abort();
+    brainAbort = null;
+    voice.stop();
+    if (ble.connected) {
+      void ble.sendCommand("STOP");
+    }
+    set({
+      isStandby: true,
+      drawerOpen: false,
+      speechText: "",
+    });
+  };
+
+  const scheduleStandby = () => {
+    cancelStandbyTimer();
+    const state = get();
+    if (!state) return;
+    // Wait until Lil Timmy finishes talking or thinking before starting the standby clock.
+    if (state.isStandby || state.isSpeaking || brainAbort !== null) return;
+
+    standbyTimer = globalThis.setTimeout(() => {
+      standbyTimer = null;
+      const latest = get();
+      if (!latest || latest.isSpeaking || brainAbort !== null) return;
+      enterStandby();
+    }, STANDBY_DELAY_MS);
+  };
+
+  const recordInteraction = () => {
+    const state = get();
+    if (state?.isStandby) {
+      set({
+        isStandby: false,
+        expression: getRestingExpression(state),
+        speechText: "",
+      });
+    }
+    scheduleStandby();
+  };
+
   const scheduleExpressionReset = () => {
     cancelExpressionReset();
     const state = get();
     if (!state) return;
-    // Keep the current face and caption while the robot is still talking or thinking.
-    if (state.isSpeaking || brainAbort !== null) return;
+    // Keep the current face and caption while the robot is still talking, thinking, or in standby.
+    if (state.isSpeaking || state.isStandby || brainAbort !== null) return;
     if (state.expression === getRestingExpression(state) && !state.speechText) return;
 
     expressionResetTimer = globalThis.setTimeout(() => {
       expressionResetTimer = null;
       const latest = get();
-      if (!latest || latest.isSpeaking || brainAbort !== null) return;
+      if (!latest || latest.isSpeaking || latest.isStandby || brainAbort !== null) return;
       const target = getRestingExpression(latest);
       if (latest.expression !== target || latest.speechText !== "") {
         set({ expression: target, speechText: "" });
@@ -118,8 +172,10 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
       ears.setMutedForSpeech(speaking);
       if (speaking) {
         cancelExpressionReset();
+        cancelStandbyTimer();
       } else {
         scheduleExpressionReset();
+        scheduleStandby();
       }
     },
     () => {
@@ -133,20 +189,9 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
         const state = get();
         if (!state) return;
         set({ voiceState, voiceStatus: voiceState.statusText });
-        if (
-          isVoiceQuotaExhausted(voiceState) ||
-          isQuotaExhaustedStatus(voiceState.statusText)
-        ) {
-          if (["happy", "neutral", "thinking"].includes(state.expression)) {
-            set({ expression: "sleepy" });
-            scheduleExpressionReset();
-          } else {
-            // Keep the active action face for a moment, then drift to sleepy.
-            scheduleExpressionReset();
-          }
-        } else {
-          scheduleExpressionReset();
-        }
+        // Never snap to sleepy mid-speech; scheduleExpressionReset() waits until
+        // speaking finishes and then drifts to sleepy if quota is exhausted.
+        scheduleExpressionReset();
       },
     }
   );
@@ -189,6 +234,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     startBrainRequest: () => {
       brainAbort?.abort();
       cancelExpressionReset();
+      cancelStandbyTimer();
       const controller = new AbortController();
       brainAbort = controller;
       return controller;
@@ -196,6 +242,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     clearBrainRequest: (controller) => {
       if (brainAbort === controller) {
         brainAbort = null;
+        scheduleStandby();
       }
     },
     getLastSpeechSource: () => lastSpeechSource,
@@ -206,9 +253,13 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     setSpeechText,
     scheduleExpressionReset,
     cancelExpressionReset,
+    recordInteraction,
   };
 
   return {
+    isStandby: false,
+    recordInteraction,
+    enterStandby,
     ...createSettingsSlice(set, get, ctx),
     ...createSpeechSlice(set, get, ctx),
     ...createCommandSlice(set, get, ctx),

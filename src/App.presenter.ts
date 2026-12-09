@@ -13,18 +13,23 @@ export function usePresenter() {
     void refreshCacheStats();
   }, [drawerOpen, voiceStatus, refreshCacheStats]);
 
-  // Politely ask for microphone permission on load and start always-on wake-word listening.
-  // Also retry on the first user tap/keypress in case the browser blocks mic auto-start before a gesture.
+  // Politely ask for microphone permission on load, start the 2.5-minute standby clock,
+  // and wake Lil Timmy back up whenever the user taps or presses a key.
   useEffect(() => {
+    useRobotStore.getState().recordInteraction();
     void useRobotStore.getState().requestMicPermission();
 
     const onPointerDown = (ev: PointerEvent) => {
+      const store = useRobotStore.getState();
+      store.recordInteraction();
       const target = ev.target as HTMLElement | null;
       if (target?.closest("button")) return;
-      useRobotStore.getState().ensureMicListening();
+      store.ensureMicListening();
     };
     const onKeyDown = () => {
-      useRobotStore.getState().ensureMicListening();
+      const store = useRobotStore.getState();
+      store.recordInteraction();
+      store.ensureMicListening();
     };
 
     window.addEventListener("pointerdown", onPointerDown, { passive: true });

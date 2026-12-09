@@ -53,6 +53,21 @@ describe("Face style defaults and safe config loading", () => {
     expect(loadSettings().faceStyle).toBe("pixel");
   });
 
+  it("restores default robotName and ownerName when saved values are blank", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+    });
+
+    store.set(STORAGE_KEY, JSON.stringify({ robotName: "   ", ownerName: "" }));
+    const loaded = loadSettings();
+    expect(loaded.robotName).toBe(DEFAULT_CONFIG.robotName);
+    expect(loaded.ownerName).toBe(DEFAULT_CONFIG.ownerName);
+  });
+
   it("uses VITE_GEMINI_API_KEY as a fallback unless overridden in localStorage", () => {
     const store = new Map<string, string>();
     vi.stubGlobal("localStorage", {

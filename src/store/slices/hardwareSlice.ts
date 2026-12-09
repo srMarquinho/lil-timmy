@@ -43,6 +43,7 @@ export function createHardwareSlice(
     faceProfiles: vision.listProfiles(),
 
     toggleMic: () => {
+      ctx.recordInteraction();
       if (!ears.supported) {
         ctx.setSpeechText(STRINGS[get().settings.language].micUnsupported);
         return;
@@ -64,6 +65,7 @@ export function createHardwareSlice(
     },
 
     toggleBle: async () => {
+      ctx.recordInteraction();
       if (ble.connected) {
         ble.disconnect();
         return;
@@ -78,10 +80,12 @@ export function createHardwareSlice(
     },
 
     manualMove: (cmd) => {
+      ctx.recordInteraction();
       void ble.sendCommand(cmd);
     },
 
     toggleCamera: async () => {
+      ctx.recordInteraction();
       if (vision.active) {
         vision.stopCamera();
         set({ cameraActive: false });
@@ -99,7 +103,8 @@ export function createHardwareSlice(
     },
 
     pollVisionGreeting: async () => {
-      if (!vision.active) return;
+      // Stay quiet and still during standby mode — no automatic greetings!
+      if (!vision.active || get().isStandby) return;
       const person = await vision.pollGreeting();
       if (person) {
         set({ currentPerson: person });

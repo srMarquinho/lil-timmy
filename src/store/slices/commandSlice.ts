@@ -30,6 +30,7 @@ export function createCommandSlice(
 
   return {
     runCommand: async (cmd) => {
+      ctx.recordInteraction();
       const lang = get().settings.language;
       const S = STRINGS[lang];
 

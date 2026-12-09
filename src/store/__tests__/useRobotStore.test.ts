@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_EXPRESSION,
   EXPRESSION_RESET_DELAY_MS,
+  STANDBY_DELAY_MS,
   getRestingExpression,
   useRobotStore,
 } from "../useRobotStore.ts";
@@ -13,6 +14,8 @@ afterEach(() => {
   useRobotStore.setState({
     expression: DEFAULT_EXPRESSION,
     isSpeaking: false,
+    isStandby: false,
+    drawerOpen: false,
     speechText: "",
     voiceStatus: "",
     brainQuotaExhausted: false,
@@ -68,7 +71,7 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().settings.ownerName).toBe("Sam");
 
     useRobotStore.getState().updateOwnerName("");
-    expect(useRobotStore.getState().settings.ownerName).toBe("Buddy");
+    expect(useRobotStore.getState().settings.ownerName).toBe("Luca");
   });
 
   it("switches language between English and Brazilian Portuguese", async () => {
@@ -307,6 +310,69 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
   });
 
+  it("stays awake while speaking a rate-limited reply and only goes sleepy after speaking finishes", async () => {
+    vi.useFakeTimers();
+
+    // Stub SpeechSynthesis so we can control exactly when speaking starts and ends
+    let activeUtterance: { onstart?: () => void; onend?: () => void } | null = null;
+    vi.stubGlobal("SpeechSynthesisUtterance", class {
+      text: string;
+      lang = "en-GB";
+      pitch = 1;
+      rate = 1;
+      volume = 1;
+      voice: unknown = null;
+      onstart?: () => void;
+      onend?: () => void;
+      onerror?: () => void;
+      constructor(text: string) {
+        this.text = text;
+      }
+    });
+    vi.stubGlobal("window", {
+      speechSynthesis: {
+        getVoices: () => [],
+        cancel: () => {},
+        speak: (u: { onstart?: () => void; onend?: () => void }) => {
+          activeUtterance = u;
+          u.onstart?.();
+        },
+        addEventListener: () => {},
+      },
+    });
+
+    // Simulate Gemini Brain returning HTTP 429 on a general prompt (no special topic mood)
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 429 }));
+    useRobotStore.getState().updateApiKey("test-key-429");
+    useRobotStore.getState().toggleAiVoice(false);
+
+    await useRobotStore.getState().submitText("tell me something");
+
+    // Quota is exhausted, robot is currently speaking — must NOT be sleepy yet!
+    expect(useRobotStore.getState().brainQuotaExhausted).toBe(true);
+    expect(useRobotStore.getState().isSpeaking).toBe(true);
+    expect(useRobotStore.getState().expression).not.toBe("sleepy");
+
+    // Even if lots of time passes while still speaking, stay awake
+    vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS * 2);
+    expect(useRobotStore.getState().expression).not.toBe("sleepy");
+
+    // Finish all spoken sentences
+    for (let i = 0; i < 10 && useRobotStore.getState().isSpeaking; i += 1) {
+      const current = activeUtterance as { onend?: () => void } | null;
+      activeUtterance = null;
+      current?.onend?.();
+      await Promise.resolve();
+    }
+
+    expect(useRobotStore.getState().isSpeaking).toBe(false);
+    vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS);
+    expect(useRobotStore.getState().expression).toBe("sleepy");
+
+    // Restore clean store state
+    useRobotStore.getState().updateApiKey("");
+  });
+
   it("speaks a multi-sentence AI reply in a single Gemini TTS take so Richard stays consistent", async () => {
     const startedSources: Array<{ playbackRate: number }> = [];
     const { createMockAudioContextClass, makeOkAudioResponse } = await import(
@@ -480,5 +546,68 @@ describe("useRobotStore (Zustand shared store)", () => {
         configurable: true,
       });
     }
+  });
+
+  it("enters quiet standby mode after 2.5 minutes without interaction and wakes on interaction", () => {
+    vi.useFakeTimers();
+
+    expect(STANDBY_DELAY_MS).toBe(150_000);
+    useRobotStore.getState().recordInteraction();
+    expect(useRobotStore.getState().isStandby).toBe(false);
+
+    // Still awake just before 2.5 minutes
+    vi.advanceTimersByTime(STANDBY_DELAY_MS - 1_000);
+    expect(useRobotStore.getState().isStandby).toBe(false);
+
+    // At 2.5 minutes, enters standby with no speech caption
+    vi.advanceTimersByTime(1_000);
+    expect(useRobotStore.getState().isStandby).toBe(true);
+    expect(useRobotStore.getState().speechText).toBe("");
+
+    // Interacting resets standby mode immediately
+    useRobotStore.getState().recordInteraction();
+    expect(useRobotStore.getState().isStandby).toBe(false);
+    expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
+  });
+
+  it("enters standby immediately from the Settings test button, closing the drawer and clearing text", () => {
+    useRobotStore.getState().openSettings();
+    useRobotStore.setState({ speechText: "Hello!" });
+    expect(useRobotStore.getState().drawerOpen).toBe(true);
+
+    useRobotStore.getState().enterStandby();
+    expect(useRobotStore.getState().isStandby).toBe(true);
+    expect(useRobotStore.getState().drawerOpen).toBe(false);
+    expect(useRobotStore.getState().speechText).toBe("");
+  });
+
+  it("ignores background speech without the wake word during standby, and wakes when called by name", async () => {
+    useRobotStore.getState().updateName("Lil Timmy");
+    useRobotStore.getState().enterStandby();
+    expect(useRobotStore.getState().isStandby).toBe(true);
+
+    // Random chatter without wake word keeps Lil Timmy munching doughnuts in standby
+    await useRobotStore.getState().handleHeardSpeech("the weather is nice today");
+    expect(useRobotStore.getState().isStandby).toBe(true);
+    expect(useRobotStore.getState().speechText).toBe("");
+
+    // Saying the wake word wakes him up!
+    await useRobotStore.getState().handleHeardSpeech("Hey Lil Timmy");
+    expect(useRobotStore.getState().isStandby).toBe(false);
+    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+  });
+
+  it("wakes from standby when petted and stays silent on cliff notifications while in standby", () => {
+    useRobotStore.getState().enterStandby();
+
+    // No talking during standby
+    useRobotStore.getState().reactToCliff("front_left");
+    expect(useRobotStore.getState().isStandby).toBe(true);
+    expect(useRobotStore.getState().speechText).toBe("");
+
+    // Petting wakes Lil Timmy up
+    useRobotStore.getState().pet("head");
+    expect(useRobotStore.getState().isStandby).toBe(false);
+    expect(useRobotStore.getState().expression).toBe("happy");
   });
 });

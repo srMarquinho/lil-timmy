@@ -1,6 +1,7 @@
 // Settings slice: drawer visibility, language, face style/expressions,
 // voice presets, pitch preview, audio cache, and robot profile fields.
 
+import { DEFAULT_CONFIG } from "../../robot/config.ts";
 import { EXPRESSION_META, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
 import type { Language } from "../../types.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
@@ -73,7 +74,10 @@ export function createSettingsSlice(
       set({ cacheStats: stats });
     },
 
-    openSettings: () => set({ drawerOpen: true }),
+    openSettings: () => {
+      ctx.recordInteraction();
+      set({ drawerOpen: true });
+    },
     closeSettings: () => set({ drawerOpen: false }),
 
     toggleLanguage: () => {
@@ -86,6 +90,7 @@ export function createSettingsSlice(
     },
 
     selectExpression: (exp) => {
+      ctx.recordInteraction();
       const meta = EXPRESSION_META[exp];
       const label = get().settings.language === "pt" ? meta.pt : meta.en;
       ctx.setExpression(exp, { speechText: `${meta.emoji} ${label}` });
@@ -158,11 +163,11 @@ export function createSettingsSlice(
     },
 
     updateName: (name) => {
-      applySettings((prev) => ({ ...prev, robotName: name.trim() || "Lil Timmy" }));
+      applySettings((prev) => ({ ...prev, robotName: name.trim() || DEFAULT_CONFIG.robotName }));
     },
 
     updateOwnerName: (owner) => {
-      applySettings((prev) => ({ ...prev, ownerName: owner.trim() || "Buddy" }));
+      applySettings((prev) => ({ ...prev, ownerName: owner.trim() || DEFAULT_CONFIG.ownerName }));
     },
 
     updateEyeColor: (eyeColor) => {

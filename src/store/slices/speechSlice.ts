@@ -80,8 +80,8 @@ export function createSpeechSlice(
     },
 
     pet: (spot) => {
+      ctx.recordInteraction();
       const { language: lang, ownerName } = get().settings;
-      const owner = ownerName || "Buddy";
       const table = TOUCH_REACTIONS[lang];
       const reaction = table[spot] ?? table.head;
       ctx.setExpression(reaction.mood);
@@ -93,11 +93,12 @@ export function createSpeechSlice(
       ctx.abortBrain();
       ctx.setLastSpeechSource(spot === "stroke" ? "stroke" : "other");
 
-      const lines = reaction.lines.map((line) => line.replace(/\{owner\}/g, owner));
+      const lines = reaction.lines.map((line) => line.replace(/\{owner\}/g, ownerName));
       voice.speakReaction(lines, lang, (chosen) => ctx.setSpeechText(chosen));
     },
 
     reactToCliff: (side) => {
+      if (get().isStandby) return;
       const lang = get().settings.language;
       const line = pickRandom(CLIFF_REACTIONS[lang]);
       console.log(`[Cliff:${side}] ${line}`);
@@ -117,6 +118,7 @@ export function createSpeechSlice(
       const { robotName, language } = get().settings;
       const wake = extractWakeCommand(text, robotName);
       if (wake.matched) {
+        ctx.recordInteraction();
         clearWakeFollowUp();
         if (wake.command) {
           await get().submitText(wake.command);
@@ -128,6 +130,7 @@ export function createSpeechSlice(
       }
 
       if (wakeFollowUpActive) {
+        ctx.recordInteraction();
         clearWakeFollowUp();
         await get().submitText(text);
       }
@@ -137,6 +140,7 @@ export function createSpeechSlice(
       const text = rawText.trim();
       if (!text) return;
 
+      ctx.recordInteraction();
       voice.warmUpAudio();
 
       const presets = Object.keys(get().settings.voicePresets);
@@ -156,7 +160,6 @@ export function createSpeechSlice(
       ctx.setLastSpeechSource("other");
       const streamToken = voice.startStream(lang);
       let showedReplyMood = Boolean(topicMood);
-      let brainQuotaExhausted = false;
 
       const reply = await brain.askStream(text, {
         lang,
@@ -164,9 +167,7 @@ export function createSpeechSlice(
         currentPerson: vision.currentPerson,
         signal: abortController.signal,
         onQuotaExhausted: () => {
-          brainQuotaExhausted = true;
           set({ brainQuotaExhausted: true });
-          if (!topicMood) set({ expression: "sleepy" });
         },
         onGeminiSuccess: () => {
           set({ brainQuotaExhausted: false });
@@ -180,7 +181,7 @@ export function createSpeechSlice(
           if (!showedReplyMood || (!prevTopicMood && topicMood)) {
             showedReplyMood = true;
             set({
-              expression: !topicMood && brainQuotaExhausted ? "sleepy" : (topicMood ?? "happy"),
+              expression: topicMood ?? "happy",
               speechText: partial,
             });
           } else {
@@ -201,10 +202,7 @@ export function createSpeechSlice(
       if (abortController.signal.aborted) return;
 
       if (reply) {
-        const finalMood =
-          !topicMood && brainQuotaExhausted
-            ? "sleepy"
-            : (topicMood ?? resolveChatExpression(text, reply));
+        const finalMood = topicMood ?? resolveChatExpression(text, reply);
         ctx.setExpression(finalMood, { speechText: reply });
         if (aiVoiceReady) {
           voice.pushStreamSegment(reply, lang, streamToken);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DEFAULT_CONFIG } from "../robot/config.ts";
 import {
   EXPRESSIONS,
   EXPRESSION_META,
@@ -158,6 +159,7 @@ export function usePresenter() {
   const toggleBle = useRobotStore((s) => s.toggleBle);
   const onSimEdge = useRobotStore((s) => s.simEdge);
   const onManualMove = useRobotStore((s) => s.manualMove);
+  const onEnterStandby = useRobotStore((s) => s.enterStandby);
 
   const [enrollName, setEnrollName] = useState("");
   const [openTray, setOpenTray] = useState<"faces" | "voices" | null>(null);
@@ -301,6 +303,8 @@ export function usePresenter() {
     expressionItems,
     voiceItems,
     quickControlsTitle: labels.quickControlsTitle,
+    standbyButtonLabel: labels.standbyButtonLabel,
+    standbyButtonTitle: labels.standbyButtonTitle,
     ...trayLabels,
     faceStyleLabel: labels.faceStyleLabel,
     aiSectionTitle,
@@ -327,6 +331,7 @@ export function usePresenter() {
     showClearCache: Boolean(cacheStats && cacheStats.count > 0),
     clearCacheLabel: labels.clearCacheLabel,
     noFacesLabel: labels.noFacesLabel,
+    enrollNamePlaceholder: `Name (e.g. ${DEFAULT_CONFIG.ownerName})`,
     onClose,
     onToggleLanguage,
     onToggleMic,
@@ -358,5 +363,6 @@ export function usePresenter() {
     onToggleBle: () => void toggleBle(),
     onSimEdge,
     onManualMove,
+    onEnterStandby,
   };
 }

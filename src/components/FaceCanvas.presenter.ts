@@ -2,6 +2,7 @@ import { useEffect, useRef, type PointerEvent } from "react";
 import { TouchGestureDetector } from "../robot/gestures.ts";
 import { useRobotStore } from "../store/useRobotStore.ts";
 import { drawFaceByStyle, drawHeart } from "./faceStyles.ts";
+import { drawStandby } from "./standbyDonuts.ts";
 
 interface Ripple {
   x: number;
@@ -70,7 +71,7 @@ export function usePresenter() {
     // Read fresh state directly from the Zustand store on every animation frame
     // so the 60fps canvas loop runs with zero React re-renders!
     const drawFrame = (now: number) => {
-      const { expression, isSpeaking, settings } = useRobotStore.getState();
+      const { expression, isSpeaking, isStandby, settings } = useRobotStore.getState();
       if (now - lastBlink >= settings.blinkIntervalMs) {
         lastBlink = now;
         blinkUntil = now + 150;
@@ -81,16 +82,27 @@ export function usePresenter() {
       ctx.fillStyle = settings.bgColor;
       ctx.fillRect(0, 0, width, height);
 
-      drawFaceByStyle(ctx, settings.faceStyle, {
-        width,
-        height,
-        expression,
-        isSpeaking,
-        eyeColor: settings.eyeColor,
-        bgColor: settings.bgColor,
-        blinking,
-        t,
-      });
+      if (isStandby) {
+        drawStandby(ctx, {
+          width,
+          height,
+          eyeColor: settings.eyeColor,
+          bgColor: settings.bgColor,
+          blinking,
+          t,
+        });
+      } else {
+        drawFaceByStyle(ctx, settings.faceStyle, {
+          width,
+          height,
+          expression,
+          isSpeaking,
+          eyeColor: settings.eyeColor,
+          bgColor: settings.bgColor,
+          blinking,
+          t,
+        });
+      }
 
       // Floating hearts from gentle strokes
       heartsRef.current = heartsRef.current.filter((h) => now - h.born < 900);

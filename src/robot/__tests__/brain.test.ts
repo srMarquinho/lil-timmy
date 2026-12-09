@@ -15,7 +15,7 @@ describe("Kid-safe bilingual Brain", () => {
     const promptEn = brain.buildSystemPrompt("en", "Sam");
     const promptPt = brain.buildSystemPrompt("pt", "Sam");
     expect(promptEn).toContain("Lil Timmy");
-    expect(promptEn).toContain("Buddy");
+    expect(promptEn).toContain("Luca");
     expect(promptEn).toContain("robot pet");
     expect(promptEn).toContain("Naruto");
     expect(promptEn).toContain("do NOT repeat catchphrases");
@@ -74,8 +74,8 @@ describe("Kid-safe bilingual Brain", () => {
     expect(hiPt).toContain("Lil Timmy");
     expect(hiPt.toLowerCase()).not.toContain("tô certo");
     expect(hiPt.toLowerCase()).not.toContain("bip bup");
-    expect(await brain.ask("who is your owner", { lang: "en" })).toContain("Buddy");
-    expect(await brain.ask("quem e seu dono", { lang: "pt" })).toContain("Buddy");
+    expect(await brain.ask("who is your owner", { lang: "en" })).toContain("Luca");
+    expect(await brain.ask("quem e seu dono", { lang: "pt" })).toContain("Luca");
     expect(await brain.ask("what is 6 + 7", { lang: "en" })).toContain("13");
     expect(await brain.ask("quanto é 8 x 4", { lang: "pt" })).toContain("32");
     expect((await brain.ask("conta uma piada", { lang: "pt" })).length).toBeGreaterThan(5);

@@ -273,3 +273,16 @@ export function StopIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function DonutIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M4.5 11.5c1.5 1.2 3 .4 4.2-.6" />
+      <path d="M15.2 10.8c1.3 1.2 2.9 1.6 4.3.7" />
+      <line x1="8.5" y1="6.5" x2="9.5" y2="7.2" />
+      <line x1="15" y1="6.8" x2="15.8" y2="7.7" />
+    </IconBase>
+  );
+}

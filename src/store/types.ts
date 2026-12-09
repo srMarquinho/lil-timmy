@@ -28,6 +28,7 @@ export interface RobotStoreState {
   expression: Expression;
   isSpeaking: boolean;
   isListening: boolean;
+  isStandby: boolean;
   bleConnected: boolean;
   speechText: string;
   drawerOpen: boolean;
@@ -47,6 +48,8 @@ export interface RobotStoreState {
   warmUpAudio: () => void;
   submitText: (rawText: string) => Promise<void>;
   handleHeardSpeech: (rawText: string) => Promise<void>;
+  recordInteraction: () => void;
+  enterStandby: () => void;
 
   // Command routing actions
   runCommand: (cmd: RobotCommand) => Promise<void>;
@@ -108,4 +111,5 @@ export interface RobotStoreContext {
   setSpeechText: (speechText: string) => void;
   scheduleExpressionReset: () => void;
   cancelExpressionReset: () => void;
+  recordInteraction: () => void;
 }
