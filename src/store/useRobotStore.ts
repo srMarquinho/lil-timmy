@@ -99,18 +99,6 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     }, STANDBY_DELAY_MS);
   };
 
-  const recordInteraction = () => {
-    const state = get();
-    if (state?.isStandby) {
-      set({
-        isStandby: false,
-        expression: DEFAULT_EXPRESSION,
-        speechText: "",
-      });
-    }
-    scheduleStandby();
-  };
-
   const scheduleExpressionReset = () => {
     cancelExpressionReset();
     const state = get();
@@ -128,6 +116,21 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
         set({ expression: target, speechText: "" });
       }
     }, EXPRESSION_RESET_DELAY_MS);
+  };
+
+  const recordInteraction = () => {
+    const state = get();
+    if (state?.isStandby) {
+      set({
+        isStandby: false,
+        expression: DEFAULT_EXPRESSION,
+        speechText: "",
+      });
+    }
+    if (expressionResetTimer === null) {
+      scheduleExpressionReset();
+    }
+    scheduleStandby();
   };
 
   const setExpression = (expression: Expression, extra?: Partial<RobotStoreState>) => {

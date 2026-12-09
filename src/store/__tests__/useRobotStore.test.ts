@@ -186,6 +186,21 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().speechText).toBe("");
   });
 
+  it("clears the initial boot greeting caption at the same rate as the face reset", async () => {
+    vi.useFakeTimers();
+    vi.resetModules();
+    const mod = await import("../useRobotStore.ts");
+
+    expect(mod.useRobotStore.getState().speechText).not.toBe("");
+    mod.useRobotStore.getState().recordInteraction();
+
+    vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS - 100);
+    expect(mod.useRobotStore.getState().speechText).not.toBe("");
+
+    vi.advanceTimersByTime(100);
+    expect(mod.useRobotStore.getState().speechText).toBe("");
+  });
+
   it("restarts the face reset timer when a new action happens", () => {
     vi.useFakeTimers();
 
