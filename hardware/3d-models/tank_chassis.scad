@@ -4,6 +4,7 @@
 //   - 4x LEGO Technic 57519 Large Sprocket Wheels (2 rear on Geekservos, 2 front on printed idlers)
 //   - 1x LEGO Technic 57518 Tank Track Links pack (x54 -> ~25-26 links per side)
 //   - 1x 4xAA switched battery holder (centred low inside the chassis bay)
+//   - 3x TCRT5000 IR cliff sensors tucked cleanly UNDERNEATH inside flush floor bays!
 //   - Basic LEGO bricks snap straight onto the removable top LEGO-stud bridge & rim!
 
 include <lego.scad>;
@@ -18,8 +19,8 @@ part = "all";
 
 // --- Tunable dimensions (mm) ---
 chassis_w   = 104.0;   // Outer width between left & right tracks (13 LEGO studs; total w/ tracks ~152 mm)
-chassis_l   = 128.0;   // Outer length (16 LEGO studs)
-base_t      = 3.2;     // Floor thickness (1 LEGO plate)
+chassis_l   = 144.0;   // Outer length (18 LEGO studs — flush with front/rear of 57518 treads!)
+base_t      = 3.2;     // Floor thickness (1 LEGO plate — hovers ~9-10 mm above the table!)
 wall_t      = 6.0;     // Side wall thickness
 wall_h      = 26.0;    // Side wall height (clears 21.5 mm Geekservos + 4xAA pack)
 
@@ -27,14 +28,24 @@ wall_h      = 26.0;    // Side wall height (clears 21.5 mm Geekservos + 4xAA pac
 gs_l        = 40.0 + FIT_TOL * 2;
 gs_w        = 16.0 + FIT_TOL * 2;
 gs_pocket_t = 2.4;     // Inner retaining rib wall thickness
-gs_rear_y   = -chassis_l / 2 + wall_t + 2.0; // Rear edge of Geekservo pocket
 
 // Sprocket & tread geometry (LEGO 57518 links + 57519 sprockets)
-// Rear Geekservo shaft sits ~8 mm forward of the rear of the Geekservo body.
-rear_axle_y  = gs_rear_y + 10.0;
+// Symmetric 96 mm wheelbase leaves clean 24 mm front & rear overhangs for hidden cliff sensors.
 wheelbase    = 96.0;   // 12 LEGO studs centre-to-centre (~25-26 links per side from a 54-link pack!)
-front_axle_y = rear_axle_y + wheelbase;
+rear_axle_y  = -wheelbase / 2;   // -48 mm
+front_axle_y =  wheelbase / 2;   // +48 mm
+gs_rear_y    = rear_axle_y - 10.0; // Rear Geekservo shaft sits ~10 mm forward of rear edge
 axle_z       = base_t + 11.0; // Matches Geekservo shaft height above chassis floor (~14.2 mm)
+
+// Under-chassis TCRT5000 IR cliff sensor bays (3x: front-left, front-right, rear-centre)
+// Mounted face-down inside the chassis floor looking through 12 x 12 mm windows (~6-9 mm above table!)
+cliff_pcb_l = 32.0 + FIT_TOL * 2;
+cliff_pcb_w = 15.0 + FIT_TOL * 2;
+cliff_rib_h = 4.0;
+cliff_rib_t = 2.0;
+cliff_win   = 12.0;    // Open floor window for the two IR LEDs
+cliff_fy    = 58.5;    // Front sensor Y centre (10.5 mm ahead of front axle — sees edge before tracks!)
+cliff_ry    = -58.5;   // Rear sensor Y centre (10.5 mm behind rear axle)
 
 // Removable basic-LEGO-stud top deck (bridges over the 4xAA battery bay)
 bridge_nx   = 11;      // 11 studs wide (88 mm)
@@ -93,15 +104,31 @@ module tank_chassis() {
                     cube([gs_w + gs_pocket_t, gs_pocket_t, 20.0], center = true);
             }
 
+            // Low retaining ribs for the 3 under-chassis TCRT5000 IR cliff sensors
+            // Front-left & front-right bays (oriented sideways along X, ahead of the 4xAA battery bay)
+            for (sx = [-1, 1]) {
+                translate([sx * 26.0, cliff_fy - cliff_pcb_w / 2 - cliff_rib_t / 2, base_t + cliff_rib_h / 2])
+                    cube([cliff_pcb_l + cliff_rib_t * 2, cliff_rib_t, cliff_rib_h], center = true);
+                translate([sx * (26.0 - cliff_pcb_l / 2 - cliff_rib_t / 2), cliff_fy, base_t + cliff_rib_h / 2])
+                    cube([cliff_rib_t, cliff_pcb_w + cliff_rib_t * 2, cliff_rib_h], center = true);
+            }
+            // Rear-centre bay (tucked cleanly between the two Geekservo pockets)
+            translate([0, cliff_ry + cliff_pcb_w / 2 + cliff_rib_t / 2, base_t + cliff_rib_h / 2])
+                cube([cliff_pcb_l + cliff_rib_t * 2, cliff_rib_t, cliff_rib_h], center = true);
+            for (sx = [-1, 1]) {
+                translate([sx * (cliff_pcb_l / 2 + cliff_rib_t / 2), cliff_ry, base_t + cliff_rib_h / 2])
+                    cube([cliff_rib_t, cliff_pcb_w + cliff_rib_t * 2, cliff_rib_h], center = true);
+            }
+
             // Internal ledge tabs that support the removable LEGO-stud roof bridge
             for (sx = [-1, 1]) {
-                translate([sx * (inner_w / 2 - 2.5), 14, wall_h - bridge_t - 2.5])
+                translate([sx * (inner_w / 2 - 2.5), 10, wall_h - bridge_t - 2.5])
                     cube([5.0, bridge_d, 5.0], center = true);
             }
 
             // Top LEGO studs on the front & rear side-wall corners for basic LEGO bricks!
             for (sx = [-1, 1]) {
-                for (iy = [-7, -6, 6, 7]) {
+                for (iy = [-8, -7, 7, 8]) {
                     translate([sx * (chassis_w / 2 - wall_t / 2), iy * LEGO_PITCH, wall_h])
                         lego_stud();
                 }
@@ -124,7 +151,22 @@ module tank_chassis() {
                     cylinder(h = wall_t + 2.0, d = LEGO_PIN_HOLE_D + FIT_TOL, center = true);
         }
 
-        // Front & rear Technic pin holes for cliff_sensor_lego_mount.scad (3x)
+        // Built-in under-chassis IR cliff sensor floor windows + M3 / zip-tie holes (3x)
+        // Front-left & front-right windows (IR LEDs point straight down at the outer front corners)
+        for (sx = [-1, 1]) {
+            translate([sx * 35.0, cliff_fy, base_t / 2])
+                cube([cliff_win, cliff_win, base_t + 1.0], center = true);
+            // M3 mounting hole (or zip-tie anchor) near inner side of PCB
+            translate([sx * 20.0, cliff_fy, base_t / 2])
+                cylinder(h = base_t + 1.0, d = 3.2, center = true);
+        }
+        // Rear-centre window + M3 mounting hole
+        translate([0, cliff_ry, base_t / 2])
+            cube([cliff_win, cliff_win, base_t + 1.0], center = true);
+        translate([11.0, cliff_ry, base_t / 2])
+            cylinder(h = base_t + 1.0, d = 3.2, center = true);
+
+        // Front & rear Technic pin holes for optional LEGO bumpers, headlights, or external arms
         for (sy = [-1, 1]) {
             for (ix = [-4, -3, -2, 0, 2, 3, 4]) {
                 translate([ix * LEGO_PITCH, sy * (chassis_l / 2 - wall_t / 2), 6.5])

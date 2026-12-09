@@ -17,10 +17,10 @@ All models are written in [OpenSCAD](https://openscad.org/) (free!) and tuned fo
 | Step | File | Qty | What it does | Print orientation |
 |---|---|---|---|---|
 | **0 (Test first!)** | `tank_chassis.scad` (`part = "fit_test"`) | **×1** | Tiny **15-minute test piece** (2×2 LEGO studs + Technic pin hole + front idler pin) to check LEGO fit before printing big parts! | Flat on bed |
-| **1** | `tank_chassis.scad` (`part = "all"`) | **×1** | Complete tank chassis tub for **2× Red Geekservos + LEGO `57518`/`57519` treads**, removable **11×8 basic-LEGO-stud top deck**, and **2× front idler axle pins & collars** | Flat on bed |
+| **1** | `tank_chassis.scad` (`part = "all"`) | **×1** | Complete tank chassis tub for **2× Red Geekservos + LEGO `57518`/`57519` treads**, **3× built-in under-chassis `TCRT5000` cliff-sensor bays**, removable **11×8 basic-LEGO-stud top deck**, and **2× front idler axle pins & collars** | Flat on bed |
 | **2** | `pixel4_lego_helmet.scad` | **×1** | Holds the **Google Pixel 4 sideways (landscape)** on top of the LEGO tank, with optional cat ears or antennas! | Back flat on bed |
 | **3** | `esp32_lego_plate.scad` | **×1** | Mounts the ESP32 + DRV8833 motor driver onto the LEGO tank chassis | Flat on bed |
-| **4** | `cliff_sensor_lego_mount.scad` | **×3** | Clips to the front-left, front-right, and back corners and reaches out ahead of the tank tracks to hold downward IR table-edge sensors | Flat side down |
+| **4 (Optional)** | `cliff_sensor_lego_mount.scad` | **×3** | Optional external bumper arms if you ever want extra-long forward reach beyond the built-in under-chassis sensor bays | Flat side down |
 | — | `lego.scad` | — | Shared LEGO dimensions & helper shapes (include file, don't print) | — |
 
 ## Tight or loose LEGO fit?

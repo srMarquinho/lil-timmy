@@ -72,12 +72,12 @@ Each mission ends with something that works! Tick the boxes as you go.
 
 - [ ] 🖨️ **15-minute fit test first!** Print `tank_chassis.scad` with `part = "fit_test"` on the **Anycubic Kobra 1** (0.20 mm layers, 3 walls, 20% gyroid, no supports — see [`hardware/3d-models/README.md`](../hardware/3d-models/README.md)) and test a real LEGO brick & `57519` sprocket. Tweak `FIT_TOL` in `lego.scad` by `0.05 mm` if needed!
 - [ ] 🖨️ Measure the Pixel 4 (with or without case!), check `case_extra` in `pixel4_lego_helmet.scad`, and print the full set on the **Anycubic Kobra 1**:
-  - `tank_chassis.scad` (`part = "all"`) ×1 — main tank tub + removable 11×8 LEGO-stud roof + 2× front idler pins & collars
+  - `tank_chassis.scad` (`part = "all"`) ×1 — main tank tub (with built-in under-chassis IR cliff-sensor bays!) + removable 11×8 LEGO-stud roof + 2× front idler pins & collars
   - `pixel4_lego_helmet.scad` ×1 (choose `ears = "cat"`, `"antennas"`, or `"none"`!)
   - `esp32_lego_plate.scad` ×1
-  - `cliff_sensor_lego_mount.scad` ×3 (front-left, front-right, back)
+  - *(Optional)* `cliff_sensor_lego_mount.scad` ×3 if you prefer sticking-out front/rear bumper arms instead of the hidden under-chassis bays
 - [ ] 🧒 Drop the **2× Red Geekservos** into the rear chassis pockets, attach the **4× `57519` sprockets** + **`57518` tank treads**, and snap on the removable LEGO-stud roof!
-- [ ] 🤝 Mount the cliff sensor arms so they stick out **~1.5–2 cm ahead** of the front tracks (and behind the back tracks), **~1 cm above the table**
+- [ ] 🤝 Tuck the **3× `TCRT5000` IR cliff sensors** face-down into the built-in front-left, front-right, and rear-centre floor bays underneath the chassis (so their LEDs look straight down through the floor windows, ~6–9 mm above the table)
 
 **Done when:** the Pixel 4 sits snugly sideways in its LEGO helmet on top of the tank chassis!
 

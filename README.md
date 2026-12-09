@@ -233,7 +233,7 @@ Full verified UK shopping basket with links: [docs/parts-list.md](docs/parts-lis
 - **2× Red 2-pin Geekservos + 2× TB6612FNG drivers** (£12.00 on The Pi Hut + £4.49 on eBay UK)
 - **3× `TCRT5000` IR reflective cliff sensors** so it won't fall off tables (£6.00 on The Pi Hut)
 - **4× AA battery holder with switch + mini breadboard + F/M jumper wires** (£6.30 on The Pi Hut)
-- **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, 3 walls, 20% gyroid, no supports): `tank_chassis.scad` (start with the 15-min `fit_test`, then `all`), `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, and `cliff_sensor_lego_mount.scad` ×3 (using shared `lego.scad`)
+- **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, 3 walls, 20% gyroid, no supports): `tank_chassis.scad` (start with the 15-min `fit_test`, then `all` — includes 3 built-in under-chassis IR cliff-sensor bays!), `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, and optional `cliff_sensor_lego_mount.scad` (using shared `lego.scad`)
 
 ---
 

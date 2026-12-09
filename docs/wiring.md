@@ -71,7 +71,7 @@ the bounce disappears — and the ESP32 hits the brakes in **10 milliseconds**.
 | `back` *(recommended for tanks!)* | ESP32 **`GPIO 25`** | **`3.3V`** | `GND` |
 
 ### Tank calibration tips 🛑
-- Mount the front sensors **~1.5–2 cm ahead** of the front track rollers using `cliff_sensor_lego_mount.scad`, sitting **~8–12 mm** above the table.
+- Drop the 3 `TCRT5000` sensors face-down into the built-in under-chassis bays in `tank_chassis.scad` (front-left, front-right, and rear-centre — flush with the tracks and ~6–9 mm above the table, or use the optional `cliff_sensor_lego_mount.scad` arms for extra reach).
 - Turn the tiny blue screw (potentiometer) on each board until its indicator LED stays **ON** over the table and snaps **OFF** over thin air.
 - Open Arduino Serial Monitor (`115200` baud) and type **`TEST`** to watch live readings. If `table` and `EDGE` are swapped, flip `#define CLIFF_ACTIVE_HIGH` (`true` ↔ `false`) in `robot_body.ino`.
 - **Heads-up:** Very dark matte black tables absorb IR light and look like a cliff to IR sensors!
