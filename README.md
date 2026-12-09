@@ -24,7 +24,7 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 | 👀 **Private On-Device Face Recognition** | Recognises enrolled family members via the front camera (100% private in browser `localStorage`), greets them by name, and answers `"Who am I?"` | [`src/robot/vision.ts`](src/robot/vision.ts) |
 | 🚗 **LEGO Tank Movement over BLE** | Wireless Bluetooth LE driving (`FWD`, `BACK`, `LEFT`, `RIGHT`, `SPIN`, `DANCE`, `STOP`) for Red 2-pin Geekservos + DRV8833 or 3-pin 360° Geekservos, plus built-in **Simulation Mode** | [`src/robot/ble.ts`](src/robot/ble.ts), [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
 | 🛑 **100 Hz Table-Edge Cliff Safety** | 3× downward 3.3 V IR sensors on the ESP32 slam the brakes within 10 ms so Lil Timmy never falls off a table | [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
-| 🖨️ **3D-Printable LEGO Parts** | OpenSCAD models for the Pixel 4 helmet, ESP32/DRV8833 plate, and cliff-sensor mounts tuned for an Anycubic Kobra 1 | [`hardware/3d-models/`](hardware/3d-models/) |
+| 🖨️ **3D-Printable LEGO Parts** | OpenSCAD models for the tank chassis (+ 15-min `fit_test`), Pixel 4 helmet, ESP32/DRV8833 plate, and cliff-sensor mounts tuned for an Anycubic Kobra 1 | [`hardware/3d-models/`](hardware/3d-models/) |
 
 **The best part:** Everything on the Pixel 4 (face, voices, AI brain, face recognition, doughnut standby, and simulated tank controls) runs right now on your **laptop** or **Pixel 4** — no electronics or soldering needed to start!
 
@@ -232,7 +232,7 @@ Full verified UK shopping basket with links: [docs/parts-list.md](docs/parts-lis
 - **2× Red 2-pin Geekservos + 2× DRV8833 drivers** (£12.00 on The Pi Hut + £4.49 on eBay UK)
 - **3× `TCRT5000` IR reflective cliff sensors** so it won't fall off tables (£6.00 on The Pi Hut)
 - **4× AA battery holder with switch + mini breadboard + F/M jumper wires** (£6.30 on The Pi Hut)
-- **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, no supports): `tank_chassis.scad`, `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, `cliff_sensor_lego_mount.scad` (using shared `lego.scad`)
+- **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, 3 walls, 20% gyroid, no supports): `tank_chassis.scad` (start with the 15-min `fit_test`, then `all`), `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, and `cliff_sensor_lego_mount.scad` ×3 (using shared `lego.scad`)
 
 ---
 

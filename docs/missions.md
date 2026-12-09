@@ -67,15 +67,16 @@ Each mission ends with something that works! Tick the boxes as you go.
 
 ---
 
-## Mission 5 — Build the LEGO Tank & 3D-print the mounts 🧱🖨️
-**Goal:** Build a sturdy, stable tank body that holds the Pixel 4 in landscape mode.
+## Mission 5 — 3D-print & build the LEGO Tank 🧱🖨️
+**Goal:** Print and assemble a sturdy, stable tank body that holds the Pixel 4 in landscape mode.
 
-- [ ] 🧒 Build a **square-ish LEGO Technic tank chassis** (about 10–12 cm wide and long so it turns smoothly on plastic treads!)
-- [ ] 🧒 Snap the **2× Geekservos** into the left and right sides with LEGO Technic pins and attach the sprocket wheels + plastic treads
-- [ ] 🖨️ Measure the Pixel 4 (with or without case!), check `case_extra` in `pixel4_lego_helmet.scad`, and print on the **Anycubic Kobra 1**:
-  - `pixel4_lego_helmet.scad` (choose `ears = "cat"` or `"antennas"`!)
-  - `esp32_lego_plate.scad`
+- [ ] 🖨️ **15-minute fit test first!** Print `tank_chassis.scad` with `part = "fit_test"` on the **Anycubic Kobra 1** (0.20 mm layers, 3 walls, 20% gyroid, no supports — see [`hardware/3d-models/README.md`](../hardware/3d-models/README.md)) and test a real LEGO brick & `57519` sprocket. Tweak `FIT_TOL` in `lego.scad` by `0.05 mm` if needed!
+- [ ] 🖨️ Measure the Pixel 4 (with or without case!), check `case_extra` in `pixel4_lego_helmet.scad`, and print the full set on the **Anycubic Kobra 1**:
+  - `tank_chassis.scad` (`part = "all"`) ×1 — main tank tub + removable 11×8 LEGO-stud roof + 2× front idler pins & collars
+  - `pixel4_lego_helmet.scad` ×1 (choose `ears = "cat"`, `"antennas"`, or `"none"`!)
+  - `esp32_lego_plate.scad` ×1
   - `cliff_sensor_lego_mount.scad` ×3 (front-left, front-right, back)
+- [ ] 🧒 Drop the **2× Red Geekservos** into the rear chassis pockets, attach the **4× `57519` sprockets** + **`57518` tank treads**, and snap on the removable LEGO-stud roof!
 - [ ] 🤝 Mount the cliff sensor arms so they stick out **~1.5–2 cm ahead** of the front tracks (and behind the back tracks), **~1 cm above the table**
 
 **Done when:** the Pixel 4 sits snugly sideways in its LEGO helmet on top of the tank chassis!
