@@ -15,7 +15,7 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 
 | Ability | What it does | Where it lives |
 |---|---|---|
-| 😊 **7 Face Styles & 100 Expressions** | Smooth 60 FPS OLED face with auto-blinking, custom eye colour, 7 art styles, 100 moods & automatic topic-aware faces | [`src/components/FaceCanvas.tsx`](src/components/FaceCanvas.tsx), [`src/components/faceStyles.ts`](src/components/faceStyles.ts), [`src/robot/topicExpression.ts`](src/robot/topicExpression.ts) |
+| 😊 **7 Face Styles & 100 Expressions** | Smooth 60 FPS OLED face with auto-blinking, custom eye colour, 7 art styles, 100 moods & automatic topic-aware faces | [`src/components/FaceCanvas.tsx`](src/components/FaceCanvas.tsx), [`src/components/faceStyles/`](src/components/faceStyles), [`src/robot/topicExpression.ts`](src/robot/topicExpression.ts) |
 | 🫶 **Touch, Strokes & Petting** | Gentle strokes spawn sparkles & happy reactions; single taps on head/cheeks; 3× quick pets = *love overload*; double-tap = playfully annoyed; plus optional ESP32 body touch pads | [`src/robot/gestures.ts`](src/robot/gestures.ts), [`src/robot/i18n.ts`](src/robot/i18n.ts) |
 | 🍩 **Quiet Doughnut Standby Mode** | After 2.5 minutes idle (or via Settings), quietly munches frosted sprinkled doughnuts in 5 flavours with zero talking or motor movement | [`src/components/standbyDonuts.ts`](src/components/standbyDonuts.ts) |
 | 👂 **Bilingual Ears & Wake Word** | Listens in `EN` & `PT-BR`, responds to `"Hey Lil Timmy"` / `"Ei Lil Timmy"` / `"Oi Lil Timmy"` with a 10 s follow-up window, and auto-mutes while talking | [`src/robot/ears.ts`](src/robot/ears.ts) |
@@ -257,11 +257,14 @@ lil-timmy/
 │   ├── utils/                   # Typed lookup tables (shortcuts, UI labels, voice display)
 │   ├── components/              # View + sibling *.presenter.ts components
 │   │   ├── FaceCanvas.tsx       #   60 FPS canvas face, 7 styles, 100 expressions & gestures
-│   │   ├── faceStyles.ts        #   7 face style renderers & Cozmo extras
+│   │   ├── faceDrawing.ts       #   Shared face colours & canvas drawing helpers
+│   │   ├── faceStyles.ts        #   Picks the right face style
+│   │   ├── faceStyles/          #   One file per face style (cozmo + extras, anime, pixel, visor, cartoon, mech, classic) & mood badges
 │   │   ├── standbyDonuts.ts     #   Quiet doughnut-munching standby animation
 │   │   ├── TopHud.tsx           #   Recognised person badge & Settings trigger
 │   │   ├── ChatBar.tsx          #   Live speech bubble
-│   │   ├── SettingsDrawer.tsx   #   Quick controls, 100 faces, 22 voices, AI, camera & D-pad
+│   │   ├── SettingsDrawer.tsx   #   Settings drawer shell (+ SettingsDrawer.presenter.ts)
+│   │   ├── settings/            #   7 Settings drawer cards (view + presenter each)
 │   │   └── icons/               #   Custom inline SVG icon library
 │   └── robot/                   # Pure TypeScript robot logic & Vitest unit tests
 │       ├── brain.ts             #   Kid-safe streaming Gemini AI + bilingual offline buddy
@@ -275,7 +278,8 @@ lil-timmy/
 │       ├── ears.ts              #   EN + PT-BR speech recognition & wake word ("Hey Lil Timmy")
 │       ├── vision.ts            #   Private on-device front-camera face recognition
 │       ├── wakeLock.ts          #   Screen Wake Lock controller so the Pixel 4 stays awake
-│       ├── i18n.ts              #   English & Brazilian Portuguese phrases, jokes, facts & labels
+│       ├── i18n.ts              #   Bilingual EN + PT-BR entry barrel
+│       ├── i18n/                #   Faces, voice presets, reactions, offline jokes/facts & UI strings
 │       ├── config.ts            #   Default name, colours, personality & 22 voice presets
 │       └── __tests__/           #   Vitest unit tests
 ├── firmware/robot_body/

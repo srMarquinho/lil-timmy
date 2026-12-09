@@ -1,170 +1,23 @@
-// Extra animated expressions for 1. Cozmo Glow (astronaut through karate)!
+// Extra animated expressions for Cozmo Glow (astronaut through karate)!
 // Every expression keeps the electric cyan/navy palette & works when speaking.
 
-import type { FaceRenderState } from "./faceStyles.ts";
-
-export interface CozmoGeom {
-  cx: number;
-  minDim: number;
-  eyeOffsetX: number;
-  eyeW: number;
-  eyeH: number;
-}
-
-const DARK_PUPIL = "#0e1320";
-const WHITE = "#ffffff";
-const THINK_YELLOW = "#ffdc6e";
-const SURPRISE_CORAL = "#ff7864";
-const ANNOYED_ORANGE = "#ff8c5a";
-const HEART_PINK = "#ff69a0";
-const MINT_GREEN = "#5ee6a8";
-
-function rrPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-): void {
-  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
-  ctx.beginPath();
-  ctx.moveTo(x + rr, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rr);
-  ctx.arcTo(x + w, y + h, x, y + h, rr);
-  ctx.arcTo(x, y + h, x, y, rr);
-  ctx.arcTo(x, y, x + w, y, rr);
-  ctx.closePath();
-}
-
-function drawStar(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  outerR: number,
-  innerR: number,
-  points: number,
-  rot = 0
-): void {
-  ctx.beginPath();
-  for (let i = 0; i < points * 2; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const angle = rot + (i * Math.PI) / points - Math.PI / 2;
-    const px = x + Math.cos(angle) * r;
-    const py = y + Math.sin(angle) * r;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
-
-export function drawCheekLightningBolt(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-  flipX: 1 | -1 = 1
-): void {
-  ctx.save();
-  ctx.fillStyle = THINK_YELLOW;
-  ctx.shadowColor = THINK_YELLOW;
-  ctx.shadowBlur = Math.max(6, size * 0.45);
-  ctx.beginPath();
-  ctx.moveTo(x + flipX * size * 0.25, y - size * 0.95);
-  ctx.lineTo(x - flipX * size * 0.55, y + size * 0.08);
-  ctx.lineTo(x + flipX * size * 0.05, y + size * 0.08);
-  ctx.lineTo(x - flipX * size * 0.25, y + size * 0.95);
-  ctx.lineTo(x + flipX * size * 0.55, y - size * 0.08);
-  ctx.lineTo(x - flipX * size * 0.05, y - size * 0.08);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-export function drawCheekLightningBolts(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  offsetX: number,
-  size = 18
-): void {
-  for (const side of [-1, 1] as const) {
-    drawCheekLightningBolt(ctx, cx + side * offsetX, cy, size, side);
-  }
-}
-
-function drawSpeakingBars(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  baseY: number,
-  eyeW: number,
-  eyeH: number,
-  color: string,
-  t: number
-): void {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  const barW = Math.max(6, eyeW * 0.1);
-  const step = barW * 1.8;
-  for (let i = -2; i <= 2; i++) {
-    const barH = Math.max(10, eyeH * (0.12 + Math.abs(Math.sin(t * 13 + i * 1.1)) * 0.25));
-    rrPath(ctx, cx + i * step - barW / 2, baseY - barH / 2, barW, barH, barW / 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawSquircleEyes(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  eyeOffsetX: number,
-  eyeW: number,
-  eyeH: number,
-  color: string,
-  blinking: boolean,
-  dx = 0,
-  dy = 0
-): void {
-  for (const side of [-1, 1] as const) {
-    const ex = cx + side * eyeOffsetX + dx;
-    const ey = cy + dy;
-    if (blinking) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(5, eyeW * 0.11);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(ex - eyeW * 0.48, ey);
-      ctx.lineTo(ex + eyeW * 0.48, ey);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = color;
-      rrPath(ctx, ex - eyeW / 2, ey - eyeH / 2, eyeW, eyeH, eyeW * 0.34);
-      ctx.fill();
-    }
-  }
-}
-
-function drawHappyArcEyes(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  eyeOffsetX: number,
-  eyeW: number,
-  eyeH: number,
-  color: string
-): void {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(6, eyeW * 0.13);
-  ctx.lineCap = "round";
-  for (const side of [-1, 1] as const) {
-    ctx.beginPath();
-    ctx.arc(cx + side * eyeOffsetX, cy + eyeH * 0.22, eyeW * 0.46, 1.15 * Math.PI, 1.85 * Math.PI);
-    ctx.stroke();
-  }
-}
+import {
+  ANNOYED_ORANGE,
+  DARK_PUPIL,
+  HEART_PINK,
+  MINT_GREEN,
+  SURPRISE_CORAL,
+  THINK_YELLOW,
+  WHITE,
+  drawCheekLightningBolts,
+  drawHappyArcEyes,
+  drawSpeakingBars,
+  drawSquircleEyes,
+  drawStar,
+  roundRectPath,
+  type CozmoGeom,
+  type FaceRenderState,
+} from "../faceDrawing.ts";
 
 const EXTRA_SET = new Set<string>([
   "astronaut",
@@ -240,7 +93,7 @@ export function drawCozmoExtra(
     const hatBaseY = cy - eyeH * 0.56;
     const brimW = eyeOffsetX * 2 + eyeW * 1.4;
     ctx.fillStyle = s.eyeColor;
-    rrPath(ctx, cx - brimW / 2, hatBaseY - 8, brimW, 16, 8);
+    roundRectPath(ctx, cx - brimW / 2, hatBaseY - 8, brimW, 16, 8);
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(cx - eyeW * 0.95, hatBaseY - 6);
@@ -268,7 +121,7 @@ export function drawCozmoExtra(
     for (const side of [-1, 1] as const) {
       const ex = cx + side * eyeOffsetX;
       ctx.fillStyle = s.eyeColor;
-      rrPath(ctx, ex - eyeW * 0.52, cy - eyeH * 0.42, eyeW * 1.04, eyeH * 0.84, eyeW * 0.28);
+      roundRectPath(ctx, ex - eyeW * 0.52, cy - eyeH * 0.42, eyeW * 1.04, eyeH * 0.84, eyeW * 0.28);
       ctx.fill();
       ctx.save();
       ctx.shadowBlur = 0;
@@ -305,7 +158,7 @@ export function drawCozmoExtra(
     ctx.beginPath();
     ctx.ellipse(cx, hatY, brimW / 2, eyeH * 0.2, 0, 0, Math.PI * 2);
     ctx.fill();
-    rrPath(ctx, cx - eyeW * 1.05, hatY - eyeH * 0.88, eyeW * 2.1, eyeH * 0.88, eyeW * 0.36);
+    roundRectPath(ctx, cx - eyeW * 1.05, hatY - eyeH * 0.88, eyeW * 2.1, eyeH * 0.88, eyeW * 0.36);
     ctx.fill();
 
     ctx.fillStyle = THINK_YELLOW;
@@ -319,19 +172,19 @@ export function drawCozmoExtra(
     const hh = eyeH * 1.65;
     ctx.strokeStyle = s.eyeColor;
     ctx.lineWidth = Math.max(5, eyeW * 0.09);
-    rrPath(ctx, cx - hw / 2, cy - hh * 0.52, hw, hh, hw * 0.28);
+    roundRectPath(ctx, cx - hw / 2, cy - hh * 0.52, hw, hh, hw * 0.28);
     ctx.stroke();
 
     // Helmet top crest
     ctx.fillStyle = SURPRISE_CORAL;
-    rrPath(ctx, cx - eyeW * 0.16, cy - hh * 0.68, eyeW * 0.32, eyeH * 0.34, 8);
+    roundRectPath(ctx, cx - eyeW * 0.16, cy - hh * 0.68, eyeW * 0.32, eyeH * 0.34, 8);
     ctx.fill();
 
     // Glowing heroic knight eyes behind visor bar
     for (const side of [-1, 1] as const) {
       const ex = cx + side * eyeOffsetX;
       ctx.fillStyle = s.eyeColor;
-      rrPath(ctx, ex - eyeW * 0.52, cy - eyeH * 0.24, eyeW * 1.04, eyeH * 0.48, 10);
+      roundRectPath(ctx, ex - eyeW * 0.52, cy - eyeH * 0.24, eyeW * 1.04, eyeH * 0.48, 10);
       ctx.fill();
     }
     ctx.fillStyle = WHITE;
@@ -346,11 +199,11 @@ export function drawCozmoExtra(
 
     ctx.strokeStyle = s.eyeColor;
     ctx.lineWidth = strokeW;
-    rrPath(ctx, bx, by, bw, bh, bh * 0.22);
+    roundRectPath(ctx, bx, by, bw, bh, bh * 0.22);
     ctx.stroke();
 
     ctx.fillStyle = s.eyeColor;
-    rrPath(ctx, bx + bw + strokeW * 0.4, cy - bh * 0.22, strokeW * 1.35, bh * 0.44, 4);
+    roundRectPath(ctx, bx + bw + strokeW * 0.4, cy - bh * 0.22, strokeW * 1.35, bh * 0.44, 4);
     ctx.fill();
 
     const activeBars = 1 + (Math.floor(s.t * 2.4) % 4);
@@ -360,7 +213,7 @@ export function drawCozmoExtra(
     const barW = (innerW - barGap * 3) / 4;
     for (let i = 0; i < activeBars; i++) {
       ctx.fillStyle = i >= 2 ? MINT_GREEN : s.eyeColor;
-      rrPath(ctx, bx + pad + i * (barW + barGap), by + pad, barW, bh - pad * 2, 6);
+      roundRectPath(ctx, bx + pad + i * (barW + barGap), by + pad, barW, bh - pad * 2, 6);
       ctx.fill();
     }
 
@@ -423,7 +276,7 @@ export function drawCozmoExtra(
 
       // Narrow fierce eye
       ctx.fillStyle = s.eyeColor;
-      rrPath(ctx, hx - eyeW * 0.54, cy - eyeH * 0.34, eyeW * 1.08, eyeH * 0.68, eyeW * 0.22);
+      roundRectPath(ctx, hx - eyeW * 0.54, cy - eyeH * 0.34, eyeW * 1.08, eyeH * 0.68, eyeW * 0.22);
       ctx.fill();
       ctx.fillStyle = THINK_YELLOW;
     }
@@ -446,7 +299,7 @@ export function drawCozmoExtra(
     const hatY = cy - eyeH * 0.64 + Math.sin(s.t * 3) * 3;
     ctx.fillStyle = WHITE;
     ctx.shadowColor = s.eyeColor;
-    rrPath(ctx, cx - eyeW * 0.9, hatY - eyeH * 0.35, eyeW * 1.8, eyeH * 0.42, 10);
+    roundRectPath(ctx, cx - eyeW * 0.9, hatY - eyeH * 0.35, eyeW * 1.8, eyeH * 0.42, 10);
     ctx.fill();
     for (const [lx, ly, lr] of [
       [-eyeW * 0.65, hatY - eyeH * 0.52, eyeW * 0.46],
@@ -477,7 +330,7 @@ export function drawCozmoExtra(
     const sway = Math.sin(s.t * 2.2) * 8;
     ctx.fillStyle = MINT_GREEN;
     ctx.shadowColor = MINT_GREEN;
-    rrPath(ctx, cx - eyeOffsetX - eyeW * 0.5, cy - eyeH * 0.24 + sway, eyeW, eyeH * 0.52, 14);
+    roundRectPath(ctx, cx - eyeOffsetX - eyeW * 0.5, cy - eyeH * 0.24 + sway, eyeW, eyeH * 0.52, 14);
     ctx.fill();
     const bigR = eyeW * 0.62;
     ctx.beginPath();
@@ -543,7 +396,7 @@ export function drawCozmoExtra(
 
     // Rocket body & nose cone
     ctx.fillStyle = WHITE;
-    rrPath(ctx, cx - rw * 0.45, ry - rh * 0.25, rw * 0.9, rh * 0.78, rw * 0.35);
+    roundRectPath(ctx, cx - rw * 0.45, ry - rh * 0.25, rw * 0.9, rh * 0.78, rw * 0.35);
     ctx.fill();
     ctx.fillStyle = SURPRISE_CORAL;
     ctx.beginPath();
@@ -556,7 +409,7 @@ export function drawCozmoExtra(
     // Focused eyes + glowing martial arts headband + energy chop arcs!
     const bandY = cy - eyeH * 0.64;
     ctx.fillStyle = WHITE;
-    rrPath(ctx, cx - eyeOffsetX - eyeW * 0.68, bandY, (eyeOffsetX + eyeW * 0.68) * 2, 14, 7);
+    roundRectPath(ctx, cx - eyeOffsetX - eyeW * 0.68, bandY, (eyeOffsetX + eyeW * 0.68) * 2, 14, 7);
     ctx.fill();
 
     drawSquircleEyes(ctx, cx, cy, eyeOffsetX, eyeW * 1.04, eyeH * 0.72, s.eyeColor, s.blinking, lookDx, 0);

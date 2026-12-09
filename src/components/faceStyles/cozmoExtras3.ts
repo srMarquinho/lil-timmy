@@ -1,153 +1,23 @@
-// Extra animated expressions batch 3 for 1. Cozmo Glow (fox through trophy = 100 faces!!).
+// Extra animated expressions batch 3 for Cozmo Glow (fox through trophy = 100 faces!!).
 // Keeps electric cyan/navy palette & renders speaking equalizer bars when talking.
 
-import type { CozmoGeom } from "./cozmoExtras.ts";
-import type { FaceRenderState } from "./faceStyles.ts";
-
-const DARK_PUPIL = "#0e1320";
-const WHITE = "#ffffff";
-const THINK_YELLOW = "#ffdc6e";
-const SURPRISE_CORAL = "#ff7864";
-const ANNOYED_ORANGE = "#ff8c5a";
-const HEART_PINK = "#ff69a0";
-const MINT_GREEN = "#5ee6a8";
-
-function rrPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-): void {
-  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
-  ctx.beginPath();
-  ctx.moveTo(x + rr, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rr);
-  ctx.arcTo(x + w, y + h, x, y + h, rr);
-  ctx.arcTo(x, y + h, x, y, rr);
-  ctx.arcTo(x, y, x + w, y, rr);
-  ctx.closePath();
-}
-
-function drawStar(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  outerR: number,
-  innerR: number,
-  points: number,
-  rot = 0
-): void {
-  ctx.beginPath();
-  for (let i = 0; i < points * 2; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const angle = rot + (i * Math.PI) / points - Math.PI / 2;
-    const px = x + Math.cos(angle) * r;
-    const py = y + Math.sin(angle) * r;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawSpiral(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  maxR: number,
-  angleOffset: number,
-  lineWidth: number
-): void {
-  ctx.lineWidth = lineWidth;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  const turns = 2.6;
-  const steps = 36;
-  for (let i = 0; i <= steps; i++) {
-    const p = i / steps;
-    const r = p * maxR;
-    const a = angleOffset + p * turns * Math.PI * 2;
-    const px = x + Math.cos(a) * r;
-    const py = y + Math.sin(a) * r;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.stroke();
-}
-
-function drawSpeakingBars(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  baseY: number,
-  eyeW: number,
-  eyeH: number,
-  color: string,
-  t: number
-): void {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  const barW = Math.max(6, eyeW * 0.1);
-  const step = barW * 1.8;
-  for (let i = -2; i <= 2; i++) {
-    const barH = Math.max(10, eyeH * (0.12 + Math.abs(Math.sin(t * 13 + i * 1.1)) * 0.25));
-    rrPath(ctx, cx + i * step - barW / 2, baseY - barH / 2, barW, barH, barW / 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawSquircleEyes(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  eyeOffsetX: number,
-  eyeW: number,
-  eyeH: number,
-  color: string,
-  blinking: boolean,
-  dx = 0,
-  dy = 0
-): void {
-  for (const side of [-1, 1] as const) {
-    const ex = cx + side * eyeOffsetX + dx;
-    const ey = cy + dy;
-    if (blinking) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(5, eyeW * 0.11);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(ex - eyeW * 0.48, ey);
-      ctx.lineTo(ex + eyeW * 0.48, ey);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = color;
-      rrPath(ctx, ex - eyeW / 2, ey - eyeH / 2, eyeW, eyeH, eyeW * 0.34);
-      ctx.fill();
-    }
-  }
-}
-
-function drawHappyArcEyes(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  eyeOffsetX: number,
-  eyeW: number,
-  eyeH: number,
-  color: string
-): void {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(6, eyeW * 0.13);
-  ctx.lineCap = "round";
-  for (const side of [-1, 1] as const) {
-    ctx.beginPath();
-    ctx.arc(cx + side * eyeOffsetX, cy + eyeH * 0.22, eyeW * 0.46, 1.15 * Math.PI, 1.85 * Math.PI);
-    ctx.stroke();
-  }
-}
+import {
+  ANNOYED_ORANGE,
+  DARK_PUPIL,
+  HEART_PINK,
+  MINT_GREEN,
+  SURPRISE_CORAL,
+  THINK_YELLOW,
+  WHITE,
+  drawHappyArcEyes,
+  drawSpeakingBars,
+  drawSpiral,
+  drawSquircleEyes,
+  drawStar,
+  roundRectPath,
+  type CozmoGeom,
+  type FaceRenderState,
+} from "../faceDrawing.ts";
 
 const EXTRA_SET_3 = new Set<string>([
   "fox",
@@ -257,10 +127,10 @@ export function drawCozmoExtra3(
       ctx.translate(cx + side * eyeOffsetX * 0.72, cy - eyeH * 0.48);
       ctx.rotate(side * 0.16 + wiggle);
       ctx.fillStyle = WHITE;
-      rrPath(ctx, -eyeW * 0.24, -eyeH * 0.95, eyeW * 0.48, eyeH * 0.95, eyeW * 0.24);
+      roundRectPath(ctx, -eyeW * 0.24, -eyeH * 0.95, eyeW * 0.48, eyeH * 0.95, eyeW * 0.24);
       ctx.fill();
       ctx.fillStyle = HEART_PINK;
-      rrPath(ctx, -eyeW * 0.12, -eyeH * 0.8, eyeW * 0.24, eyeH * 0.66, eyeW * 0.12);
+      roundRectPath(ctx, -eyeW * 0.12, -eyeH * 0.8, eyeW * 0.24, eyeH * 0.66, eyeW * 0.12);
       ctx.fill();
       ctx.restore();
     }
@@ -287,7 +157,7 @@ export function drawCozmoExtra3(
       ctx.save();
       ctx.translate(cx + side * (eyeOffsetX + eyeW * 0.65), cy + eyeH * 0.2);
       ctx.rotate(side * (0.4 + flap));
-      rrPath(ctx, -eyeW * 0.18, 0, eyeW * 0.36, eyeH * 0.72, eyeW * 0.18);
+      roundRectPath(ctx, -eyeW * 0.18, 0, eyeW * 0.36, eyeH * 0.72, eyeW * 0.18);
       ctx.fill();
       ctx.restore();
     }
@@ -409,7 +279,7 @@ export function drawCozmoExtra3(
     ctx.stroke();
     ctx.fillStyle = HEART_PINK;
     for (const side of [-1, 1] as const) {
-      rrPath(ctx, cx + side * archR - eyeW * 0.18, cy - eyeH * 0.4, eyeW * 0.36, eyeH * 0.68, 12);
+      roundRectPath(ctx, cx + side * archR - eyeW * 0.18, cy - eyeH * 0.4, eyeW * 0.36, eyeH * 0.68, 12);
       ctx.fill();
     }
     drawHappyArcEyes(ctx, cx, cy - eyeH * 0.12, eyeOffsetX, eyeW * 0.95, eyeH * 0.9, s.eyeColor);
@@ -419,7 +289,7 @@ export function drawCozmoExtra3(
       for (let i = -4; i <= 4; i++) {
         const bh = Math.max(10, eyeH * (0.14 + Math.abs(Math.sin(s.t * 11 + i * 0.8)) * 0.34));
         ctx.fillStyle = eqColors[Math.abs(i) % eqColors.length];
-        rrPath(ctx, cx + i * (eyeW * 0.34) - 6, cy + eyeH * 0.82 - bh / 2, 12, bh, 6);
+        roundRectPath(ctx, cx + i * (eyeW * 0.34) - 6, cy + eyeH * 0.82 - bh / 2, 12, bh, 6);
         ctx.fill();
       }
     }
@@ -487,7 +357,7 @@ export function drawCozmoExtra3(
     ctx.beginPath();
     ctx.arc(cx, capY, eyeW * 1.15, Math.PI, 0);
     ctx.fill();
-    rrPath(ctx, cx + eyeW * 0.6, capY - 12, eyeW * 0.85, 14, 7);
+    roundRectPath(ctx, cx + eyeW * 0.6, capY - 12, eyeW * 0.85, 14, 7);
     ctx.fill();
 
     drawSquircleEyes(ctx, cx, cy, eyeOffsetX, eyeW, eyeH * 0.88, s.eyeColor, s.blinking, lookDx, 0);
@@ -501,10 +371,10 @@ export function drawCozmoExtra3(
       const cyCake = cy + eyeH * 0.56;
       ctx.fillStyle = HEART_PINK;
       ctx.shadowColor = HEART_PINK;
-      rrPath(ctx, cx - cw / 2, cyCake, cw, ch, 10);
+      roundRectPath(ctx, cx - cw / 2, cyCake, cw, ch, 10);
       ctx.fill();
       ctx.fillStyle = WHITE;
-      rrPath(ctx, cx - cw / 2, cyCake, cw, 12, 6);
+      roundRectPath(ctx, cx - cw / 2, cyCake, cw, 12, 6);
       ctx.fill();
 
       for (const ox of [-cw * 0.28, 0, cw * 0.28]) {
@@ -531,7 +401,7 @@ export function drawCozmoExtra3(
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = ANNOYED_ORANGE;
-      rrPath(ctx, cx - pw * 0.52, py - 8, pw * 1.04, 12, 6);
+      roundRectPath(ctx, cx - pw * 0.52, py - 8, pw * 1.04, 12, 6);
       ctx.fill();
       ctx.fillStyle = SURPRISE_CORAL;
       for (const [px, qy] of [
@@ -570,7 +440,7 @@ export function drawCozmoExtra3(
     for (const side of [-1, 1] as const) {
       const ex = cx + side * eyeOffsetX;
       ctx.strokeStyle = side === -1 ? s.eyeColor : HEART_PINK;
-      drawSpiral(ctx, ex, cy, eyeW * 0.52, s.t * 2.2 * side, Math.max(4, eyeW * 0.08));
+      drawSpiral(ctx, ex, cy, eyeW * 0.52, s.t * 2.2 * side, Math.max(4, eyeW * 0.08), 36);
       ctx.fillStyle = WHITE;
       ctx.beginPath();
       ctx.arc(ex, cy, eyeW * 0.12, 0, Math.PI * 2);
@@ -626,7 +496,7 @@ export function drawCozmoExtra3(
       ctx.stroke();
     }
     ctx.fillRect(cx - 5, ty + th * 0.26, 10, th * 0.22);
-    rrPath(ctx, cx - tw * 0.3, ty + th * 0.45, tw * 0.6, 10, 5);
+    roundRectPath(ctx, cx - tw * 0.3, ty + th * 0.45, tw * 0.6, 10, 5);
     ctx.fill();
 
     // "100" badge & victory stars

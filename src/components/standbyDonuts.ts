@@ -1,6 +1,8 @@
 // Quiet standby mode animation: Lil Timmy happily munches frosted sprinkled
 // doughnuts on his screen with zero talking and zero motor movement.
 
+import { roundRectPath } from "./faceDrawing.ts";
+
 export interface StandbyRenderState {
   width: number;
   height: number;
@@ -33,24 +35,6 @@ const WHITE = "#ffffff";
 function easeOutCubic(p: number): number {
   const clamped = Math.max(0, Math.min(1, p));
   return 1 - Math.pow(1 - clamped, 3);
-}
-
-function roundRectPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-): void {
-  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
-  ctx.beginPath();
-  ctx.moveTo(x + rr, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rr);
-  ctx.arcTo(x + w, y + h, x, y + h, rr);
-  ctx.arcTo(x, y + h, x, y, rr);
-  ctx.arcTo(x, y, x + w, y, rr);
-  ctx.closePath();
 }
 
 function drawMiniHeart(

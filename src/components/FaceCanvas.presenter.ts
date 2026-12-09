@@ -1,7 +1,8 @@
 import { useEffect, useRef, type PointerEvent } from "react";
 import { TouchGestureDetector } from "../robot/gestures.ts";
 import { useRobotStore } from "../store/useRobotStore.ts";
-import { drawFaceByStyle, drawHeart } from "./faceStyles.ts";
+import { drawHeart } from "./faceDrawing.ts";
+import { drawFaceByStyle } from "./faceStyles.ts";
 import { drawStandby } from "./standbyDonuts.ts";
 
 interface Ripple {

@@ -3,10 +3,12 @@ import { IDLE_VOICE_STATE } from "../../robot/voice.ts";
 import {
   applyNameDraftChange,
   commitNameDraft,
-  getMicButtonDisplay,
   getNameInputValue,
-  getVoiceBadgeDisplay,
 } from "../SettingsDrawer.presenter.ts";
+import {
+  getMicButtonDisplay,
+  getVoiceBadgeDisplay,
+} from "../settings/QuickControlsCard.presenter.ts";
 
 describe("SettingsDrawer name draft helpers", () => {
   it("lets the user clear the Robot Name box without snapping back to Lil Timmy", () => {

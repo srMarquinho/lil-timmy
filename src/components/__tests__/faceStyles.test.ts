@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { EXPRESSIONS, EXPRESSION_META, FACE_STYLES } from "../../robot/i18n.ts";
+import { EXPRESSIONS, EXPRESSION_META, FACE_STYLES, FACE_STYLE_LABELS } from "../../robot/i18n.ts";
+import { drawSpiral } from "../faceDrawing.ts";
 import { drawFaceByStyle } from "../faceStyles.ts";
 
 describe("Bilingual expression catalog", () => {
+  it("provides clean EN + PT-BR face style names without number prefixes", () => {
+    for (const style of FACE_STYLES) {
+      for (const lang of ["en", "pt"] as const) {
+        const label = FACE_STYLE_LABELS[lang][style];
+        expect(label.length).toBeGreaterThan(0);
+        expect(label).not.toMatch(/^\d+\./);
+      }
+    }
+  });
+
   it("provides 100 expressions with emoji and EN + PT-BR labels", () => {
     expect(EXPRESSIONS).toHaveLength(100);
     for (const exp of EXPRESSIONS) {
@@ -132,5 +143,26 @@ describe("Bilingual expression catalog", () => {
     ] as const) {
       expect(traceCozmo(exp)).not.toBe(neutralTrace);
     }
+  });
+
+  it("draws spirals with 42 steps by default and supports a custom step count", () => {
+    const countLineTos = (steps?: number) => {
+      let lineToCalls = 0;
+      const ctx = {
+        lineWidth: 1,
+        lineCap: "butt",
+        beginPath: () => {},
+        moveTo: () => {},
+        lineTo: () => {
+          lineToCalls++;
+        },
+        stroke: () => {},
+      } as unknown as CanvasRenderingContext2D;
+      drawSpiral(ctx, 100, 100, 30, 0, 4, steps);
+      return lineToCalls;
+    };
+
+    expect(countLineTos()).toBe(42);
+    expect(countLineTos(36)).toBe(36);
   });
 });

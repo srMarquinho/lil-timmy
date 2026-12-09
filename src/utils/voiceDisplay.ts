@@ -1,6 +1,11 @@
 // Friendly lookup objects for showing voice engine status, badges & section titles in the UI.
 
-import type { Language, VoiceFallbackReason, VoicePlaybackSource } from "../types.ts";
+import type {
+  Language,
+  RobotSettings,
+  VoiceFallbackReason,
+  VoicePlaybackSource,
+} from "../types.ts";
 
 export type VoiceStatusKind = "ai" | "cache" | "browser" | "fallback";
 
@@ -70,4 +75,8 @@ export function formatFallbackReason(
   language: Language
 ): string {
   return FALLBACK_REASON_LABELS[language][reason ?? "error"];
+}
+
+export function isAiVoiceActive(settings: RobotSettings): boolean {
+  return settings.aiVoiceEnabled && Boolean(settings.geminiApiKey.trim());
 }
