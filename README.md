@@ -215,24 +215,24 @@ Each mission ends with something that **works and is fun**. Full checklist: [doc
 | 2 | Play with voices (`EN` + `PT-BR`) & invent a custom voice | 📱 / 💻 |
 | 3 | Add a kid-safe AI brain (free Gemini key or offline buddy) | 📱 + optional key |
 | 4 | Teach it to recognise family faces (front camera) | 📱 |
-| 5 | Build the LEGO tank chassis & 3D-print the Pixel 4 helmet | 🧱 + 🖨️ Kobra 1 |
-| 6 | Flash the ESP32 sketch, wire Geekservos + 3.3 V table-edge sensors | ⚡ ~£25 parts |
+| 5 | Build the LEGO tank chassis & 3D-print the Pixel 4 helmet | 🧱 LEGO `57518` treads + `57519` sprockets (~£16) + 🖨️ Kobra 1 |
+| 6 | Flash the ESP32 sketch, wire Geekservos + 3.3 V table-edge sensors | ⚡ ~£34 electronics (The Pi Hut + eBay UK) |
 | 7 | Pair Pixel 4 ↔ ESP32 over Bluetooth & give voice orders | 🤝 full robot! |
 | 8 | Optional extra body petting spots & waving LEGO arms | 🚀 upgrades |
 
 ---
 
-## 🧰 Parts (~£25 total!) & 3D-Printed Hardware
+## 🧰 Parts (~£50.51 + ~£6 UK postage) & 3D-Printed Hardware
 
-You already have the expensive stuff (**Google Pixel 4**, **LEGO**, **Anycubic Kobra 1**)!
-Full list: [docs/parts-list.md](docs/parts-list.md) · Wiring: [docs/wiring.md](docs/wiring.md) · 3D models: [hardware/3d-models/README.md](hardware/3d-models/README.md).
+You already have the expensive stuff (**Google Pixel 4**, **basic LEGO bricks**, **Anycubic Kobra 1**)!
+Full verified UK shopping basket with links: [docs/parts-list.md](docs/parts-list.md) · Wiring: [docs/wiring.md](docs/wiring.md) · 3D models: [hardware/3d-models/README.md](hardware/3d-models/README.md).
 
-- **ESP32 dev board** (~£5)
-- **2× Red 2-pin Geekservos + DRV8833 driver** (or 3-pin 360° continuous Geekservos) (~£13)
-- **3× IR reflective sensors** (`TCRT5000` / `FC-51`) so it won't fall off tables (~£2.50)
-- **4× AA battery holder with switch** + jumper wires (~£5)
-- **LEGO Technic tank tracks + sprockets**
-- **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, no supports): `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, `cliff_sensor_lego_mount.scad` (using shared `lego.scad`)
+- **LEGO Technic `57518` smooth tank tracks (×54) + `57519` large sprockets (×4)** (£16.23 on eBay UK)
+- **ESP32 NodeMCU WROOM-32 (30-pin)** (£5.49 on eBay UK)
+- **2× Red 2-pin Geekservos + 2× DRV8833 drivers** (£12.00 on The Pi Hut + £4.49 on eBay UK)
+- **3× `TCRT5000` IR reflective cliff sensors** so it won't fall off tables (£6.00 on The Pi Hut)
+- **4× AA battery holder with switch + mini breadboard + F/M jumper wires** (£6.30 on The Pi Hut)
+- **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, no supports): `tank_chassis.scad`, `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, `cliff_sensor_lego_mount.scad` (using shared `lego.scad`)
 
 ---
 

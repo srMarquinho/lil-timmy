@@ -53,6 +53,7 @@ REQUIRED_FILES = [
     "firmware/robot_body/robot_body.ino",
     "hardware/3d-models/README.md",
     "hardware/3d-models/lego.scad",
+    "hardware/3d-models/tank_chassis.scad",
     "hardware/3d-models/pixel4_lego_helmet.scad",
     "hardware/3d-models/esp32_lego_plate.scad",
     "hardware/3d-models/cliff_sensor_lego_mount.scad",

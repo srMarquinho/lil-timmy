@@ -14,6 +14,7 @@ All models are written in [OpenSCAD](https://openscad.org/) (free!) and tuned fo
 | File | What it does | Print orientation |
 |---|---|---|
 | `lego.scad` | Shared LEGO dimensions & helper shapes (include file, don't print) | — |
+| `tank_chassis.scad` | Complete tank chassis tub for **2× Red Geekservos + LEGO `57518`/`57519` treads**, removable **11×8 basic-LEGO-stud top deck**, and **2× front idler axle pins** (plus a 15-min `fit_test` mode!) | Flat on bed |
 | `pixel4_lego_helmet.scad` | Holds the **Google Pixel 4 sideways (landscape)** on top of the LEGO tank, with optional cat ears or antennas! | Back flat on bed |
 | `esp32_lego_plate.scad` | Mounts the ESP32 + DRV8833 motor driver onto the LEGO tank chassis | Flat on bed |
 | `cliff_sensor_lego_mount.scad` | Clips to the front/back LEGO corners and reaches out ahead of the tank tracks to hold downward IR table-edge sensors | Flat side down |
