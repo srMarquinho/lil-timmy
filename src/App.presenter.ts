@@ -1,8 +1,11 @@
 import { useEffect } from "react";
+import { useScreenWakeLock } from "./hooks/useScreenWakeLock.ts";
 import { useRobotStore } from "./store/useRobotStore.ts";
 import { PET_SHORTCUT_BY_KEY } from "./utils/shortcuts.ts";
 
 export function usePresenter() {
+  useScreenWakeLock();
+
   const drawerOpen = useRobotStore((s) => s.drawerOpen);
   const voiceStatus = useRobotStore((s) => s.voiceStatus);
   const refreshCacheStats = useRobotStore((s) => s.refreshCacheStats);

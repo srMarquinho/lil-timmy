@@ -173,7 +173,7 @@ Every push to `main` automatically lints, runs unit tests, builds, and publishes
 
 - **Live HTTPS URL:** `https://srmarquinho.github.io/lil-timmy/`
 - **Privacy stays 100% on your device:** Your **Gemini API key** and **family face profiles** are NEVER pushed to GitHub or baked into the website — they live strictly inside your Pixel 4's browser `localStorage`.
-- **HTTPS unlocks everything:** Chrome on the Pixel 4 automatically enables **Camera, Microphone, Speaker, Web Bluetooth, and fullscreen Home Screen install** with zero laptop or USB cables!
+- **HTTPS unlocks everything:** Chrome on the Pixel 4 automatically enables **Camera, Microphone, Speaker, Web Bluetooth, Screen Wake Lock (keeps the screen awake while installed!), and fullscreen Home Screen install** with zero laptop or USB cables!
 
 ### 📱 Option A — GitHub Pages on your Google Pixel 4 (easiest!)
 
@@ -253,6 +253,7 @@ lil-timmy/
 │   ├── types.ts / src/types/    # Shared TypeScript types (face, voice, commands, hardware, vision)
 │   ├── style.css                # Landscape-first dark OLED UI
 │   ├── store/                   # Zustand store & slices (speech, settings, command, hardware)
+│   ├── hooks/                   # Focused React hooks (Screen Wake Lock for Pixel 4 PWA)
 │   ├── utils/                   # Typed lookup tables (shortcuts, UI labels, voice display)
 │   ├── components/              # View + sibling *.presenter.ts components
 │   │   ├── FaceCanvas.tsx       #   60 FPS canvas face, 7 styles, 100 expressions & gestures
@@ -273,6 +274,7 @@ lil-timmy/
 │       ├── voiceCache.ts        #   Persistent IndexedDB voice audio cache
 │       ├── ears.ts              #   EN + PT-BR speech recognition & wake word ("Hey Lil Timmy")
 │       ├── vision.ts            #   Private on-device front-camera face recognition
+│       ├── wakeLock.ts          #   Screen Wake Lock controller so the Pixel 4 stays awake
 │       ├── i18n.ts              #   English & Brazilian Portuguese phrases, jokes, facts & labels
 │       ├── config.ts            #   Default name, colours, personality & 22 voice presets
 │       └── __tests__/           #   Vitest unit tests
