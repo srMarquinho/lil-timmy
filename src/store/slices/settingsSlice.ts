@@ -4,6 +4,7 @@
 import { DEFAULT_CONFIG } from "../../robot/config.ts";
 import { EXPRESSION_META, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
 import type { Language } from "../../types.ts";
+import { SETTINGS_LABELS } from "../../utils/uiLabels.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
 export type SettingsSlice = Pick<
@@ -111,7 +112,7 @@ export function createSettingsSlice(
         systemVoice: { ...prev.systemVoice, [lang]: voiceURI },
       }));
       const match = get().availableSystemVoices.find((v) => v.voiceURI === voiceURI);
-      const chosenName = match ? match.name : lang === "pt" ? "Automática" : "Auto";
+      const chosenName = match?.name ?? SETTINGS_LABELS[lang].autoVoiceLabel;
       const msg = STRINGS[lang].speakerVoiceChanged(chosenName);
       if (voice.canUseAiVoice()) {
         ctx.setSpeechText(msg);

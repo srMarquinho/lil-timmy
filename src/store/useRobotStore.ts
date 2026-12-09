@@ -16,6 +16,7 @@ import {
   isVoiceQuotaExhausted,
 } from "../robot/voice.ts";
 import type { Expression, RobotSettings } from "../types.ts";
+import { MIC_ERROR_STRING_KEY } from "../utils/uiLabels.ts";
 import { createCommandSlice } from "./slices/commandSlice.ts";
 import { createHardwareSlice } from "./slices/hardwareSlice.ts";
 import { createSettingsSlice } from "./slices/settingsSlice.ts";
@@ -154,15 +155,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     (listening) => set({ isListening: listening }),
     (kind) => {
       const strings = STRINGS[get().settings.language];
-      const speechText =
-        kind === "not-allowed"
-          ? strings.micNotAllowed
-          : kind === "no-mic"
-            ? strings.micNoDevice
-            : kind === "network"
-              ? strings.micNetwork
-              : strings.micFailed;
-      setSpeechText(speechText);
+      setSpeechText(strings[MIC_ERROR_STRING_KEY[kind]]);
     }
   );
   ears.setLanguage(initialSettings.language);

@@ -28,11 +28,14 @@ export function usePresenter() {
     isVoiceQuotaExhausted(voiceState) || isQuotaExhaustedStatus(voiceStatus);
   const showRetryAiVoice = Boolean(aiVoiceActive && isQuotaBlocked);
   const showCacheSection = Boolean(cacheStats && (aiVoiceActive || cacheStats.count > 0));
-  const cacheSummaryText = cacheStats
-    ? isPt
-      ? `Cache de voz: ${cacheStats.count}/${cacheStats.maxEntries} áudios (${(cacheStats.bytes / (1024 * 1024)).toFixed(2)} / ${(cacheStats.maxBytes / (1024 * 1024)).toFixed(0)} MB)`
-      : `Saved voice cache: ${cacheStats.count}/${cacheStats.maxEntries} clips (${(cacheStats.bytes / (1024 * 1024)).toFixed(2)} / ${(cacheStats.maxBytes / (1024 * 1024)).toFixed(0)} MB)`
-    : "";
+  let cacheSummaryText = "";
+  if (cacheStats) {
+    const usedMb = (cacheStats.bytes / (1024 * 1024)).toFixed(2);
+    const maxMb = (cacheStats.maxBytes / (1024 * 1024)).toFixed(0);
+    cacheSummaryText = isPt
+      ? `Cache de voz: ${cacheStats.count}/${cacheStats.maxEntries} áudios (${usedMb} / ${maxMb} MB)`
+      : `Saved voice cache: ${cacheStats.count}/${cacheStats.maxEntries} clips (${usedMb} / ${maxMb} MB)`;
+  }
 
   const labels = SETTINGS_LABELS[settings.language];
   const voiceTitles = VOICE_SECTION_TITLES[settings.language];

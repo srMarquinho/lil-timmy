@@ -177,6 +177,18 @@ function drawCrumbs(
   ctx.restore();
 }
 
+const BITE_TIMES = [1.25, 2.45, 3.65] as const;
+
+function countBitesTaken(phase: number): number {
+  return BITE_TIMES.filter((t) => phase >= t).length;
+}
+
+function getBiteOpenStart(phase: number): number {
+  if (phase < 1.5) return 0.92;
+  if (phase < 2.7) return 2.12;
+  return 3.32;
+}
+
 export function drawStandby(ctx: CanvasRenderingContext2D, s: StandbyRenderState): void {
   const minDim = Math.min(s.width, s.height);
   const cx = s.width / 2;
@@ -194,7 +206,7 @@ export function drawStandby(ctx: CanvasRenderingContext2D, s: StandbyRenderState
   // Determine bite stage and chewing/opening states inside the 10-second cycle
   // Bite 1 at 1.25s, Bite 2 at 2.45s, Bite 3 (all gone!) at 3.65s,
   // then a calm smiling pause before the next doughnut arrives.
-  const bitesTaken = phase >= 3.65 ? 3 : phase >= 2.45 ? 2 : phase >= 1.25 ? 1 : 0;
+  const bitesTaken = countBitesTaken(phase);
 
   const isOpeningWide =
     (phase >= 0.92 && phase < 1.26) ||
@@ -224,7 +236,7 @@ export function drawStandby(ctx: CanvasRenderingContext2D, s: StandbyRenderState
     donutTilt = (1 - p) * 0.6;
   } else if (isOpeningWide) {
     // Pull the doughnut close to Lil Timmy's mouth for a big chomp
-    const biteStart = phase < 1.5 ? 0.92 : phase < 2.7 ? 2.12 : 3.32;
+    const biteStart = getBiteOpenStart(phase);
     const p = easeOutCubic((phase - biteStart) / 0.34);
     donutX = restDonutX + (cx + donutR * 0.28 - restDonutX) * p;
     donutY = restDonutY + (mouthY - restDonutY) * p;
@@ -306,7 +318,7 @@ export function drawStandby(ctx: CanvasRenderingContext2D, s: StandbyRenderState
   ctx.lineCap = "round";
   if (isOpeningWide) {
     // Wide open "AHHH!" mouth ready for a bite
-    const biteStart = phase < 1.5 ? 0.92 : phase < 2.7 ? 2.12 : 3.32;
+    const biteStart = getBiteOpenStart(phase);
     const openP = Math.min(1, (phase - biteStart) / 0.22);
     const mw = eyeW * (0.28 + 0.18 * openP);
     const mh = eyeH * (0.16 + 0.24 * openP);

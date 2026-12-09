@@ -1,5 +1,6 @@
 // Cozmo Glow: big glowing OLED eyes with 100 expressive animations!
 
+import type { Expression } from "../../types.ts";
 import { drawCozmoExtra } from "./cozmoExtras.ts";
 import {
   ANNOYED_ORANGE,
@@ -19,66 +20,67 @@ import {
 } from "../faceDrawing.ts";
 import { drawMoodBadges, drawSweatDrop } from "./moodBadges.ts";
 
+const COZMO_CY_RATIO: Partial<Record<Expression, number>> = {
+  mind_blown: 0.58,
+  king: 0.53,
+  angel: 0.53,
+  devil: 0.53,
+  gamer: 0.53,
+};
+
+type BounceOffsetFn = (t: number, eyeH: number) => number;
+const COZMO_BOUNCE_Y: Partial<Record<Expression, BounceOffsetFn>> = {
+  laugh: (t, eyeH) => Math.abs(Math.sin(t * 12)) * -eyeH * 0.1,
+  music: (t, eyeH) => Math.abs(Math.sin(t * 6.5)) * -eyeH * 0.08,
+  party: (t, eyeH) => Math.abs(Math.sin(t * 6.5)) * -eyeH * 0.08,
+  ghost: (t, eyeH) => Math.sin(t * 2.4) * (eyeH * 0.08),
+  excited: (t, eyeH) => Math.sin(t * 8) * (eyeH * 0.05),
+  sleepy: (t, eyeH) => Math.sin(t * 1.6) * (eyeH * 0.03),
+};
+
+type LookOffsetFn = (t: number, eyeSize: number, blastShake: number) => number;
+const COZMO_LOOK_DX: Partial<Record<Expression, LookOffsetFn>> = {
+  shy: (_t, eyeW) => -eyeW * 0.14,
+  skeptical: (_t, eyeW) => eyeW * 0.12,
+  gamer: (t, eyeW) => Math.sin(t * 7.5) * (eyeW * 0.16),
+  dizzy: (t, eyeW) => Math.cos(t * 5) * (eyeW * 0.06),
+  mind_blown: (t, _eyeW, blastShake) => Math.sin(t * 48) * blastShake,
+  frozen: (t) => Math.sin(t * 55) * 4,
+  scared: (t) => Math.sin(t * 42) * 3.5,
+  angry: (t) => Math.sin(t * 36) * 2.5,
+};
+
+const COZMO_LOOK_DY: Partial<Record<Expression, LookOffsetFn>> = {
+  thinking: (_t, eyeH) => -eyeH * 0.1,
+  sad: (_t, eyeH) => eyeH * 0.08,
+  shy: (_t, eyeH) => eyeH * 0.08,
+  dizzy: (t, eyeH) => Math.sin(t * 5) * (eyeH * 0.05),
+  mind_blown: (t, _eyeH, blastShake) => Math.cos(t * 44) * blastShake,
+  frozen: (t) => Math.cos(t * 50) * 2,
+  scared: (t) => Math.cos(t * 38) * 2.5,
+};
+
+const COZMO_PUPIL_RATIO: Partial<Record<Expression, number>> = {
+  mind_blown: 0.14,
+  ghost: 0.22,
+};
+
 export function drawCozmo(ctx: CanvasRenderingContext2D, s: FaceRenderState): void {
   const { cx, minDim, eyeOffsetX, eyeW, eyeH } = getGeometry(s.width, s.height);
   if (drawCozmoExtra(ctx, s, { cx, minDim, eyeOffsetX, eyeW, eyeH })) return;
   const exp = s.expression;
   const speaking = s.isSpeaking || exp === "talking";
-  const cyBase =
-    exp === "mind_blown"
-      ? s.height * 0.58
-      : ["king", "angel", "devil", "gamer"].includes(exp)
-        ? s.height * 0.53
-        : s.height * 0.48;
+  const cyBase = s.height * (COZMO_CY_RATIO[exp] ?? 0.48);
   const boomP = (s.t * 0.65) % 1;
   const puff = 0.45 + 0.55 * (1 - Math.pow(1 - Math.min(boomP / 0.75, 1), 3));
   const blastShake = exp === "mind_blown" ? (1 - Math.min(boomP / 0.5, 1)) * 4.5 + 1.2 : 0;
-  const bounceY =
-    exp === "laugh"
-      ? Math.abs(Math.sin(s.t * 12)) * -eyeH * 0.1
-      : exp === "music" || exp === "party"
-        ? Math.abs(Math.sin(s.t * 6.5)) * -eyeH * 0.08
-        : exp === "ghost"
-          ? Math.sin(s.t * 2.4) * (eyeH * 0.08)
-          : exp === "excited"
-            ? Math.sin(s.t * 8) * (eyeH * 0.05)
-            : exp === "sleepy"
-              ? Math.sin(s.t * 1.6) * (eyeH * 0.03)
-              : 0;
+  const bounceY = COZMO_BOUNCE_Y[exp]?.(s.t, eyeH) ?? 0;
   const cy = cyBase + bounceY;
 
   const lookDx =
-    exp === "shy"
-      ? -eyeW * 0.14
-      : exp === "skeptical"
-        ? eyeW * 0.12
-        : exp === "gamer"
-          ? Math.sin(s.t * 7.5) * (eyeW * 0.16)
-          : exp === "dizzy"
-            ? Math.cos(s.t * 5) * (eyeW * 0.06)
-            : exp === "mind_blown"
-              ? Math.sin(s.t * 48) * blastShake
-              : exp === "frozen"
-                ? Math.sin(s.t * 55) * 4
-                : exp === "scared"
-                  ? Math.sin(s.t * 42) * 3.5
-                  : exp === "angry"
-                    ? Math.sin(s.t * 36) * 2.5
-                    : Math.sin(s.t * 1.1) * (eyeW * 0.08);
+    COZMO_LOOK_DX[exp]?.(s.t, eyeW, blastShake) ?? Math.sin(s.t * 1.1) * (eyeW * 0.08);
   const lookDy =
-    exp === "thinking"
-      ? -eyeH * 0.1
-      : exp === "sad" || exp === "shy"
-        ? eyeH * 0.08
-        : exp === "dizzy"
-          ? Math.sin(s.t * 5) * (eyeH * 0.05)
-          : exp === "mind_blown"
-            ? Math.cos(s.t * 44) * blastShake
-            : exp === "frozen"
-              ? Math.cos(s.t * 50) * 2
-              : exp === "scared"
-                ? Math.cos(s.t * 38) * 2.5
-                : Math.cos(s.t * 0.8) * (eyeH * 0.05);
+    COZMO_LOOK_DY[exp]?.(s.t, eyeH, blastShake) ?? Math.cos(s.t * 0.8) * (eyeH * 0.05);
 
   ctx.save();
   ctx.shadowColor = exp === "love" ? HEART_PINK : s.eyeColor;
@@ -753,7 +755,7 @@ export function drawCozmo(ctx: CanvasRenderingContext2D, s: FaceRenderState): vo
         ctx.shadowBlur = 0;
         ctx.fillStyle = DARK_PUPIL;
         const pupilY = exp === "mind_blown" ? ey - curH * 0.14 : ey + yOffset;
-        const pupilR = exp === "mind_blown" ? curW * 0.14 : exp === "ghost" ? curW * 0.22 : curW * 0.16;
+        const pupilR = curW * (COZMO_PUPIL_RATIO[exp] ?? 0.16);
         ctx.beginPath();
         ctx.arc(ex, pupilY, pupilR, 0, Math.PI * 2);
         ctx.fill();

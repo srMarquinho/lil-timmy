@@ -82,6 +82,12 @@ export function selectKeysToEvict(
   return evict;
 }
 
+function getClipBytes(val: StoredVoiceClip): number {
+  if (typeof val.bytes === "number") return val.bytes;
+  if (val.pcm instanceof ArrayBuffer) return val.pcm.byteLength;
+  return 0;
+}
+
 export class PersistentVoiceCache implements VoiceAudioStore {
   private maxEntries: number;
   private maxBytes: number;
@@ -203,12 +209,7 @@ export class PersistentVoiceCache implements VoiceAudioStore {
             const cursor = cursorReq.result;
             if (cursor) {
               const val = cursor.value as StoredVoiceClip;
-              const entryBytes =
-                typeof val.bytes === "number"
-                  ? val.bytes
-                  : val.pcm instanceof ArrayBuffer
-                    ? val.pcm.byteLength
-                    : 0;
+              const entryBytes = getClipBytes(val);
               metas.push({
                 key: val.key,
                 bytes: entryBytes,
@@ -258,12 +259,7 @@ export class PersistentVoiceCache implements VoiceAudioStore {
             if (cursor) {
               const val = cursor.value as StoredVoiceClip;
               count += 1;
-              bytes +=
-                typeof val.bytes === "number"
-                  ? val.bytes
-                  : val.pcm instanceof ArrayBuffer
-                    ? val.pcm.byteLength
-                    : 0;
+              bytes += getClipBytes(val);
               cursor.continue();
               return;
             }

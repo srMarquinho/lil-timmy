@@ -1,6 +1,7 @@
 // Bilingual UI label and prompt lookup objects for presenters and store slices.
 
 import type { BleErrorKind } from "../robot/ble.ts";
+import type { MicErrorKind } from "../robot/ears.ts";
 import type { Language } from "../types.ts";
 
 export interface SettingsLabels {
@@ -127,4 +128,14 @@ export const BLE_ERROR_STRING_KEY: Record<
   cancelled: "bleCancelled",
   unsupported: "bleUnsupported",
   failed: "bleFailed",
+};
+
+export const MIC_ERROR_STRING_KEY: Record<
+  MicErrorKind,
+  "micNotAllowed" | "micNoDevice" | "micNetwork" | "micFailed"
+> = {
+  "not-allowed": "micNotAllowed",
+  "no-mic": "micNoDevice",
+  network: "micNetwork",
+  unknown: "micFailed",
 };

@@ -30,6 +30,7 @@ export default tseslint.config(
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
       eqeqeq: ["error", "always"],
+      "no-nested-ternary": "error",
       "no-var": "error",
       "prefer-const": "error",
     },

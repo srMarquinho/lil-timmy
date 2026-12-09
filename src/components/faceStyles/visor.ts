@@ -1,5 +1,6 @@
 // Cyber Visor: glossy dark glass visor + sleek glowing eyes + voice wave
 
+import type { Expression } from "../../types.ts";
 import {
   HEART_PINK,
   drawCheekLightningBolts,
@@ -9,6 +10,17 @@ import {
   type FaceRenderState,
 } from "../faceDrawing.ts";
 import { drawMoodBadges } from "./moodBadges.ts";
+
+const VISOR_EYE_HEIGHT_RATIO: Partial<Record<Expression, number>> = {
+  annoyed: 0.07,
+  sad: 0.085,
+  surprised: 0.145,
+};
+
+const VISOR_EYE_TILT: Partial<Record<Expression, number>> = {
+  annoyed: -0.35,
+  sad: 0.35,
+};
 
 export function drawVisor(ctx: CanvasRenderingContext2D, s: FaceRenderState): void {
   const { cx, minDim } = getGeometry(s.width, s.height);
@@ -79,20 +91,8 @@ export function drawVisor(ctx: CanvasRenderingContext2D, s: FaceRenderState): vo
     }
 
     const rw = s.expression === "surprised" ? minDim * 0.13 : minDim * 0.115;
-    const rh =
-      s.expression === "annoyed"
-        ? minDim * 0.07
-        : s.expression === "sad"
-          ? minDim * 0.085
-          : s.expression === "surprised"
-            ? minDim * 0.145
-            : minDim * 0.12;
-    const tilt =
-      s.expression === "annoyed"
-        ? side * -0.35
-        : s.expression === "sad"
-          ? side * 0.35
-          : side * -0.1;
+    const rh = minDim * (VISOR_EYE_HEIGHT_RATIO[s.expression] ?? 0.12);
+    const tilt = side * (VISOR_EYE_TILT[s.expression] ?? -0.1);
 
     ctx.fillStyle = s.eyeColor;
     ctx.beginPath();

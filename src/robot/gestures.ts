@@ -138,8 +138,10 @@ export class TouchGestureDetector {
       return;
     }
 
-    const spot: TouchSpot =
-      y > height * 0.42 ? (x < width * 0.5 ? "left_cheek" : "right_cheek") : "head";
+    let spot: TouchSpot = "head";
+    if (y > height * 0.42) {
+      spot = x < width * 0.5 ? "left_cheek" : "right_cheek";
+    }
 
     this.lastTapTime = now;
     this.clearPendingTap();

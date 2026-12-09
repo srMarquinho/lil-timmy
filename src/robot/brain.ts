@@ -140,24 +140,28 @@ export class Brain {
       ? "ALWAYS reply in friendly, informal Brazilian Portuguese (português do Brasil)."
       : "ALWAYS reply in friendly, informal English.";
     const isOwner = currentPerson?.trim().toLowerCase() === owner.toLowerCase();
-    const personNote = currentPerson
-      ? isOwner
+    let personNote = `Your owner is ${owner}, and you are talking to ${owner} or a family friend.`;
+    if (currentPerson) {
+      personNote = isOwner
         ? `You are talking to your beloved owner ${currentPerson}!`
-        : `You are talking to ${currentPerson} (your owner is ${owner}).`
-      : `Your owner is ${owner}, and you are talking to ${owner} or a family friend.`;
+        : `You are talking to ${currentPerson} (your owner is ${owner}).`;
+    }
 
     const presetKey = this.settings.voicePreset || "normal";
     const activePreset =
       presetKey !== "normal" ? this.settings.voicePresets[presetKey] : undefined;
     const customVoiceStyle = activePreset?.stylePrompt?.trim();
 
-    const voiceRule = customVoiceStyle
-      ? isPt
+    let voiceRule: string;
+    if (customVoiceStyle) {
+      voiceRule = isPt
         ? `Você está no modo de voz "${presetKey}": fale e escreva no estilo desse personagem (${customVoiceStyle}) — sem fazer barulhos robóticos como "bip bup".`
-        : `You are currently in "${presetKey}" voice mode: match this character's vibe, pacing, and phrasing (${customVoiceStyle}) — do NOT make robotic "beep boop" sounds.`
-      : isPt
+        : `You are currently in "${presetKey}" voice mode: match this character's vibe, pacing, and phrasing (${customVoiceStyle}) — do NOT make robotic "beep boop" sounds.`;
+    } else {
+      voiceRule = isPt
         ? 'Fale com a energia empolgada, confiante, leal, brincalhona e determinada do Naruto — sem ficar repetindo bordões como "tô certo" ou "dattebayo" e sem fazer barulhos robóticos como "bip bup".'
         : 'Talk with Naruto\'s fired-up, confident, loyal, goofy, never-give-up energy — do NOT repeat catchphrases like "ya know" or "believe it" and do NOT make robotic "beep boop" sounds.';
+    }
 
     const introLine = customVoiceStyle
       ? `You are ${name}, ${owner}'s loyal homemade LEGO tank robot pet with an expressive animated robot face, currently speaking in your "${presetKey}" character voice.`

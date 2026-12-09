@@ -1,5 +1,6 @@
 // Mech Ninja: sharp cyber-hero eyes, headband plate, and equalizer mouth
 
+import type { Expression } from "../../types.ts";
 import {
   DARK_PUPIL,
   HEART_PINK,
@@ -10,6 +11,17 @@ import {
   type FaceRenderState,
 } from "../faceDrawing.ts";
 import { drawMoodBadges } from "./moodBadges.ts";
+
+const MECH_INNER_SLOPE_RATIO: Partial<Record<Expression, number>> = {
+  annoyed: 0.36,
+  sad: -0.25,
+};
+
+const MECH_HEIGHT_SCALE: Partial<Record<Expression, number>> = {
+  annoyed: 0.65,
+  excited: 1.18,
+  surprised: 1.18,
+};
 
 export function drawMech(ctx: CanvasRenderingContext2D, s: FaceRenderState): void {
   const { cx, cy, minDim, eyeOffsetX, eyeW, eyeH } = getGeometry(s.width, s.height);
@@ -60,18 +72,8 @@ export function drawMech(ctx: CanvasRenderingContext2D, s: FaceRenderState): voi
       continue;
     }
 
-    const innerSlope =
-      s.expression === "annoyed"
-        ? eh * 0.36
-        : s.expression === "sad"
-          ? -eh * 0.25
-          : eh * 0.12;
-    const heightScale =
-      s.expression === "annoyed"
-        ? 0.65
-        : s.expression === "excited" || s.expression === "surprised"
-          ? 1.18
-          : 1.0;
+    const innerSlope = eh * (MECH_INNER_SLOPE_RATIO[s.expression] ?? 0.12);
+    const heightScale = MECH_HEIGHT_SCALE[s.expression] ?? 1.0;
     const h2 = (eh * heightScale) / 2;
 
     ctx.save();

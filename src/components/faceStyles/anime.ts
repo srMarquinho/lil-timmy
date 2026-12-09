@@ -1,5 +1,6 @@
 // Anime Buddy: sparkly big oval eyes, subtle whiskers, and a cute :3 mouth
 
+import type { Expression } from "../../types.ts";
 import {
   DARK_PUPIL,
   HEART_PINK,
@@ -10,6 +11,13 @@ import {
   type FaceRenderState,
 } from "../faceDrawing.ts";
 import { drawMoodBadges } from "./moodBadges.ts";
+
+const ANIME_EYE_HEIGHT_SCALE: Partial<Record<Expression, number>> = {
+  excited: 1.14,
+  surprised: 1.14,
+  annoyed: 0.78,
+  sad: 0.86,
+};
 
 export function drawAnime(ctx: CanvasRenderingContext2D, s: FaceRenderState): void {
   const { cx, cy, eyeOffsetX, eyeW, eyeH } = getGeometry(s.width, s.height);
@@ -42,14 +50,7 @@ export function drawAnime(ctx: CanvasRenderingContext2D, s: FaceRenderState): vo
       continue;
     }
 
-    const curH =
-      s.expression === "excited" || s.expression === "surprised"
-        ? eyeH * 1.14
-        : s.expression === "annoyed"
-          ? eyeH * 0.78
-          : s.expression === "sad"
-            ? eyeH * 0.86
-            : eyeH;
+    const curH = eyeH * (ANIME_EYE_HEIGHT_SCALE[s.expression] ?? 1);
 
     ctx.fillStyle = s.eyeColor;
     ctx.beginPath();
