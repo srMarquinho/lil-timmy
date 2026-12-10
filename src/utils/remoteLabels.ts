@@ -1,7 +1,6 @@
 // Bilingual (EN + PT-BR) label lookup for the see-through Gaming Remote overlay.
 
 import type { Language } from "../types.ts";
-import type { DriveDirection } from "./joystick.ts";
 
 export interface RemoteLabels {
   title: string;
@@ -22,7 +21,6 @@ export interface RemoteLabels {
   random: string;
   randomTitle: string;
   joystickAria: string;
-  directions: Record<DriveDirection, string>;
 }
 
 export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
@@ -45,12 +43,6 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     random: "Random",
     randomTitle: "Pick a random one",
     joystickAria: "Drive joystick — drag to move, release to stop",
-    directions: {
-      FWD: "Forward",
-      BACK: "Back",
-      LEFT: "Left",
-      RIGHT: "Right",
-    },
   },
   pt: {
     title: "Controle Remoto",
@@ -71,11 +63,5 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     random: "Aleatório",
     randomTitle: "Escolher um aleatório",
     joystickAria: "Joystick de direção — arraste para mover, solte para parar",
-    directions: {
-      FWD: "Frente",
-      BACK: "Ré",
-      LEFT: "Esquerda",
-      RIGHT: "Direita",
-    },
   },
 };

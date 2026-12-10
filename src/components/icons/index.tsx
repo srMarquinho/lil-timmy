@@ -25,16 +25,6 @@ export function MicOffIcon(props: IconProps) {
   );
 }
 
-export function GlobeIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <ellipse cx="12" cy="12" rx="4" ry="9" />
-      <line x1="3" y1="12" x2="21" y2="12" />
-    </IconBase>
-  );
-}
-
 export function BluetoothIcon(props: IconProps) {
   return (
     <IconBase {...props}>
@@ -262,14 +252,6 @@ export function ArrowRightIcon(props: IconProps) {
     <IconBase {...props}>
       <line x1="5" y1="12" x2="19" y2="12" />
       <polyline points="12 5 19 12 12 19" />
-    </IconBase>
-  );
-}
-
-export function StopIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <rect x="6" y="6" width="12" height="12" rx="2" />
     </IconBase>
   );
 }

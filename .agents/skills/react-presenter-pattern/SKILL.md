@@ -20,9 +20,13 @@ Think of every React component like a puppet show:
 2. **Keep Views pure and declarative:**
    - Destructure the return value directly in the View (`const { title, items, onSubmit } = usePresenter(props)`) instead of storing it in a wrapper object like `const p = usePresenter(props)`.
    - Keep `useState`, `useEffect`, `useRef`, derived formatting/filtering, API calls, and multi-step handlers inside `usePresenter(...)` rather than in the `.tsx` View.
-3. **Extract reusable subsystems into `src/hooks/`:**
+3. **Keep components small and focused:**
+   - When a `.tsx` View grows past ~80–100 lines, bundles multiple distinct UI regions (for example, a header bar, a joystick, and an action pad), or branches repeatedly on mode flags (`isFoo ? ... : ...`), split it into smaller, single-purpose sub-components in a matching subfolder (e.g. `src/components/settings/`, `src/components/remote/`).
+   - Give every extracted sub-component its own sibling `.presenter.ts` exporting `usePresenter(...)`, so the parent component stays a thin layout and coordination shell.
+   - Keep UI state (such as drag offsets or local form drafts) inside the child presenter that owns it; when a parent needs to reset a child's state, pass a simple `resetToken` prop or callback instead of calling `setState` inside `useEffect`.
+4. **Extract reusable subsystems into `src/hooks/`:**
    - When a presenter grows or manages an external system (storage, audio, camera, network, hardware, timers), extract a focused custom hook in `src/hooks/` and compose it inside `usePresenter(...)`.
-4. **Validate after changes:**
+5. **Validate after changes:**
    - Run the project's typecheck, test suite, and production build to confirm nothing broke.
 
 ## React Best Practices & References

@@ -29,6 +29,7 @@ Before editing or adding files, read a neighboring file of the same kind and fol
 - **Monochrome UI Icons:** All UI control icons live in `src/components/icons/` using `IconBase` (`fill="none"`, `stroke="currentColor"`). Do not scatter inline SVGs or coloured emojis in HUD/drawer/control buttons; reuse or add an icon in `src/components/icons/index.tsx`.
 - **Bilingual (`en` + `pt-BR`) & Lookup Objects:** Put static mappings (status kinds, keyboard shortcuts, error-key maps, and bilingual `en`/`pt` UI labels) into typed lookup objects in `src/utils/` (or `src/robot/i18n.ts`) instead of chained ternaries, `if / else if` chains, or `switch` statements inside presenters or store slices.
 - **Keep edits focused:** Don't reformat unrelated lines or rewrite working code outside your task scope.
+- **Clean up leftover code:** Whenever you remove, replace, or refactor a component or feature, sweep for and delete any orphaned files, unused exports or icons (e.g. in `src/components/icons/index.tsx`), unused props/labels, and dead CSS rules in `src/style.css` that are no longer referenced anywhere.
 
 ## 3. Lint & Verify Every Change
 
