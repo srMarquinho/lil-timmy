@@ -679,9 +679,9 @@ body,
 }
 
 .picker-modal-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
@@ -692,12 +692,19 @@ body,
   margin: 0;
   font-size: 18px;
   color: var(--accent);
+  justify-self: start;
 }
 
 .picker-modal-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  justify-self: center;
+}
+
+.picker-modal-close {
+  justify-self: end;
 }
 
 .picker-section {

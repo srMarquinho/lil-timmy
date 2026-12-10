@@ -45,16 +45,16 @@ export function RemotePickerHeader(props: RemotePickerHeaderProps) {
           <RefreshIcon size={16} />
           <span>{resetLabel}</span>
         </button>
-        <button
-          type="button"
-          className="btn-hud btn-icon"
-          title={closeLabel}
-          aria-label={closeLabel}
-          onClick={onClose}
-        >
-          <CloseIcon size={20} />
-        </button>
       </div>
+      <button
+        type="button"
+        className="btn-hud btn-icon picker-modal-close"
+        title={closeLabel}
+        aria-label={closeLabel}
+        onClick={onClose}
+      >
+        <CloseIcon size={20} />
+      </button>
     </header>
   );
 }

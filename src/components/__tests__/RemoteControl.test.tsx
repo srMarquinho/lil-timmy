@@ -109,6 +109,7 @@ describe("RemotePickerModal", () => {
     expect(headerHtml).toContain("Faces");
     expect(headerHtml).toContain("Random");
     expect(headerHtml).toContain("Reset");
+    expect(headerHtml).toContain("picker-modal-close");
     expect(stylesHtml).toContain('type="color"');
     expect(gridHtml).toContain('role="grid"');
   });
