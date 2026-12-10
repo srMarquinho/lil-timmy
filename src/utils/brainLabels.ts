@@ -196,32 +196,32 @@ export const VOICE_HUD_FALLBACK_LABELS: Record<
     quota: {
       title: (time) => (time ? `AI Voice Quota (${time})` : "AI Voice Quota Cooling Down"),
       detail: (time) =>
-        `Gemini AI Voice hit its rate limit${time ? ` (${time} left)` : ""} — using Browser Voice while it recharges.`,
+        `Gemini AI Voice hit its rate limit${time ? ` (${time} left)` : ""} — using Offline Voice while it recharges.`,
     },
     offline: {
       title: () => "AI Voice Offline",
-      detail: () => "No internet connection — using Browser Voice until Wi-Fi returns.",
+      detail: () => "No internet connection — using Offline Voice until Wi-Fi returns.",
     },
     error: {
       title: () => "AI Voice Fallback",
       detail: () =>
-        "Gemini AI Voice had a temporary error — using Browser Voice for now. Check Settings → AI.",
+        "Gemini AI Voice had a temporary error — using Offline Voice for now. Check Settings → Voice.",
     },
   },
   pt: {
     quota: {
       title: (time) => (time ? `Limite da Voz IA (${time})` : "Limite da Voz IA Recarregando"),
       detail: (time) =>
-        `A Voz de IA Gemini atingiu o limite${time ? ` (${time} restantes)` : ""} — usando Voz do Navegador enquanto recarrega.`,
+        `A Voz de IA Gemini atingiu o limite${time ? ` (${time} restantes)` : ""} — usando Voz Offline enquanto recarrega.`,
     },
     offline: {
       title: () => "Voz IA Sem Internet",
-      detail: () => "Sem conexão com a internet — usando Voz do Navegador até o Wi-Fi voltar.",
+      detail: () => "Sem conexão com a internet — usando Voz Offline até o Wi-Fi voltar.",
     },
     error: {
       title: () => "Voz IA em Reserva",
       detail: () =>
-        "A Voz de IA Gemini teve um erro temporário — usando Voz do Navegador por enquanto. Confira em Configurações → IA.",
+        "A Voz de IA Gemini teve um erro temporário — usando Voz Offline por enquanto. Confira em Configurações → Voz.",
     },
   },
 };

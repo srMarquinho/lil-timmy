@@ -115,7 +115,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintNoKey:
         "Add a Gemini API key in the Brain tab to unlock expressive natural character voices.",
       aiPitch: (pct) => `AI Voice Pitch (${pct}%)`,
-      browserPitch: (pct) => `Browser Voice Pitch (${pct}%)`,
+      browserPitch: (pct) => `Offline Voice Pitch (${pct}%)`,
       activeEnginePrefix: "Last engine used: ",
       retryAi: "Try AI Voice Again",
       clearCache: "Clear Cache",
@@ -126,7 +126,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       fallbackHintActive: "Used automatically if AI Voice goes offline or hits quota.",
       fallbackHintPrimary:
         "Currently the active voice (AI Voice is turned off or has no API key).",
-      testBrowserVoice: "Test Browser Voice",
+      testBrowserVoice: "Test Offline Voice",
       singleSystemVoiceHint:
         "Tip: your browser only reports 1 voice for this language right now. On Android/Chrome you can install extra system voices in Text-to-Speech settings.",
     },
@@ -218,7 +218,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintNoKey:
         "Adicione uma chave do Gemini na aba Cérebro para destravar vozes naturais expressivas.",
       aiPitch: (pct) => `Tom da Voz IA (${pct}%)`,
-      browserPitch: (pct) => `Tom da Voz do Navegador (${pct}%)`,
+      browserPitch: (pct) => `Tom da Voz Offline (${pct}%)`,
       activeEnginePrefix: "Último motor usado: ",
       retryAi: "Tentar Voz de IA",
       clearCache: "Limpar Cache",
@@ -230,7 +230,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
         "Usada automaticamente se a Voz de IA ficar sem internet ou atingir o limite.",
       fallbackHintPrimary:
         "Voz principal no momento (a Voz de IA está desativada ou sem chave).",
-      testBrowserVoice: "Testar Voz do Navegador",
+      testBrowserVoice: "Testar Voz Offline",
       singleSystemVoiceHint:
         "Dica: o navegador só mostrou 1 voz neste idioma. No Android/Chrome você pode baixar mais vozes nas configurações de texto para fala.",
     },

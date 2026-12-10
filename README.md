@@ -78,7 +78,7 @@ Lil Timmy has **two completely separate voice engines** that never talk over eac
   - **Two-Tier Audio Cache:** Stores generated clips in RAM (up to 32 entries / 6 MB) and persistent **IndexedDB** so repeated phrases play instantly and conserve API quota (view cache stats or clear cache in Settings).
 - **Engine 2 — Browser Speech Synthesis (Automatic Fallback & Offline Mode):**
   - Automatically kicks in when offline, when AI Voice is switched off, or during a 45-second rate-limit cooldown.
-  - Includes a per-language **System Voice** selector, a separate **Browser Pitch Boost** slider, a **Test Browser Voice** preview button, and a **Retry AI Voice** button after cooldowns.
+  - Includes a per-language **System Voice** selector, a separate **Offline Voice Pitch** slider, a **Test Offline Voice** preview button, and a **Retry AI Voice** button after cooldowns.
 
 ### 6. 🧠 Kid-Safe Streaming AI Brain + Offline Buddy
 - **Streaming Gemini AI (`gemini-3.5-flash-lite` by default):**
@@ -146,7 +146,7 @@ Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (pl
   - **Profile:** Robot Name, Owner Name, and an `English` / `Português (BR)` segmented language switcher.
   - **Familiar Faces:** Private on-device **Familiar Face Recognition** — live camera preview + Start/Stop Camera on the left, and face enrolment + saved faces list on the right.
   - **Brain**: Two-column view with **AI Brain (Gemini)** (private Gemini API Key stored only in `localStorage`, **Test AI Key**, **Use AI Brain (Gemini)** toggle, live Brain status, and Retry AI Brain) beside **Built-in Offline Brain** (clear **Active** / **Standby** badge, offline abilities summary, and **Test Offline Brain** button).
-  - **Voice**: Two-column view with **AI Voice (Gemini)** (per-card **Active** / **Cached** / **Off** / **Paused** badge, **Use AI Natural Voices (Gemini)** toggle, AI Pitch Boost slider, Retry AI Voice, and Saved Voice Audio Cache summary + Clear Cache) beside **Browser Voice** (clear **Active** / **Standby** badge, per-language System Voice picker, Browser Pitch Boost slider, and **Test Browser Voice** button).
+  - **Voice**: Two-column view with **AI Voice (Gemini)** (per-card **Active** / **Cached** / **Off** / **Paused** badge, **Use AI Natural Voices (Gemini)** toggle, AI Pitch Boost slider, Retry AI Voice, and Saved Voice Audio Cache summary + Clear Cache) beside **Offline Voice** (clear **Active** / **Standby** badge, per-language System Voice picker, Offline Voice Pitch slider, and **Test Offline Voice** button).
 
 ---
 

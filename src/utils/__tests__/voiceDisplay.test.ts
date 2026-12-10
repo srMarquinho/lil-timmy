@@ -34,9 +34,9 @@ describe("voiceDisplay utils", () => {
 
   it("provides bilingual voice section titles and paused badge labels", () => {
     expect(VOICE_SECTION_TITLES.en.ai).toBe("AI Voice (Gemini)");
-    expect(VOICE_SECTION_TITLES.en.browser).toBe("Browser Voice");
+    expect(VOICE_SECTION_TITLES.en.browser).toBe("Offline Voice");
     expect(VOICE_SECTION_TITLES.pt.ai).toBe("Voz de IA (Gemini)");
-    expect(VOICE_SECTION_TITLES.pt.browser).toBe("Voz do Navegador");
+    expect(VOICE_SECTION_TITLES.pt.browser).toBe("Voz Offline");
     expect(AI_VOICE_PAUSED_BADGES.en.quota.label).toBe("Paused (Quota)");
     expect(AI_VOICE_PAUSED_BADGES.pt.quota.label).toBe("Pausada (Limite)");
   });

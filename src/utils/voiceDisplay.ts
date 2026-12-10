@@ -46,11 +46,11 @@ export const VOICE_SECTION_TITLES: Record<
 > = {
   en: {
     ai: "AI Voice (Gemini)",
-    browser: "Browser Voice",
+    browser: "Offline Voice",
   },
   pt: {
     ai: "Voz de IA (Gemini)",
-    browser: "Voz do Navegador",
+    browser: "Voz Offline",
   },
 };
 
@@ -99,7 +99,7 @@ export const AI_VOICE_BADGE_COPY: Record<
     cachedTitle: (detail) => `Cached Gemini AI voice${detail}.`,
     offTitle: "AI Voice is turned off or has no API key.",
     pausedTitle: (reason) =>
-      `AI Voice paused (${reason}) — Browser Voice is speaking instead.`,
+      `AI Voice paused (${reason}) — Offline Voice is speaking instead.`,
   },
   pt: {
     active: "Ativa",
@@ -109,7 +109,7 @@ export const AI_VOICE_BADGE_COPY: Record<
     cachedTitle: (detail) => `Voz Gemini IA salva em cache${detail}.`,
     offTitle: "A Voz de IA está desativada ou sem chave API.",
     pausedTitle: (reason) =>
-      `Voz de IA pausada (${reason}) — a Voz do Navegador está falando por enquanto.`,
+      `Voz de IA pausada (${reason}) — a Voz Offline está falando por enquanto.`,
   },
 };
 
@@ -126,17 +126,17 @@ export const BROWSER_VOICE_BADGE_COPY: Record<
   en: {
     active: "Active",
     standby: "Standby",
-    activePrimaryTitle: (detail) => `Using browser voice${detail}.`,
+    activePrimaryTitle: (detail) => `Using offline voice${detail}.`,
     activeSteppingInTitle: (detail, reason) =>
-      `Stepping in with browser voice${detail} — ${reason}.`,
+      `Stepping in with offline voice${detail} — ${reason}.`,
     standbyTitle: "Ready to step in if AI Voice goes offline or hits quota.",
   },
   pt: {
     active: "Ativa",
     standby: "Em Espera",
-    activePrimaryTitle: (detail) => `Usando voz do navegador${detail}.`,
+    activePrimaryTitle: (detail) => `Usando voz offline${detail}.`,
     activeSteppingInTitle: (detail, reason) =>
-      `Assumindo com a voz do navegador${detail} — ${reason}.`,
+      `Assumindo com a voz offline${detail} — ${reason}.`,
     standbyTitle: "Pronta para assumir se a Voz de IA ficar sem internet ou atingir o limite.",
   },
 };
