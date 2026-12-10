@@ -12,6 +12,7 @@ import {
   BRAIN_SECTION_TITLES,
   BRAIN_STATUS_LABELS,
   IDLE_BRAIN_STATE,
+  OFFLINE_BRAIN_BADGES,
 } from "../brainLabels.ts";
 
 describe("brainDisplay helpers", () => {
@@ -206,11 +207,12 @@ describe("brainDisplay helpers", () => {
     expect(cachedDuringCooldown.cooldownText).toBe("30s");
   });
 
-  it("provides non-empty bilingual section titles for AI Brain and Offline Fallback Brain", () => {
+  it("provides non-empty bilingual section titles and offline badges for the Brain tab", () => {
     for (const lang of ["en", "pt"] as const) {
       expect(BRAIN_SECTION_TITLES[lang].ai.length).toBeGreaterThan(0);
-      expect(BRAIN_SECTION_TITLES[lang].offlineFallback.length).toBeGreaterThan(0);
-      expect(BRAIN_SECTION_TITLES[lang].offlineActive.length).toBeGreaterThan(0);
+      expect(BRAIN_SECTION_TITLES[lang].offline.length).toBeGreaterThan(0);
+      expect(OFFLINE_BRAIN_BADGES[lang].active.label.length).toBeGreaterThan(0);
+      expect(OFFLINE_BRAIN_BADGES[lang].standby.label.length).toBeGreaterThan(0);
     }
   });
 });

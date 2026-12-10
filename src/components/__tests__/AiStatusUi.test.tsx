@@ -12,6 +12,9 @@ vi.mock("../../store/useRobotStore.ts", () => ({
 
 import { ChatBar } from "../ChatBar.tsx";
 import { AiBrainCard } from "../settings/AiBrainCard.tsx";
+import { AiVoiceCard } from "../settings/AiVoiceCard.tsx";
+import { BrowserVoiceCard } from "../settings/BrowserVoiceCard.tsx";
+import { OfflineBrainCard } from "../settings/OfflineBrainCard.tsx";
 import { TopHud } from "../TopHud.tsx";
 
 function setMockState(overrides: Partial<RobotStoreState>) {
@@ -35,6 +38,17 @@ function setMockState(overrides: Partial<RobotStoreState>) {
     toggleAiBrain: vi.fn(),
     retryAiBrain: vi.fn(),
     testAiKey: vi.fn(),
+    testOfflineBrain: vi.fn(),
+    toggleAiVoice: vi.fn(),
+    changePitchBoost: vi.fn(),
+    retryAiVoice: vi.fn(),
+    clearVoiceCache: vi.fn(),
+    changeSystemVoice: vi.fn(),
+    changeBrowserPitchBoost: vi.fn(),
+    testBrowserFallbackVoice: vi.fn(),
+    availableSystemVoices: [],
+    voiceStatus: "",
+    cacheStats: null,
     ...overrides,
   };
 }
@@ -121,5 +135,52 @@ describe("AI Status UI (TopHud, ChatBar, and AiBrainCard)", () => {
     expect(html).toContain('class="field-row"><input id="gemini-api-key-input"');
     expect(html).toContain("Test AI Key");
     expect(html).toContain("Try AI Brain Again");
+  });
+
+  it("renders distinct Active and Standby/Paused badges across Brain and Voice cards", () => {
+    // Healthy AI mode: Offline Brain & Browser Voice show Standby
+    setMockState({
+      settings: {
+        ...DEFAULT_CONFIG,
+        aiBrainEnabled: true,
+        aiVoiceEnabled: true,
+        geminiApiKey: "fake-key",
+      },
+      brainState: { fallbackReason: null, lastReplySource: "ai" },
+      voiceState: {
+        activeEngine: "ai",
+        source: "ai-live",
+        voiceLabel: "Puck",
+        statusText: "",
+      },
+    });
+    expect(renderToStaticMarkup(<OfflineBrainCard />)).toContain("Standby");
+    expect(renderToStaticMarkup(<AiVoiceCard />)).toContain("Active");
+    expect(renderToStaticMarkup(<BrowserVoiceCard />)).toContain("Standby");
+
+    // Quota fallback mode: AI Voice shows Paused (Quota), Browser Voice & Offline Brain show Active
+    setMockState({
+      settings: {
+        ...DEFAULT_CONFIG,
+        aiBrainEnabled: true,
+        aiVoiceEnabled: true,
+        geminiApiKey: "fake-key",
+      },
+      brainState: { fallbackReason: "quota", lastReplySource: "fallback" },
+      voiceState: {
+        activeEngine: "browser",
+        source: "browser-fallback",
+        voiceLabel: "Karen",
+        fallbackReason: "quota",
+        statusText: "",
+      },
+    });
+    expect(renderToStaticMarkup(<OfflineBrainCard />)).toContain("Active");
+    const pausedVoiceHtml = renderToStaticMarkup(<AiVoiceCard />);
+    expect(pausedVoiceHtml).toContain("Paused (Quota)");
+    expect(pausedVoiceHtml).not.toContain(">Fallback<");
+    const activeBrowserHtml = renderToStaticMarkup(<BrowserVoiceCard />);
+    expect(activeBrowserHtml).toContain("Active");
+    expect(activeBrowserHtml).not.toContain(">Fallback<");
   });
 });

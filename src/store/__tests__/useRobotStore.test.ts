@@ -709,8 +709,8 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().settingsTab).toBe("hardware");
 
     useRobotStore.getState().openSettings();
-    useRobotStore.getState().selectSettingsTab("ai");
-    expect(useRobotStore.getState().settingsTab).toBe("ai");
+    useRobotStore.getState().selectSettingsTab("brain");
+    expect(useRobotStore.getState().settingsTab).toBe("brain");
 
     useRobotStore.getState().closeSettings();
     expect(useRobotStore.getState().drawerOpen).toBe(false);
@@ -720,8 +720,8 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().drawerOpen).toBe(true);
     expect(useRobotStore.getState().settingsTab).toBe("hardware");
 
-    useRobotStore.getState().selectSettingsTab("fallback");
-    expect(useRobotStore.getState().settingsTab).toBe("fallback");
+    useRobotStore.getState().selectSettingsTab("voice");
+    expect(useRobotStore.getState().settingsTab).toBe("voice");
 
     useRobotStore.getState().selectSettingsTab("profile");
     expect(useRobotStore.getState().settingsTab).toBe("profile");
@@ -751,9 +751,9 @@ describe("useRobotStore (Zustand shared store)", () => {
   });
 
   it("opens Settings directly to a requested tab, syncs offline status, and tests API keys", async () => {
-    useRobotStore.getState().openSettings("ai");
+    useRobotStore.getState().openSettings("brain");
     expect(useRobotStore.getState().drawerOpen).toBe(true);
-    expect(useRobotStore.getState().settingsTab).toBe("ai");
+    expect(useRobotStore.getState().settingsTab).toBe("brain");
 
     useRobotStore.getState().updateApiKey("fake-gemini-key");
     useRobotStore.getState().toggleAiBrain(true);

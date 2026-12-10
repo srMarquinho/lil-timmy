@@ -5,7 +5,7 @@ import { isQuotaExhaustedStatus, isVoiceQuotaExhausted } from "../../robot/voice
 import { useRobotStore } from "../../store/useRobotStore.ts";
 import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 import {
-  getVoiceBadgeDisplay,
+  getAiVoiceBadgeDisplay,
   getVoiceStatusKind,
   isAiVoiceActive,
   PITCH_SLIDER,
@@ -29,7 +29,7 @@ export function usePresenter() {
   const labels = SETTINGS_LABELS[language].voice;
   const hasApiKey = Boolean(geminiApiKey.trim());
   const aiVoiceActive = isAiVoiceActive({ aiVoiceEnabled, geminiApiKey });
-  const voiceBadge = getVoiceBadgeDisplay(voiceState, aiVoiceActive, language);
+  const voiceBadge = getAiVoiceBadgeDisplay(voiceState, aiVoiceActive, language);
   const aiPitchPercent = Math.round(voicePitchBoost * 100);
   const isQuotaBlocked =
     isVoiceQuotaExhausted(voiceState) || isQuotaExhaustedStatus(voiceStatus);

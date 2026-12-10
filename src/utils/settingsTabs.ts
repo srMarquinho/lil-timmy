@@ -5,8 +5,8 @@ export const SETTINGS_TAB_IDS = [
   "hardware",
   "profile",
   "faces",
-  "ai",
-  "fallback",
+  "brain",
+  "voice",
 ] as const;
 
 export type SettingsTabId = (typeof SETTINGS_TAB_IDS)[number];

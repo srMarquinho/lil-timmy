@@ -6,7 +6,7 @@ import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 import {
   formatAutoVoiceOption,
   formatSystemVoiceOption,
-  getVoiceBadgeDisplay,
+  getBrowserVoiceBadgeDisplay,
   isAiVoiceActive,
   PITCH_SLIDER,
   VOICE_SECTION_TITLES,
@@ -27,7 +27,7 @@ export function usePresenter() {
 
   const labels = SETTINGS_LABELS[language].voice;
   const aiVoiceActive = isAiVoiceActive({ aiVoiceEnabled, geminiApiKey });
-  const voiceBadge = getVoiceBadgeDisplay(voiceState, aiVoiceActive, language);
+  const voiceBadge = getBrowserVoiceBadgeDisplay(voiceState, aiVoiceActive, language);
   const browserPitchPercent = Math.round(browserPitchBoost * 100);
   const voiceTitles = VOICE_SECTION_TITLES[language];
 
@@ -46,7 +46,7 @@ export function usePresenter() {
     autoVoiceOptionLabel,
     systemVoiceOptions,
     showSingleVoiceHint: availableSystemVoices.length <= 1,
-    sectionTitle: aiVoiceActive ? voiceTitles.browserFallback : voiceTitles.browserActive,
+    sectionTitle: voiceTitles.browser,
     fallbackHint: aiVoiceActive ? labels.fallbackHintActive : labels.fallbackHintPrimary,
     browserPitchLabel: labels.browserPitch(browserPitchPercent),
     onChangeSystemVoice,

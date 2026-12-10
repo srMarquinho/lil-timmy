@@ -41,10 +41,10 @@ export function AiVoiceCard() {
           {sectionTitle}
         </h3>
         <span
-          className={`status-badge status-badge-${voiceBadge.kind}`}
+          className={`status-badge status-badge-${voiceBadge.tone}`}
           title={voiceBadge.title}
         >
-          {createElement(VOICE_BADGE_ICONS[voiceBadge.kind], { size: 14 })}
+          {createElement(VOICE_BADGE_ICONS[voiceBadge.iconKey], { size: 14 })}
           {voiceBadge.label}
         </span>
       </div>

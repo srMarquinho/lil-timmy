@@ -95,8 +95,8 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       hardware: "Hardware",
       profile: "Profile",
       faces: "Familiar Faces",
-      ai: "AI",
-      fallback: "Fallback",
+      brain: "Brain",
+      voice: "Voice",
     },
     profile: {
       title: "Robot Profile",
@@ -113,7 +113,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintWithKey:
         "Uses expressive cartoon Gemini voices (with offline cache for instant replay).",
       aiHintNoKey:
-        "Add a Gemini API key in the AI Brain card beside this to unlock expressive natural character voices.",
+        "Add a Gemini API key in the Brain tab to unlock expressive natural character voices.",
       aiPitch: (pct) => `AI Voice Pitch (${pct}%)`,
       browserPitch: (pct) => `Browser Voice Pitch (${pct}%)`,
       activeEnginePrefix: "Last engine used: ",
@@ -198,8 +198,8 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       hardware: "Hardware",
       profile: "Perfil",
       faces: "Rostos Conhecidos",
-      ai: "IA",
-      fallback: "Reserva",
+      brain: "Cérebro",
+      voice: "Voz",
     },
     profile: {
       title: "Perfil do Robô",
@@ -216,7 +216,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintWithKey:
         "Usa vozes expressivas de desenho animado do Gemini (com cache offline para repetir instantaneamente).",
       aiHintNoKey:
-        "Adicione uma chave do Gemini no card Cérebro de IA ao lado para destravar vozes naturais expressivas.",
+        "Adicione uma chave do Gemini na aba Cérebro para destravar vozes naturais expressivas.",
       aiPitch: (pct) => `Tom da Voz IA (${pct}%)`,
       browserPitch: (pct) => `Tom da Voz do Navegador (${pct}%)`,
       activeEnginePrefix: "Último motor usado: ",

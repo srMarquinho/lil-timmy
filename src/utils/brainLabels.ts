@@ -18,19 +18,57 @@ export const BRAIN_SECTION_TITLES: Record<
   Language,
   {
     ai: string;
-    offlineFallback: string;
-    offlineActive: string;
+    offline: string;
   }
 > = {
   en: {
     ai: "AI Brain (Gemini)",
-    offlineFallback: "Offline Fallback Brain",
-    offlineActive: "Offline Brain (Active)",
+    offline: "Built-in Offline Brain",
   },
   pt: {
     ai: "Cérebro de IA (Gemini)",
-    offlineFallback: "Cérebro Reserva Offline",
-    offlineActive: "Cérebro Offline (Ativo)",
+    offline: "Cérebro Offline",
+  },
+};
+
+export interface OfflineBrainBadgeDisplay {
+  tone: "cache" | "browser";
+  isActive: boolean;
+  label: string;
+  title: string;
+}
+
+export const OFFLINE_BRAIN_BADGES: Record<
+  Language,
+  Record<"active" | "standby", OfflineBrainBadgeDisplay>
+> = {
+  en: {
+    active: {
+      tone: "cache",
+      isActive: true,
+      label: "Active",
+      title: "The Built-in Offline Brain is currently answering.",
+    },
+    standby: {
+      tone: "browser",
+      isActive: false,
+      label: "Standby",
+      title: "Ready to step in if the AI Brain goes offline or hits quota.",
+    },
+  },
+  pt: {
+    active: {
+      tone: "cache",
+      isActive: true,
+      label: "Ativo",
+      title: "O Cérebro Offline está respondendo no momento.",
+    },
+    standby: {
+      tone: "browser",
+      isActive: false,
+      label: "Em Espera",
+      title: "Pronto para assumir se o Cérebro de IA ficar sem internet ou atingir o limite.",
+    },
   },
 };
 

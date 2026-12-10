@@ -15,6 +15,6 @@ export const SETTINGS_TAB_PANELS: Record<SettingsTabId, readonly ComponentType[]
   hardware: [HardwareCard, ScreenPowerCard],
   profile: [PersonalityCard],
   faces: [FamilyFacesCard],
-  ai: [AiBrainCard, AiVoiceCard],
-  fallback: [OfflineBrainCard, BrowserVoiceCard],
+  brain: [AiBrainCard, OfflineBrainCard],
+  voice: [AiVoiceCard, BrowserVoiceCard],
 };

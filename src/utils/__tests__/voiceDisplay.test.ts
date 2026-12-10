@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../../robot/config.ts";
 import { IDLE_VOICE_STATE } from "../../robot/voice.ts";
 import {
+  AI_VOICE_PAUSED_BADGES,
   FALLBACK_REASON_LABELS,
   formatAutoVoiceOption,
   formatFallbackReason,
   formatSystemVoiceOption,
+  getAiVoiceBadgeDisplay,
+  getBrowserVoiceBadgeDisplay,
   getMicButtonDisplay,
-  getVoiceBadgeDisplay,
   getVoiceStatusKind,
   PITCH_SLIDER,
-  VOICE_BADGE_LABELS,
   VOICE_SECTION_TITLES,
   VOICE_STATUS_KIND_BY_SOURCE,
 } from "../voiceDisplay.ts";
@@ -31,11 +32,13 @@ describe("voiceDisplay utils", () => {
     expect(getVoiceStatusKind(null)).toBe("browser");
   });
 
-  it("provides bilingual voice section titles and badge labels", () => {
+  it("provides bilingual voice section titles and paused badge labels", () => {
     expect(VOICE_SECTION_TITLES.en.ai).toBe("AI Voice (Gemini)");
+    expect(VOICE_SECTION_TITLES.en.browser).toBe("Browser Voice");
     expect(VOICE_SECTION_TITLES.pt.ai).toBe("Voz de IA (Gemini)");
-    expect(VOICE_BADGE_LABELS.en.cache).toBe("AI · Cached");
-    expect(VOICE_BADGE_LABELS.pt.cache).toBe("IA · Cache");
+    expect(VOICE_SECTION_TITLES.pt.browser).toBe("Voz do Navegador");
+    expect(AI_VOICE_PAUSED_BADGES.en.quota.label).toBe("Paused (Quota)");
+    expect(AI_VOICE_PAUSED_BADGES.pt.quota.label).toBe("Pausada (Limite)");
   });
 
   it("formats fallback reasons in English and Portuguese with error as default", () => {
@@ -92,22 +95,22 @@ describe("getMicButtonDisplay", () => {
   });
 });
 
-describe("getVoiceBadgeDisplay", () => {
-  it("distinguishes AI, cached AI, browser, and fallback modes in English and Portuguese", () => {
-    const aiLive = getVoiceBadgeDisplay(
-      {
-        activeEngine: "ai",
-        source: "ai-live",
-        voiceLabel: "Puck · 142%",
-        statusText: "✨ Gemini AI (Puck · 142%)",
-      },
-      true,
-      "en"
-    );
-    expect(aiLive.kind).toBe("ai");
-    expect(aiLive.label).toBe("AI Voice");
+describe("getAiVoiceBadgeDisplay & getBrowserVoiceBadgeDisplay", () => {
+  it("shows distinct per-card badges for AI active, cached, off, and paused states in EN & PT-BR", () => {
+    const aiLiveState = {
+      activeEngine: "ai" as const,
+      source: "ai-live" as const,
+      voiceLabel: "Puck · 142%",
+      statusText: "✨ Gemini AI (Puck · 142%)",
+    };
+    const aiLive = getAiVoiceBadgeDisplay(aiLiveState, true, "en");
+    const browserStandby = getBrowserVoiceBadgeDisplay(aiLiveState, true, "en");
+    expect(aiLive.tone).toBe("ai");
+    expect(aiLive.label).toBe("Active");
+    expect(browserStandby.tone).toBe("browser");
+    expect(browserStandby.label).toBe("Standby");
 
-    const aiCachedPt = getVoiceBadgeDisplay(
+    const aiCachedPt = getAiVoiceBadgeDisplay(
       {
         activeEngine: "ai",
         source: "ai-cache",
@@ -117,26 +120,30 @@ describe("getVoiceBadgeDisplay", () => {
       true,
       "pt"
     );
-    expect(aiCachedPt.kind).toBe("cache");
-    expect(aiCachedPt.label).toBe("IA · Cache");
+    expect(aiCachedPt.tone).toBe("cache");
+    expect(aiCachedPt.label).toBe("Em Cache");
 
-    const fallbackEn = getVoiceBadgeDisplay(
-      {
-        activeEngine: "browser",
-        source: "browser-fallback",
-        voiceLabel: "Samantha",
-        fallbackReason: "quota",
-        statusText: "📱 Browser (Samantha) — fallback: 429",
-      },
-      true,
-      "en"
-    );
-    expect(fallbackEn.kind).toBe("fallback");
-    expect(fallbackEn.label).toBe("Fallback");
-    expect(fallbackEn.title).toContain("quota");
+    const quotaFallbackState = {
+      activeEngine: "browser" as const,
+      source: "browser-fallback" as const,
+      voiceLabel: "Samantha",
+      fallbackReason: "quota" as const,
+      statusText: "📱 Browser (Samantha) — fallback: 429",
+    };
+    const aiPausedEn = getAiVoiceBadgeDisplay(quotaFallbackState, true, "en");
+    const browserSteppingInEn = getBrowserVoiceBadgeDisplay(quotaFallbackState, true, "en");
+    expect(aiPausedEn.tone).toBe("quota");
+    expect(aiPausedEn.label).toBe("Paused (Quota)");
+    expect(aiPausedEn.title).toContain("quota");
+    expect(browserSteppingInEn.tone).toBe("cache");
+    expect(browserSteppingInEn.label).toBe("Active");
+    expect(browserSteppingInEn.title).toContain("Samantha");
 
-    const browserPt = getVoiceBadgeDisplay(IDLE_VOICE_STATE, false, "pt");
-    expect(browserPt.kind).toBe("browser");
-    expect(browserPt.label).toBe("Navegador");
+    const aiOffPt = getAiVoiceBadgeDisplay(IDLE_VOICE_STATE, false, "pt");
+    const browserActivePt = getBrowserVoiceBadgeDisplay(IDLE_VOICE_STATE, false, "pt");
+    expect(aiOffPt.tone).toBe("browser");
+    expect(aiOffPt.label).toBe("Desligada");
+    expect(browserActivePt.tone).toBe("cache");
+    expect(browserActivePt.label).toBe("Ativa");
   });
 });

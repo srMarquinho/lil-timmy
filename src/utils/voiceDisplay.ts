@@ -12,8 +12,21 @@ import type {
 
 export type VoiceStatusKind = "ai" | "cache" | "browser" | "fallback";
 
-export interface VoiceBadgeDisplay {
-  kind: VoiceStatusKind;
+export type VoiceBadgeTone = "ai" | "cache" | "browser" | "fallback" | "quota";
+
+export type VoiceBadgeIconKey =
+  | "ai"
+  | "cache"
+  | "active"
+  | "standby"
+  | "off"
+  | "quota"
+  | "offline"
+  | "error";
+
+export interface VoiceCardBadgeDisplay {
+  tone: VoiceBadgeTone;
+  iconKey: VoiceBadgeIconKey;
   label: string;
   title: string;
 }
@@ -28,19 +41,16 @@ export const VOICE_SECTION_TITLES: Record<
   Language,
   {
     ai: string;
-    browserFallback: string;
-    browserActive: string;
+    browser: string;
   }
 > = {
   en: {
     ai: "AI Voice (Gemini)",
-    browserFallback: "Browser Fallback Voice",
-    browserActive: "Browser Voice (Active)",
+    browser: "Browser Voice",
   },
   pt: {
     ai: "Voz de IA (Gemini)",
-    browserFallback: "Voz Reserva do Navegador",
-    browserActive: "Voz do Navegador (Ativa)",
+    browser: "Voz do Navegador",
   },
 };
 
@@ -51,36 +61,83 @@ export const VOICE_STATUS_KIND_BY_SOURCE: Record<VoicePlaybackSource, VoiceStatu
   "browser-primary": "browser",
 };
 
-export const VOICE_BADGE_LABELS: Record<Language, Record<VoiceStatusKind, string>> = {
+export const AI_VOICE_PAUSED_BADGES: Record<
+  Language,
+  Record<VoiceFallbackReason, { tone: VoiceBadgeTone; iconKey: VoiceBadgeIconKey; label: string }>
+> = {
   en: {
-    fallback: "Fallback",
-    cache: "AI · Cached",
-    ai: "AI Voice",
-    browser: "Browser",
+    quota: { tone: "quota", iconKey: "quota", label: "Paused (Quota)" },
+    offline: { tone: "fallback", iconKey: "offline", label: "Offline" },
+    "audio-unavailable": { tone: "fallback", iconKey: "error", label: "Audio Unavailable" },
+    error: { tone: "fallback", iconKey: "error", label: "Temporary Error" },
   },
   pt: {
-    fallback: "Voz Reserva",
-    cache: "IA · Cache",
-    ai: "Voz IA",
-    browser: "Navegador",
+    quota: { tone: "quota", iconKey: "quota", label: "Pausada (Limite)" },
+    offline: { tone: "fallback", iconKey: "offline", label: "Sem Internet" },
+    "audio-unavailable": { tone: "fallback", iconKey: "error", label: "Áudio Indisponível" },
+    error: { tone: "fallback", iconKey: "error", label: "Erro Temporário" },
   },
 };
 
-export const VOICE_BADGE_TITLES: Record<
+export const AI_VOICE_BADGE_COPY: Record<
   Language,
-  Record<VoiceStatusKind, (detail: string, reason: string) => string>
+  {
+    active: string;
+    cached: string;
+    off: string;
+    activeTitle: (detail: string) => string;
+    cachedTitle: (detail: string) => string;
+    offTitle: string;
+    pausedTitle: (reason: string) => string;
+  }
 > = {
   en: {
-    fallback: (detail, reason) => `Using browser fallback voice${detail} — ${reason}.`,
-    cache: (detail) => `Cached Gemini AI voice${detail}.`,
-    ai: (detail) => `Gemini AI Natural Voice active${detail}.`,
-    browser: (detail) => `Using browser voice${detail}.`,
+    active: "Active",
+    cached: "Cached",
+    off: "Off",
+    activeTitle: (detail) => `Gemini AI Natural Voice active${detail}.`,
+    cachedTitle: (detail) => `Cached Gemini AI voice${detail}.`,
+    offTitle: "AI Voice is turned off or has no API key.",
+    pausedTitle: (reason) =>
+      `AI Voice paused (${reason}) — Browser Voice is speaking instead.`,
   },
   pt: {
-    fallback: (detail, reason) => `Usando voz do navegador${detail} — ${reason}.`,
-    cache: (detail) => `Voz Gemini IA salva em cache${detail}.`,
-    ai: (detail) => `Voz Natural Gemini IA ativa${detail}.`,
-    browser: (detail) => `Usando voz do navegador${detail}.`,
+    active: "Ativa",
+    cached: "Em Cache",
+    off: "Desligada",
+    activeTitle: (detail) => `Voz Natural Gemini IA ativa${detail}.`,
+    cachedTitle: (detail) => `Voz Gemini IA salva em cache${detail}.`,
+    offTitle: "A Voz de IA está desativada ou sem chave API.",
+    pausedTitle: (reason) =>
+      `Voz de IA pausada (${reason}) — a Voz do Navegador está falando por enquanto.`,
+  },
+};
+
+export const BROWSER_VOICE_BADGE_COPY: Record<
+  Language,
+  {
+    active: string;
+    standby: string;
+    activePrimaryTitle: (detail: string) => string;
+    activeSteppingInTitle: (detail: string, reason: string) => string;
+    standbyTitle: string;
+  }
+> = {
+  en: {
+    active: "Active",
+    standby: "Standby",
+    activePrimaryTitle: (detail) => `Using browser voice${detail}.`,
+    activeSteppingInTitle: (detail, reason) =>
+      `Stepping in with browser voice${detail} — ${reason}.`,
+    standbyTitle: "Ready to step in if AI Voice goes offline or hits quota.",
+  },
+  pt: {
+    active: "Ativa",
+    standby: "Em Espera",
+    activePrimaryTitle: (detail) => `Usando voz do navegador${detail}.`,
+    activeSteppingInTitle: (detail, reason) =>
+      `Assumindo com a voz do navegador${detail} — ${reason}.`,
+    standbyTitle: "Pronta para assumir se a Voz de IA ficar sem internet ou atingir o limite.",
   },
 };
 
@@ -142,23 +199,84 @@ export function getMicButtonDisplay(
   };
 }
 
-export function getVoiceBadgeDisplay(
+export function getAiVoiceBadgeDisplay(
   voiceState: VoiceState,
   aiVoiceConfigured: boolean,
   language: Language
-): VoiceBadgeDisplay {
-  let kind: VoiceStatusKind = aiVoiceConfigured ? "ai" : "browser";
-  if (voiceState.source !== null) {
-    kind = VOICE_STATUS_KIND_BY_SOURCE[voiceState.source];
+): VoiceCardBadgeDisplay {
+  const copy = AI_VOICE_BADGE_COPY[language];
+  const detail = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
+
+  if (!aiVoiceConfigured) {
+    return {
+      tone: "browser",
+      iconKey: "off",
+      label: copy.off,
+      title: copy.offTitle,
+    };
   }
 
-  const detail = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
-  const reason =
-    kind === "fallback" ? formatFallbackReason(voiceState.fallbackReason, language) : "";
+  if (voiceState.source === "ai-cache") {
+    return {
+      tone: "cache",
+      iconKey: "cache",
+      label: copy.cached,
+      title: copy.cachedTitle(detail),
+    };
+  }
+
+  if (voiceState.source === "browser-fallback") {
+    const reasonKey = voiceState.fallbackReason ?? "error";
+    const paused = AI_VOICE_PAUSED_BADGES[language][reasonKey];
+    return {
+      tone: paused.tone,
+      iconKey: paused.iconKey,
+      label: paused.label,
+      title: copy.pausedTitle(formatFallbackReason(reasonKey, language)),
+    };
+  }
 
   return {
-    kind,
-    label: VOICE_BADGE_LABELS[language][kind],
-    title: VOICE_BADGE_TITLES[language][kind](detail, reason),
+    tone: "ai",
+    iconKey: "ai",
+    label: copy.active,
+    title: copy.activeTitle(detail),
+  };
+}
+
+export function getBrowserVoiceBadgeDisplay(
+  voiceState: VoiceState,
+  aiVoiceConfigured: boolean,
+  language: Language
+): VoiceCardBadgeDisplay {
+  const copy = BROWSER_VOICE_BADGE_COPY[language];
+  const detail = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
+
+  if (!aiVoiceConfigured || voiceState.source === "browser-primary") {
+    return {
+      tone: "cache",
+      iconKey: "active",
+      label: copy.active,
+      title: copy.activePrimaryTitle(detail),
+    };
+  }
+
+  if (voiceState.source === "browser-fallback") {
+    return {
+      tone: "cache",
+      iconKey: "active",
+      label: copy.active,
+      title: copy.activeSteppingInTitle(
+        detail,
+        formatFallbackReason(voiceState.fallbackReason, language)
+      ),
+    };
+  }
+
+  return {
+    tone: "browser",
+    iconKey: "standby",
+    label: copy.standby,
+    title: copy.standbyTitle,
   };
 }

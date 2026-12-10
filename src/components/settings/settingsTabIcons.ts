@@ -3,11 +3,11 @@
 import type { ComponentType } from "react";
 import type { SettingsTabId } from "../../utils/settingsTabs.ts";
 import {
+  BrainIcon,
   EyeIcon,
   RobotIcon,
-  ShieldAlertIcon,
   SlidersIcon,
-  SparklesIcon,
+  VolumeIcon,
   type IconProps,
 } from "../icons/index.tsx";
 
@@ -15,6 +15,6 @@ export const SETTINGS_TAB_ICONS: Record<SettingsTabId, ComponentType<IconProps>>
   hardware: SlidersIcon,
   profile: RobotIcon,
   faces: EyeIcon,
-  ai: SparklesIcon,
-  fallback: ShieldAlertIcon,
+  brain: BrainIcon,
+  voice: VolumeIcon,
 };

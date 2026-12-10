@@ -68,7 +68,7 @@ Lil Timmy's screen knows *how* you touch him:
 - **Echo protection:** Automatically mutes his microphone while speaking so he never hears his own voice.
 
 ### 5. 🗣️ Dual-Engine Voice System & 22 Character Presets
-Lil Timmy has **two completely separate voice engines** that never talk over each other, plus a live status badge in Settings showing whether he is speaking via **AI Live**, **AI Cache**, **Browser**, or **Fallback**:
+Lil Timmy has **two completely separate voice engines** that never talk over each other, plus clear per-card status badges in `⚙️ Settings` → **Voice** showing each engine's own state (**Active**, **Cached**, **Standby**, **Off**, or a specific pause reason like **Paused (Quota)**):
 
 - **22 Built-in Character Voice Presets:**
   `normal` *(Naruto-style energetic boy hero)*, `gumball`, `richard`, `robot`, `chipmunk`, `giant`, `whisper`, `ninja`, `alien`, `pirate`, `baby`, `dino`, `turbo`, `sloth`, `ghost`, `hero`, `helium`, `sleepy`, `kitty`, `wizard`, `gamer`, and `king`.
@@ -88,7 +88,7 @@ Lil Timmy has **two completely separate voice engines** that never talk over eac
 - **Live AI Status Icon, Source Tag & Key Tester:**
   - A clean, frameless **AI Status Icon** in the top bar (hidden during doughnut standby and Gaming Remote) shows Lil Timmy's combined **AI Brain + AI Voice** state at a glance — tap it to reveal a compact status card with the full explanation and live countdown (persisted in `localStorage` so reloads keep counting down without making wasted `429` calls), while the **Settings cog** always opens `⚙️ Settings` on the first tab (**Hardware**).
   - Every chat reply shows a tiny matching **source tag** above the subtitle and tailors what Lil Timmy says out loud in EN & PT-BR so you always know *which* brain answered and *why*.
-  - Includes a **Test AI Key** button right beside the API key input in `⚙️ Settings` → **AI** that pings Gemini and immediately reports whether the key works, is invalid, hit quota, or has no internet.
+  - Includes a **Test AI Key** button right beside the API key input in `⚙️ Settings` → **Brain** that pings Gemini and immediately reports whether the key works, is invalid, hit quota, or has no internet.
 
 | AI State | Top-Bar Icon & Colour | Resting Face | Tap Popover & Settings Detail | Spoken Fallback Behaviour (EN & PT-BR) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -132,7 +132,7 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 - **Simulation Mode:** When no ESP32 is connected, every movement, virtual joystick hold, and table-edge test works right in the browser on any laptop or phone.
 
 ### 10. 🎮 Child Controls (Gaming Remote) vs ⚙️ Dad / Setup Controls (Settings)
-Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (play, driving, faces & voices) and **👨 Dad / Setup Controls** (hardware, profile, family face enrolment, AI & fallback):
+Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (play, driving, faces & voices) and **👨 Dad / Setup Controls** (hardware, profile, family face enrolment, brain & voice):
 
 - **🧒 🎮 Gaming Remote Control** (top-left gamepad button, press **Escape** or **✕** to close): A **see-through overlay** around Lil Timmy's live face for all fun play controls!
   - **Top shoulder bar:** **Standby** (quiet doughnut mode) and **✕** close.
@@ -145,8 +145,8 @@ Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (pl
   - **Hardware** *(default)*: Two-column view with **Body, Mic, Camera & Safety** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, **Camera On/Off**, and **Test Edge** cliff-sensor simulation) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
   - **Profile:** Robot Name, Owner Name, and an `English` / `Português (BR)` segmented language switcher.
   - **Familiar Faces:** Private on-device **Familiar Face Recognition** — live camera preview + Start/Stop Camera on the left, and face enrolment + saved faces list on the right.
-  - **AI** *(all Gemini AI settings together — disabled and greyed out whenever no Gemini API key is set)*: Two-column view with **AI Brain (Gemini)** (private Gemini API Key stored only in `localStorage`, **Use AI Brain (Gemini)** toggle, live Brain status, and Retry AI Brain) beside **AI Voice (Gemini)** (live Voice Engine badge, **Use AI Natural Voices (Gemini)** toggle, AI Pitch Boost slider, Retry AI Voice, and Saved Voice Audio Cache summary + Clear Cache).
-  - **Fallback** *(all offline & browser fallback settings cleanly separated from AI)*: Two-column view with **Offline Fallback Brain** (dynamic Active/Fallback status, offline abilities summary, and **Test Offline Brain** button) beside **Browser Fallback Voice** (live Voice Engine badge, per-language System Voice picker, Browser Pitch Boost slider, and **Test Browser Voice** button).
+  - **Brain**: Two-column view with **AI Brain (Gemini)** (private Gemini API Key stored only in `localStorage`, **Test AI Key**, **Use AI Brain (Gemini)** toggle, live Brain status, and Retry AI Brain) beside **Built-in Offline Brain** (clear **Active** / **Standby** badge, offline abilities summary, and **Test Offline Brain** button).
+  - **Voice**: Two-column view with **AI Voice (Gemini)** (per-card **Active** / **Cached** / **Off** / **Paused** badge, **Use AI Natural Voices (Gemini)** toggle, AI Pitch Boost slider, Retry AI Voice, and Saved Voice Audio Cache summary + Clear Cache) beside **Browser Voice** (clear **Active** / **Standby** badge, per-language System Voice picker, Browser Pitch Boost slider, and **Test Browser Voice** button).
 
 ---
 
@@ -186,7 +186,7 @@ flowchart LR
   - **`L`** — Switch language (`EN` ↔ `PT-BR`)
 - **Talk hands-free:** Say `"Hey Lil Timmy ..."` / `"Ei Lil Timmy ..."` (or tap the Mic toggle in the **`🎮` Remote Control**).
 - **Drive & play:** Tap **`🎮`** in the top-right corner for the see-through Gaming Remote (virtual hold-to-drive joystick, Dance, Joke, 100 faces, 22 voices, Bluetooth pairing & table-edge test).
-- **Customise setup:** Tap **`⚙️`** in the top-right corner for Hardware, Profile, Familiar Faces, AI, and Fallback settings.
+- **Customise setup:** Tap **`⚙️`** in the top-right corner for Hardware, Profile, Familiar Faces, Brain, and Voice settings.
 
 ---
 
