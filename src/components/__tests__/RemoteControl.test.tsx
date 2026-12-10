@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_CONFIG } from "../../robot/config.ts";
 import { useRobotStore } from "../../store/useRobotStore.ts";
 import { EYE_COLOUR_PALETTE } from "../../utils/eyeColours.ts";
 import { FaceStylePickerSection } from "../remote/FaceStylePickerSection.tsx";
@@ -78,6 +79,7 @@ describe("RemotePickerModal", () => {
     expect(html).toContain("Eye Colour");
     expect(html).toContain("Expressions");
     expect(html).toContain("Random");
+    expect(html).toContain("Reset");
   });
 
   it("omits face styles and shows voice presets when opened for voices", () => {
@@ -86,19 +88,27 @@ describe("RemotePickerModal", () => {
     );
 
     expect(html).toContain("Voices");
+    expect(html).toContain("Random");
+    expect(html).toContain("Reset");
     expect(html).not.toContain("Face Style");
     expect(html).not.toContain("Expressions");
   });
 
   it("renders RemotePickerHeader, FaceStylePickerSection, and PickerTileGrid independently", () => {
     const headerHtml = renderToStaticMarkup(
-      <RemotePickerHeader kind="faces" onRandom={() => {}} onClose={() => {}} />
+      <RemotePickerHeader
+        kind="faces"
+        onRandom={() => {}}
+        onReset={() => {}}
+        onClose={() => {}}
+      />
     );
     const stylesHtml = renderToStaticMarkup(<FaceStylePickerSection />);
     const gridHtml = renderToStaticMarkup(<PickerTileGrid kind="voices" />);
 
     expect(headerHtml).toContain("Faces");
     expect(headerHtml).toContain("Random");
+    expect(headerHtml).toContain("Reset");
     expect(stylesHtml).toContain('type="color"');
     expect(gridHtml).toContain('role="grid"');
   });
@@ -151,6 +161,52 @@ describe("RemotePickerModal", () => {
       expect(state.settings.voicePreset).not.toBe(beforeVoice);
       expect(state.settings.faceStyle).toBe("pixel");
       expect(state.settings.eyeColor).toBe("#50d2ff");
+    });
+  });
+
+  describe("onReset behaviour", () => {
+    function captureOnReset(kind: RemotePickerKind): () => void {
+      let captured: (() => void) | null = null;
+      function Probe() {
+        const { onReset } = usePickerPresenter({ kind, onClose: () => {} });
+        captured = onReset;
+        return null;
+      }
+      renderToStaticMarkup(<Probe />);
+      if (!captured) {
+        throw new Error("Expected onReset to be captured");
+      }
+      return captured;
+    }
+
+    it("resets face style, eye colour, and expression to defaults in the faces modal", () => {
+      useRobotStore.getState().updateFaceStyle("pixel");
+      useRobotStore.getState().updateEyeColor("#ff00ff");
+      useRobotStore.getState().selectExpression("pirate");
+      useRobotStore.getState().selectVoice("robot");
+
+      const onReset = captureOnReset("faces");
+      onReset();
+
+      const state = useRobotStore.getState();
+      expect(state.settings.faceStyle).toBe(DEFAULT_CONFIG.faceStyle);
+      expect(state.settings.eyeColor).toBe(DEFAULT_CONFIG.eyeColor);
+      expect(state.expression).toBe("happy");
+      expect(state.settings.voicePreset).toBe("robot");
+    });
+
+    it("resets voice preset to default without changing face style or eye colour in the voices modal", () => {
+      useRobotStore.getState().updateFaceStyle("anime");
+      useRobotStore.getState().updateEyeColor("#ff8800");
+      useRobotStore.getState().selectVoice("pirate");
+
+      const onReset = captureOnReset("voices");
+      onReset();
+
+      const state = useRobotStore.getState();
+      expect(state.settings.voicePreset).toBe(DEFAULT_CONFIG.voicePreset);
+      expect(state.settings.faceStyle).toBe("anime");
+      expect(state.settings.eyeColor).toBe("#ff8800");
     });
   });
 });

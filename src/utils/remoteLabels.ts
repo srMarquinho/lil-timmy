@@ -20,6 +20,8 @@ export interface RemoteLabels {
   eyeColourLabel: string;
   random: string;
   randomTitle: string;
+  reset: string;
+  resetTitle: string;
   joystickAria: string;
 }
 
@@ -42,6 +44,8 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     eyeColourLabel: "Eye Colour",
     random: "Random",
     randomTitle: "Pick a random one",
+    reset: "Reset",
+    resetTitle: "Reset to default",
     joystickAria: "Drive joystick — drag to move, release to stop",
   },
   pt: {
@@ -62,6 +66,8 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     eyeColourLabel: "Cor dos Olhos",
     random: "Aleatório",
     randomTitle: "Escolher um aleatório",
+    reset: "Resetar",
+    resetTitle: "Voltar ao padrão",
     joystickAria: "Joystick de direção — arraste para mover, solte para parar",
   },
 };

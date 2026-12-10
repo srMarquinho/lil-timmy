@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { CloseIcon, ShuffleIcon } from "../icons/index.tsx";
+import { CloseIcon, RefreshIcon, ShuffleIcon } from "../icons/index.tsx";
 import {
   PICKER_HEADER_ICONS,
   usePresenter,
@@ -12,8 +12,11 @@ export function RemotePickerHeader(props: RemotePickerHeaderProps) {
     title,
     randomLabel,
     randomTitle,
+    resetLabel,
+    resetTitle,
     closeLabel,
     onRandom,
+    onReset,
     onClose,
   } = usePresenter(props);
 
@@ -32,6 +35,15 @@ export function RemotePickerHeader(props: RemotePickerHeaderProps) {
         >
           <ShuffleIcon size={16} />
           <span>{randomLabel}</span>
+        </button>
+        <button
+          type="button"
+          className="btn-hud"
+          title={resetTitle}
+          onClick={onReset}
+        >
+          <RefreshIcon size={16} />
+          <span>{resetLabel}</span>
         </button>
         <button
           type="button"

@@ -3,6 +3,7 @@
 
 import type { MouseEvent } from "react";
 import { useEscapeKey } from "../hooks/useEscapeKey.ts";
+import { DEFAULT_CONFIG } from "../robot/config.ts";
 import { EXPRESSIONS, FACE_STYLES, pickRandom } from "../robot/i18n.ts";
 import { useRobotStore } from "../store/useRobotStore.ts";
 import { pickRandomEyeColour } from "../utils/eyeColours.ts";
@@ -48,6 +49,16 @@ export function usePresenter({ kind, onClose }: RemotePickerModalProps) {
     onChangeVoice(others.length > 0 ? pickRandom(others) : voicePreset);
   };
 
+  const onReset = () => {
+    if (isFaces) {
+      onUpdateFaceStyle(DEFAULT_CONFIG.faceStyle);
+      onUpdateEyeColor(DEFAULT_CONFIG.eyeColor);
+      onSelectExpression("happy");
+      return;
+    }
+    onChangeVoice(DEFAULT_CONFIG.voicePreset);
+  };
+
   const onBackdropClick = (ev: MouseEvent<HTMLDivElement>) => {
     if (ev.target === ev.currentTarget) {
       onClose();
@@ -60,6 +71,7 @@ export function usePresenter({ kind, onClose }: RemotePickerModalProps) {
     ariaLabel: isFaces ? labels.facesAria : labels.voicesAria,
     onClose,
     onRandom,
+    onReset,
     onBackdropClick,
   };
 }

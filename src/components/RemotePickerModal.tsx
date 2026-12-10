@@ -10,6 +10,7 @@ export function RemotePickerModal(props: RemotePickerModalProps) {
     ariaLabel,
     onClose,
     onRandom,
+    onReset,
     onBackdropClick,
   } = usePresenter(props);
 
@@ -27,7 +28,12 @@ export function RemotePickerModal(props: RemotePickerModalProps) {
         aria-modal="true"
         aria-label={ariaLabel}
       >
-        <RemotePickerHeader kind={kind} onRandom={onRandom} onClose={onClose} />
+        <RemotePickerHeader
+          kind={kind}
+          onRandom={onRandom}
+          onReset={onReset}
+          onClose={onClose}
+        />
 
         <div className="picker-modal-body">
           {isFaces && <FaceStylePickerSection />}
