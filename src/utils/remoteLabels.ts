@@ -17,6 +17,7 @@ export interface RemoteLabels {
   facesAria: string;
   voicesAria: string;
   faceStyleLabel: string;
+  expressionsLabel: string;
   eyeColourLabel: string;
   random: string;
   randomTitle: string;
@@ -38,7 +39,8 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     voices: "Voices",
     facesAria: "Face expressions",
     voicesAria: "Robot voices",
-    faceStyleLabel: "Style",
+    faceStyleLabel: "Face Style",
+    expressionsLabel: "Expressions",
     eyeColourLabel: "Eye Colour",
     random: "Random",
     randomTitle: "Pick a random one",
@@ -63,7 +65,8 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     voices: "Vozes",
     facesAria: "Expressões do rosto",
     voicesAria: "Vozes do robô",
-    faceStyleLabel: "Estilo",
+    faceStyleLabel: "Estilo do Rosto",
+    expressionsLabel: "Expressões",
     eyeColourLabel: "Cor dos Olhos",
     random: "Aleatório",
     randomTitle: "Escolher um aleatório",

@@ -33,6 +33,7 @@ export function usePresenter({ kind, onClose }: RemotePickerModalProps) {
   const expression = useRobotStore((s) => s.expression);
   const faceStyle = useRobotStore((s) => s.settings.faceStyle);
   const eyeColor = useRobotStore((s) => s.settings.eyeColor);
+  const bgColor = useRobotStore((s) => s.settings.bgColor);
   const voicePreset = useRobotStore((s) => s.settings.voicePreset);
   const voicePresetsMap = useRobotStore((s) => s.settings.voicePresets);
 
@@ -103,6 +104,7 @@ export function usePresenter({ kind, onClose }: RemotePickerModalProps) {
     ariaLabel: isFaces ? labels.facesAria : labels.voicesAria,
     labels,
     eyeColor,
+    bgColor,
     faceStyleItems,
     items,
     onClose,

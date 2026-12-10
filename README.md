@@ -125,7 +125,7 @@ Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (pl
   - **Left thumb — Virtual Joystick:** Hold and drag in any direction (`Forward`, `Back`, `Left`, `Right`) with a centre dead-zone; repeats commands while held and immediately sends `STOP` when you lift your thumb.
   - **Right thumb — 4 Action Squares:** **Dance**, **Joke**, **Faces**, and **Voices**.
   - **Big Scrollable Picker Modal (Faces & Voices):** Tapping **Faces** or **Voices** opens a large, landscape-friendly scrollable grid/table that **stays open while you tap items** so you can try different looks and voices back-to-back until you tap **✕** (or click the backdrop / press **Escape**):
-    - **Faces modal:** **Random** button in the header, a compact style strip with the **7 Face Styles** + **Eye Colour** picker, and a scrollable grid of all **100 expressions**.
+    - **Faces modal:** **Random** button in the header, live **7 Face Style snapshot cards** (showing a real preview of each face in your chosen eye colour) + **Eye Colour** picker, and a scrollable grid of all **100 expressions**.
     - **Voices modal:** **Random** button in the header and a scrollable grid of all **22 character voices**.
 - **👨 ⚙️ Settings Sheet** (top-right gear button, press **Escape** or **✕** to close): Full-screen bilingual setup sheet organised into **5 landscape-friendly tabs**:
   - **Hardware** *(default)*: Two-column view with **Body, Mic, Camera & Safety** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, **Camera On/Off**, and **Test Edge** cliff-sensor simulation) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).

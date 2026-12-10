@@ -1,3 +1,4 @@
+import { FaceStylePreview } from "./FaceStylePreview.tsx";
 import { CloseIcon, ShuffleIcon, SmileIcon, VolumeIcon } from "./icons/index.tsx";
 import { usePresenter, type RemotePickerModalProps } from "./RemotePickerModal.presenter.ts";
 
@@ -9,6 +10,7 @@ export function RemotePickerModal(props: RemotePickerModalProps) {
     ariaLabel,
     labels,
     eyeColor,
+    bgColor,
     faceStyleItems,
     items,
     onClose,
@@ -61,49 +63,64 @@ export function RemotePickerModal(props: RemotePickerModalProps) {
           </div>
         </header>
 
-        {isFaces && (
-          <div className="picker-style-bar">
-            <div className="picker-style-chips" role="group" aria-label={labels.faceStyleLabel}>
-              <span className="picker-style-caption">{labels.faceStyleLabel}</span>
-              {faceStyleItems.map((item) => (
+        <div className="picker-modal-body">
+          {isFaces && (
+            <section className="picker-section" aria-label={labels.faceStyleLabel}>
+              <div className="picker-section-header">
+                <h3 className="picker-section-title">{labels.faceStyleLabel}</h3>
+                <label className="picker-colour-field">
+                  <span>{labels.eyeColourLabel}</span>
+                  <input
+                    type="color"
+                    value={eyeColor}
+                    onChange={(ev) => onUpdateEyeColor(ev.target.value)}
+                  />
+                </label>
+              </div>
+              <div className="picker-grid" role="group" aria-label={labels.faceStyleLabel}>
+                {faceStyleItems.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className={`picker-tile picker-style-tile ${item.active ? "active" : ""}`}
+                    aria-pressed={item.active}
+                    title={item.label}
+                    onClick={() => onSelectFaceStyle(item.value)}
+                  >
+                    <FaceStylePreview
+                      style={item.value}
+                      eyeColor={eyeColor}
+                      bgColor={bgColor}
+                    />
+                    <span className="picker-tile-label">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="picker-section" aria-label={ariaLabel}>
+            {isFaces && (
+              <div className="picker-section-header">
+                <h3 className="picker-section-title">{labels.expressionsLabel}</h3>
+              </div>
+            )}
+            <div className="picker-grid" role="grid" aria-label={ariaLabel}>
+              {items.map((item) => (
                 <button
-                  key={item.value}
+                  key={item.key}
                   type="button"
-                  className={`picker-style-chip ${item.active ? "active" : ""}`}
+                  className={`picker-tile ${item.active ? "active" : ""}`}
                   aria-pressed={item.active}
-                  onClick={() => onSelectFaceStyle(item.value)}
+                  title={item.label}
+                  onClick={() => onSelectItem(item.key)}
                 >
-                  {item.label}
+                  <span className="picker-tile-emoji">{item.emoji}</span>
+                  <span className="picker-tile-label">{item.label}</span>
                 </button>
               ))}
             </div>
-            <label className="picker-colour-field">
-              <span>{labels.eyeColourLabel}</span>
-              <input
-                type="color"
-                value={eyeColor}
-                onChange={(ev) => onUpdateEyeColor(ev.target.value)}
-              />
-            </label>
-          </div>
-        )}
-
-        <div className="picker-modal-body">
-          <div className="picker-grid" role="grid" aria-label={ariaLabel}>
-            {items.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`picker-tile ${item.active ? "active" : ""}`}
-                aria-pressed={item.active}
-                title={item.label}
-                onClick={() => onSelectItem(item.key)}
-              >
-                <span className="picker-tile-emoji">{item.emoji}</span>
-                <span className="picker-tile-label">{item.label}</span>
-              </button>
-            ))}
-          </div>
+          </section>
         </div>
       </div>
     </div>

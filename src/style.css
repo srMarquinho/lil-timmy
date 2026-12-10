@@ -869,50 +869,33 @@ body,
   gap: 8px;
 }
 
-.picker-style-bar {
+.picker-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.picker-section + .picker-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.picker-section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
 }
 
-.picker-style-chips {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.picker-style-caption {
-  font-size: 12px;
+.picker-section-title {
+  margin: 0;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-right: 2px;
-}
-
-.picker-style-chip {
-  min-height: 32px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.picker-style-chip.active {
-  background: rgba(80, 210, 255, 0.24);
-  border-color: var(--accent);
-  color: var(--accent);
+  letter-spacing: 0.05em;
 }
 
 .picker-colour-field {
@@ -963,6 +946,19 @@ body,
   cursor: pointer;
   text-align: center;
   transition: border-color 0.12s ease, background 0.12s ease, transform 0.08s ease;
+}
+
+.picker-style-tile {
+  gap: 6px;
+  padding: 6px;
+}
+
+.picker-style-canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .picker-tile:active {
