@@ -3,7 +3,9 @@
 
 import { DEFAULT_CONFIG } from "../../robot/config.ts";
 import { STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
+import { IDLE_VOICE_STATE } from "../../robot/voice.ts";
 import type { Language } from "../../types.ts";
+import { isAiBrainActive } from "../../utils/brainDisplay.ts";
 import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
@@ -12,6 +14,7 @@ export type SettingsSlice = Pick<
   | "settings"
   | "availableSystemVoices"
   | "cacheStats"
+  | "brainKeyTestStatus"
   | "refreshCacheStats"
   | "clearVoiceCache"
   | "toggleLanguage"
@@ -24,6 +27,8 @@ export type SettingsSlice = Pick<
   | "testBrowserFallbackVoice"
   | "toggleAiBrain"
   | "retryAiBrain"
+  | "testAiKey"
+  | "syncNetworkOnline"
   | "testOfflineBrain"
   | "toggleAiVoice"
   | "retryAiVoice"
@@ -73,6 +78,7 @@ export function createSettingsSlice(
     settings: initialSettings,
     availableSystemVoices: voice.getAvailableVoices(initialSettings.language),
     cacheStats: null,
+    brainKeyTestStatus: { state: "idle" },
 
     refreshCacheStats: async () => {
       const stats = await voice.getCacheStats();
@@ -140,14 +146,98 @@ export function createSettingsSlice(
     },
 
     toggleAiBrain: (enabled) => {
-      applySettings((prev) => ({ ...prev, aiBrainEnabled: enabled }));
-      set({ brainQuotaExhausted: false });
+      const next = applySettings((prev) => ({ ...prev, aiBrainEnabled: enabled }));
+      const offline =
+        enabled &&
+        isAiBrainActive(next) &&
+        typeof navigator !== "undefined" &&
+        navigator.onLine === false;
+      set((state) => ({
+        brainState: {
+          ...state.brainState,
+          fallbackReason: offline ? "offline" : null,
+          cooldownEndsAt: undefined,
+        },
+        brainKeyTestStatus: { state: "idle" },
+      }));
       ctx.scheduleExpressionReset();
     },
 
     retryAiBrain: () => {
-      set({ brainQuotaExhausted: false });
+      set((state) => ({
+        brainState: {
+          ...state.brainState,
+          fallbackReason: null,
+          cooldownEndsAt: undefined,
+        },
+        brainKeyTestStatus: { state: "idle" },
+      }));
       ctx.scheduleExpressionReset();
+    },
+
+    testAiKey: async () => {
+      const apiKey = get().settings.geminiApiKey.trim();
+      if (!apiKey) {
+        set({ brainKeyTestStatus: { state: "error", reason: "invalid-key" } });
+        return;
+      }
+      set({ brainKeyTestStatus: { state: "testing" } });
+      const result = await ctx.brain.testConnection(apiKey);
+      if (result.ok) {
+        set((state) => ({
+          brainKeyTestStatus: { state: "ok" },
+          brainState: {
+            ...state.brainState,
+            fallbackReason: null,
+            cooldownEndsAt: undefined,
+          },
+        }));
+      } else {
+        const cooldownEndsAt =
+          result.reason === "quota" && result.retryAfterMs !== undefined
+            ? Date.now() + result.retryAfterMs
+            : undefined;
+        set((state) => ({
+          brainKeyTestStatus: {
+            state: "error",
+            reason: result.reason,
+            cooldownEndsAt,
+          },
+          brainState: {
+            ...state.brainState,
+            fallbackReason: result.reason,
+            cooldownEndsAt,
+          },
+        }));
+        if (result.reason === "quota") {
+          ctx.scheduleQuotaWakeup(cooldownEndsAt);
+        }
+      }
+      ctx.scheduleExpressionReset();
+    },
+
+    syncNetworkOnline: (isOnline) => {
+      const { settings, brainState } = get();
+      if (!isAiBrainActive(settings)) return;
+      if (!isOnline) {
+        if (brainState.fallbackReason !== "offline") {
+          set({
+            brainState: {
+              ...brainState,
+              fallbackReason: "offline",
+              cooldownEndsAt: undefined,
+            },
+          });
+        }
+      } else if (brainState.fallbackReason === "offline") {
+        set({
+          brainState: {
+            ...brainState,
+            fallbackReason: null,
+            cooldownEndsAt: undefined,
+          },
+        });
+      }
     },
 
     testOfflineBrain: () => {
@@ -165,7 +255,15 @@ export function createSettingsSlice(
 
     retryAiVoice: () => {
       voice.clearRateLimitCooldown();
-      set({ brainQuotaExhausted: false });
+      set((state) => ({
+        brainState: {
+          ...state.brainState,
+          fallbackReason:
+            state.brainState.fallbackReason === "quota" ? null : state.brainState.fallbackReason,
+          cooldownEndsAt:
+            state.brainState.fallbackReason === "quota" ? undefined : state.brainState.cooldownEndsAt,
+        },
+      }));
       const { language: lang, voicePreset } = get().settings;
       speakCurrentVoiceSample(lang, voicePreset);
     },
@@ -193,7 +291,18 @@ export function createSettingsSlice(
 
     updateApiKey: (geminiApiKey) => {
       applySettings((prev) => ({ ...prev, geminiApiKey }));
-      set({ brainQuotaExhausted: false });
+      set((state) => ({
+        brainState: {
+          ...state.brainState,
+          fallbackReason: null,
+          cooldownEndsAt: undefined,
+        },
+        voiceState: {
+          ...IDLE_VOICE_STATE,
+          voiceLabel: state.voiceState.voiceLabel,
+        },
+        brainKeyTestStatus: { state: "idle" },
+      }));
       ctx.scheduleExpressionReset();
     },
   };

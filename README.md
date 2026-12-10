@@ -45,7 +45,7 @@ Lil Timmy's face renders at a smooth **60 FPS** on an HTML5 Canvas designed for 
   7. **`classic`** — Original clean geometric robot eyes
 - **100 Facial Expressions:** Browse and tap any of the 100 expressions (plus the 7 Face Styles and Eye Colour) inside the Gaming Remote's **big scrollable Faces modal**, hit **Random** to surprise yourself or **Reset** to return to defaults, or ask by voice/text! Includes emotions (`happy`, `sad`, `surprised`, `sleepy`, `love`, `thinking`, `excited`, `annoyed`, `angry`, `wink`, `laugh`, `dizzy`, `cool`, `starry`, `silly`, `shy`, `scared`, `skeptical`, `crying`, `mind_blown`), tech & robot states (`glitch`, `loading`, `battery_low`, `charging`, `laser`, `radar`, `cyberpunk`, `matrix`, `dead`), characters & costumes (`ninja`, `pirate`, `alien`, `ghost`, `king`, `superhero`, `vampire`, `devil`, `angel`, `gamer`, `detective`, `astronaut`, `wizard`, `cowboy`, `knight`, `chef`, `clown`, `zombie`, `samurai`, `mermaid`, `mummy`, `pharaoh`, `viking`, `dj`, `scientist`, `nerd`), animals (`puppy`, `cat`, `dino`, `dragon`, `shark`, `unicorn`, `dog`, `panda`, `frog`, `bee`, `octopus`, `fox`, `owl`, `bunny`, `lion`, `penguin`, `butterfly`, `spider`), sports & hobbies (`soccer`, `basketball`, `skateboard`, `karate`, `music`, `party`, `disco`, `trophy`), food (`hungry`, `pizza`, `ice_cream`, `birthday`), and nature & space (`fire`, `frozen`, `lightning`, `rainbow`, `tornado`, `volcano`, `snowman`, `pumpkin`, `rocket`, `galaxy`, `black_hole`, `money`, `hypnotized`).
 - **Automatic Topic-Aware Faces:** Just chat naturally in English or Portuguese and Lil Timmy automatically picks a matching expression — talk about sharks, Ancient Egypt or pyramids, black holes, dinosaurs, Minecraft/gaming, football, pizza, volcanoes, or jokes and watch his face react! He also understands `[face:NAME]` tags from Gemini.
-- **Resting Mood:** After 8 seconds of finishing an action, Lil Timmy relaxes back to `happy` — or shows `sleepy` if Gemini AI quota is cooling down.
+- **Resting Mood:** After 8 seconds of finishing an action, Lil Timmy relaxes back to `happy` — or rests with a `sleepy` face **only while Gemini AI quota/rate limit is cooling down**, automatically waking back up to `happy` as soon as the timer finishes.
 
 ### 2. 🫶 Touch, Petting & Gesture Reactions
 Lil Timmy's screen knows *how* you touch him:
@@ -85,6 +85,20 @@ Lil Timmy has **two completely separate voice engines** that never talk over eac
   - Streams replies sentence-by-sentence so Lil Timmy starts speaking right away instead of waiting for a full response.
   - Remembers the last **10 conversation turns**, knows his **robot name**, his **owner's name**, who he is currently looking at, and speaks in the style of his active **voice preset**.
   - **Hardwired child-safety guardrails:** Always 100% kid-safe, kind, upbeat, short (1–2 sentences), never asks for personal info (address, school, phone, passwords), and gently steers away from anything unsafe.
+- **Live AI Status Icon, Source Tag & Key Tester:**
+  - A clean, frameless **AI Status Icon** in the top bar (hidden during doughnut standby and Gaming Remote) shows Lil Timmy's combined **AI Brain + AI Voice** state at a glance — tap it to reveal a compact status card with the full explanation and live countdown (persisted in `localStorage` so reloads keep counting down without making wasted `429` calls), while the **Settings cog** always opens `⚙️ Settings` on the first tab (**Hardware**).
+  - Every chat reply shows a tiny matching **source tag** above the subtitle and tailors what Lil Timmy says out loud in EN & PT-BR so you always know *which* brain answered and *why*.
+  - Includes a **Test AI Key** button right beside the API key input in `⚙️ Settings` → **AI** that pings Gemini and immediately reports whether the key works, is invalid, hit quota, or has no internet.
+
+| AI State | Top-Bar Icon & Colour | Resting Face | Tap Popover & Settings Detail | Spoken Fallback Behaviour (EN & PT-BR) |
+| :--- | :--- | :--- | :--- | :--- |
+| **AI Active** | ✨ Sparkle · **Cyan** (`#50d2ff`) | `happy` | **AI Brain Active** — Gemini AI Brain is active and ready | Gemini answers normally |
+| **Offline Mode** *(no key / AI off)* | 🧠 Brain · **Grey** (`#8f9bb8`) | `happy` | **Offline Mode** — AI Brain is off or has no API key | Offline buddy replies + suggests adding a free Gemini key in Settings |
+| **Quota / Rate Limit (`429`)** *(Brain or Voice)* | **`15h 16m 39s`** + ✨ Sparkle · **Dark red** (`#c93b3b`) | **`sleepy`** *(auto-wakes to `happy` at 0)* | **Fallback (Quota …)** / **AI Voice Quota (…)** — live countdown parsed from Gemini's `Retry-After` / `RetryInfo` | Tells you how long until AI recharges & skips API calls while counting down |
+| **Bad API Key (`401`/`403`/`400`)** | 🔑 Key · **Coral** (`#ff8e80`) | `happy` | **Fallback (Check API Key)** — Gemini rejected the API key | Tells you to check the Gemini key in Settings |
+| **No Internet** | 📡 Wi-Fi Off · **Amber** (`#ffd37a`) | `happy` | **Fallback (Offline)** — no internet connection (auto-recovers when Wi-Fi returns) | Tells you there is no internet right now and offers offline jokes/maths |
+| **Temporary Error (`5xx` / timeout)** | ⚠️ Shield Alert · **Amber** (`#ffd37a`) | `happy` | **Fallback (Temporary Error)** — temporary Gemini hiccup | Tells you AI had a tiny hiccup and the backup brain jumped in |
+
 - **Built-in Offline Buddy (no API key needed):**
   - Works 100% offline in both English and Portuguese: greetings, `"Who are you?"` / `"Who is your owner?"`, random kid-friendly **jokes**, **space & dinosaur science facts**, and a **spoken maths helper** (`+`, `-`, `*`/`x`, `/`, plus `mais`, `menos`, `vezes`, `dividido por`).
 
@@ -189,6 +203,10 @@ Every push to `main` automatically lints, runs unit tests, builds, and publishes
 1. In GitHub repo **Settings → Pages → Source**, choose **GitHub Actions**.
 2. Open **`https://srmarquinho.github.io/lil-timmy/`** in Chrome on the Pixel 4.
 3. Rotate to **Landscape** and tap Chrome menu `⋮` → **Add to Home screen**!
+
+> **🔇 Pixel 4 tip — Stop the Android mic beep:** Android plays a built-in chime every time Chrome's speech listener restarts, and websites can't mute it directly. To silence the beep while keeping Lil Timmy's voice loud:
+> - Press a **Volume button** → tap **`⋯`** → turn **Ring & notification volume** down to **0**, and keep **Media volume** turned **up** (Lil Timmy speaks through Media volume).
+> - Or turn on **Do Not Disturb** and make sure **Settings → Sound & vibration → Do Not Disturb → Alarms & other interruptions → Media sounds** is **ON**.
 
 ### 🚀 Option B — Develop locally on your laptop
 

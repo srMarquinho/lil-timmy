@@ -1,7 +1,7 @@
 // Bilingual (EN + PT-BR) label lookup for every section of the Settings sheet.
 // Keeping all settings copy here ensures nothing is left English-only in JSX.
 
-import type { Language } from "../types.ts";
+import type { BrainFallbackReason, Language } from "../types.ts";
 import type { SettingsTabId } from "./settingsTabs.ts";
 
 export interface SettingsLabels {
@@ -47,6 +47,10 @@ export interface SettingsLabels {
     aiHintWithKey: string;
     aiHintNoKey: string;
     retryAi: string;
+    testAiKey: string;
+    testingAiKey: string;
+    testAiKeyOk: string;
+    testAiKeyFail: Record<BrainFallbackReason, (cooldown: string) => string>;
     offlineHintFallback: string;
     offlineHintActive: string;
     offlineAbilities: string;
@@ -136,6 +140,18 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintNoKey:
         "Add a Gemini API key above to enable AI Brain and AI Voice.",
       retryAi: "Try AI Brain Again",
+      testAiKey: "Test AI Key",
+      testingAiKey: "Testing Gemini connection...",
+      testAiKeyOk: "Connected! Gemini AI is ready.",
+      testAiKeyFail: {
+        offline: () => "No internet connection right now.",
+        "invalid-key": () => "API key didn't work — double-check it in Google AI Studio.",
+        quota: (time) =>
+          time
+            ? `Quota limit reached — try again in ${time}.`
+            : "Quota limit reached — try again in a moment.",
+        error: () => "Temporary Gemini error — try again in a moment.",
+      },
       offlineHintFallback:
         "Used automatically if the AI Brain goes offline, is switched off, or hits quota.",
       offlineHintActive:
@@ -228,6 +244,18 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintNoKey:
         "Adicione uma chave da API Gemini acima para ativar o Cérebro de IA e a Voz de IA.",
       retryAi: "Tentar Cérebro de IA",
+      testAiKey: "Testar Chave IA",
+      testingAiKey: "Testando conexão com o Gemini...",
+      testAiKeyOk: "Conectado! A IA Gemini está pronta.",
+      testAiKeyFail: {
+        offline: () => "Sem conexão com a internet agora.",
+        "invalid-key": () => "Chave da API não funcionou — confira no Google AI Studio.",
+        quota: (time) =>
+          time
+            ? `Limite de cota atingido — tente de novo em ${time}.`
+            : "Limite de cota atingido — tente de novo já já.",
+        error: () => "Erro temporário no Gemini — tente de novo já já.",
+      },
       offlineHintFallback:
         "Usado automaticamente se o Cérebro de IA ficar sem internet, desligado ou atingir o limite.",
       offlineHintActive:

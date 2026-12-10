@@ -26,8 +26,9 @@ Think of every React component like a puppet show:
    - Keep UI state (such as drag offsets or local form drafts) inside the child presenter that owns it; when a parent needs to reset a child's state, pass a simple `resetToken` prop or callback instead of calling `setState` inside `useEffect`.
 4. **Extract reusable subsystems into `src/hooks/`:**
    - When a presenter grows or manages an external system (storage, audio, camera, network, hardware, timers), extract a focused custom hook in `src/hooks/` and compose it inside `usePresenter(...)`.
-5. **Validate after changes:**
-   - Run the project's typecheck, test suite, and production build to confirm nothing broke.
+5. **Always write tests & validate after changes:**
+   - Add or update Vitest unit tests for every new component, presenter, or custom hook (following the `write-unit-tests` skill).
+   - Run `python3 scripts/check.py` (lint, typecheck, test suite, and production build) to confirm nothing broke.
 
 ## React Best Practices & References
 

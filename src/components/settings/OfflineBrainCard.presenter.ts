@@ -2,7 +2,8 @@
 // summary of built-in offline skills, and a Test Offline Brain button.
 
 import { useRobotStore } from "../../store/useRobotStore.ts";
-import { BRAIN_SECTION_TITLES, isAiBrainActive } from "../../utils/brainDisplay.ts";
+import { isAiBrainActive } from "../../utils/brainDisplay.ts";
+import { BRAIN_SECTION_TITLES } from "../../utils/brainLabels.ts";
 import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 
 export function usePresenter() {

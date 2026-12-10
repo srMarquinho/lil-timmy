@@ -43,6 +43,7 @@ robot together, in small steps. Assume the kid may be reading your answers.
   into typed lookup objects in `src/utils/` instead of chained ternaries,
   `if / else if` chains, or `switch` statements inside presenters or store slices.
 - Keep TypeScript, React, & Arduino comments friendly so the kid can read them.
+- **Always write unit tests:** Whenever you add a feature, helper, hook, component, or fix a bug, always add or update Vitest unit tests (covering EN + PT-BR, happy paths, and fallback/edge cases — see the `write-unit-tests` skill).
 - **Keep `README.md` up to date:** Whenever you add, change, or remove any Lil Timmy functionality (such as face styles, expressions, voice presets, bilingual commands, touch/standby behaviours, AI/vision features, keyboard shortcuts, settings, hardware/BLE capabilities, or 3D-printed parts), update `README.md` in the same change so it always reflects everything Lil Timmy can do.
 - After changes, run `python3 scripts/check.py` (BLE parity, `eslint`, `tsc --noEmit`, `vitest run`, and `vite build`).
 

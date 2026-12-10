@@ -11,6 +11,7 @@ import type {
   VoiceFallbackReason,
 } from "../../types.ts";
 import { buildGeminiEndpoint } from "../config.ts";
+import { parseGeminiRetryDelayMs } from "../geminiRetry.ts";
 import {
   PersistentVoiceCache,
   type VoiceAudioStore,
@@ -73,9 +74,15 @@ export function classifyGeminiError(err: unknown): VoiceFallbackReason {
   return "error";
 }
 
+export interface CooldownStore {
+  get: () => number;
+  set: (untilMs: number) => void;
+}
+
 export interface GeminiEngineOptions {
   persistentCache?: VoiceAudioStore;
   cooldownMs?: number;
+  cooldownStore?: CooldownStore;
   maxMemoryEntries?: number;
   maxMemoryBytes?: number;
 }
@@ -85,7 +92,7 @@ export class GeminiVoiceEngine {
   private abortControllers = new Set<AbortController>();
   private resolvedTtsModel: string | null = null;
   private missingTtsModels = new Set<string>();
-  private rateLimitedUntil = 0;
+  private cooldownStore: CooldownStore;
   private cooldownMs: number;
   private maxMemoryEntries: number;
   private maxMemoryBytes: number;
@@ -96,6 +103,17 @@ export class GeminiVoiceEngine {
   constructor(options?: GeminiEngineOptions) {
     this.persistentCache = options?.persistentCache ?? new PersistentVoiceCache();
     this.cooldownMs = options?.cooldownMs ?? TTS_RATE_LIMIT_COOLDOWN_MS;
+    if (options?.cooldownStore) {
+      this.cooldownStore = options.cooldownStore;
+    } else {
+      let localUntil = 0;
+      this.cooldownStore = {
+        get: () => localUntil,
+        set: (until) => {
+          localUntil = until;
+        },
+      };
+    }
     this.maxMemoryEntries = Math.max(
       1,
       options?.maxMemoryEntries ?? MEMORY_AUDIO_CACHE_MAX_ENTRIES
@@ -131,19 +149,20 @@ export class GeminiVoiceEngine {
   }
 
   isCoolingDown(): boolean {
-    return this.rateLimitedUntil > Date.now();
+    return this.cooldownStore.get() > Date.now();
   }
 
   getCooldownEndsAt(): number | undefined {
-    return this.rateLimitedUntil > Date.now() ? this.rateLimitedUntil : undefined;
+    const until = this.cooldownStore.get();
+    return until > Date.now() ? until : undefined;
   }
 
   clearCooldown(): void {
-    this.rateLimitedUntil = 0;
+    this.cooldownStore.set(0);
   }
 
   onApiKeyChanged(): void {
-    this.rateLimitedUntil = 0;
+    this.cooldownStore.set(0);
     this.missingTtsModels.clear();
   }
 
@@ -210,7 +229,7 @@ export class GeminiVoiceEngine {
       }
     }
 
-    const remainingMs = this.rateLimitedUntil - Date.now();
+    const remainingMs = this.cooldownStore.get() - Date.now();
     if (remainingMs > 0) {
       const cachedAlt =
         this._findInMemoryAlternative(alternatives, lang, settings.voicePreset, voiceName) ??
@@ -249,6 +268,7 @@ export class GeminiVoiceEngine {
       let saw404 = false;
       let saw429 = false;
       let allAttempted429 = true;
+      let capturedRetryMs = this.cooldownMs;
       for (let i = 0; i < modelsToTry.length; i++) {
         const modelId = modelsToTry[i];
         const { url, headers } = buildGeminiEndpoint(modelId, apiKey);
@@ -272,7 +292,7 @@ export class GeminiVoiceEngine {
         if (isCancelled()) return null;
         if (attempt.ok) {
           allAttempted429 = false;
-          this.rateLimitedUntil = 0;
+          this.cooldownStore.set(0);
           if (modelId === GEMINI_TTS_MODEL || (saw404 && !saw429)) {
             this.resolvedTtsModel = modelId;
           }
@@ -285,6 +305,9 @@ export class GeminiVoiceEngine {
           this.missingTtsModels.add(modelId);
         } else if (attempt.status === 429) {
           saw429 = true;
+          const bodyText =
+            typeof attempt.text === "function" ? await attempt.text().catch(() => "") : "";
+          capturedRetryMs = parseGeminiRetryDelayMs(attempt, bodyText, this.cooldownMs);
           let cachedAlt = this._findInMemoryAlternative(
             alternatives,
             lang,
@@ -315,14 +338,14 @@ export class GeminiVoiceEngine {
           continue;
         }
         if (saw429 && allAttempted429) {
-          this.rateLimitedUntil = Date.now() + this.cooldownMs;
+          this.cooldownStore.set(Date.now() + capturedRetryMs);
         }
         throw lastErr;
       }
 
       if (!resp) {
         if (saw429 && allAttempted429) {
-          this.rateLimitedUntil = Date.now() + this.cooldownMs;
+          this.cooldownStore.set(Date.now() + capturedRetryMs);
         }
         throw lastErr ?? new Error("Gemini TTS unavailable");
       }

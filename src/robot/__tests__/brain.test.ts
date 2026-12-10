@@ -212,7 +212,7 @@ describe("Kid-safe bilingual Brain", () => {
     expect(offlineSentences).toEqual([offlineReply]);
   });
 
-  it("detects quota exhaustion statuses for Voice and notifies Brain callers on HTTP 429", async () => {
+  it("classifies HTTP 429, 401/403, 5xx, and offline failures and speaks tailored bilingual fallback lines", async () => {
     expect(isQuotaExhaustedStatus("📱 Browser (Karen) — fallback: Gemini TTS HTTP 429")).toBe(true);
     expect(
       isQuotaExhaustedStatus("📱 Browser (Samantha) — fallback: Gemini quota cooling down (30s)")
@@ -222,41 +222,102 @@ describe("Kid-safe bilingual Brain", () => {
 
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce({ ok: false, status: 429 })
-      .mockResolvedValueOnce({ ok: false, status: 429 })
-      .mockResolvedValueOnce({ ok: false, status: 500 });
+      // 1. HTTP 401 invalid API key
+      .mockResolvedValueOnce({ ok: false, status: 401, text: async () => "" })
+      // 2. HTTP 500 temporary server error
+      .mockResolvedValueOnce({ ok: false, status: 500, text: async () => "" })
+      // 3. HTTP 429 with real RetryInfo delay in JSON body
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        headers: new Headers(),
+        text: async () =>
+          JSON.stringify({
+            error: { details: [{ retryDelay: "32s" }] },
+          }),
+      })
+      // 4. Network error (Failed to fetch)
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"));
     vi.stubGlobal("fetch", fetchMock);
 
     const brain = new Brain(DEFAULT_CONFIG);
-    let askQuotaHits = 0;
-    await brain.ask("Tell me a story", {
-      lang: "en",
-      apiKey: "test-key",
-      onQuotaExhausted: () => {
-        askQuotaHits += 1;
-      },
-    });
-    expect(askQuotaHits).toBe(1);
+    const seenReasons: string[] = [];
 
-    let streamQuotaHits = 0;
-    await brain.askStream("Tell me another story", {
+    // 1. Invalid key -> English catch-all mentions checking Settings key (not "add a free key")
+    const badKeyReply = await brain.ask("Explain quantum entanglement", {
       lang: "en",
-      apiKey: "test-key",
-      onQuotaExhausted: () => {
-        streamQuotaHits += 1;
-      },
+      apiKey: "bad-key",
+      onGeminiFallback: (reason) => seenReasons.push(reason),
     });
-    expect(streamQuotaHits).toBe(1);
+    expect(seenReasons[0]).toBe("invalid-key");
+    expect(badKeyReply.toLowerCase()).toContain("key");
 
-    // Non-429 errors (e.g. 500) do not fire onQuotaExhausted
-    let serverErrQuotaHits = 0;
-    await brain.ask("Another question", {
+    // 2. Server 500 -> Portuguese catch-all mentions a temporary hiccup
+    const errReply = await brain.ask("Explica gravidade quântica", {
+      lang: "pt",
+      apiKey: "test-key",
+      onGeminiFallback: (reason) => seenReasons.push(reason),
+    });
+    expect(seenReasons[1]).toBe("error");
+    expect(errReply.toLowerCase()).toContain("engasgada");
+
+    // 3. Quota 429 -> parses real 32s retryDelay and mentions it in spoken reply
+    let capturedCooldownEnd: number | undefined;
+    const quotaReply = await brain.askStream("Tell me a story about Mars", {
       lang: "en",
       apiKey: "test-key",
-      onQuotaExhausted: () => {
-        serverErrQuotaHits += 1;
+      onGeminiFallback: (reason, cooldownEndsAt) => {
+        seenReasons.push(reason);
+        capturedCooldownEnd = cooldownEndsAt;
       },
     });
-    expect(serverErrQuotaHits).toBe(0);
+    expect(seenReasons[2]).toBe("quota");
+    expect(capturedCooldownEnd).toBeDefined();
+    expect(quotaReply).toContain("32s");
+
+    // While cooling down (cooldownEndsAt owned by Zustand and passed in), ask() skips fetch
+    const callsBeforeCooldown = fetchMock.mock.calls.length;
+    await brain.ask("Another question during cooldown", {
+      lang: "en",
+      apiKey: "test-key",
+      cooldownEndsAt: capturedCooldownEnd,
+      onGeminiFallback: (reason) => seenReasons.push(reason),
+    });
+    expect(fetchMock.mock.calls.length).toBe(callsBeforeCooldown);
+    expect(seenReasons[3]).toBe("quota");
+
+    // 4. Without an active cooldown, network error classifies as offline
+    const offlineReply = await brain.ask("Why is the sky blue?", {
+      lang: "en",
+      apiKey: "test-key",
+      onGeminiFallback: (reason) => seenReasons.push(reason),
+    });
+    expect(seenReasons[4]).toBe("offline");
+    expect(offlineReply.toLowerCase()).toContain("internet");
+  });
+
+  it("tests Gemini API key connections cleanly via testConnection()", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, status: 200 })
+      .mockResolvedValueOnce({ ok: false, status: 403, text: async () => "" })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        headers: new Headers({ "Retry-After": "19" }),
+        text: async () => "",
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const brain = new Brain(DEFAULT_CONFIG);
+
+    expect(await brain.testConnection("")).toEqual({ ok: false, reason: "invalid-key" });
+    expect(await brain.testConnection("good-key")).toEqual({ ok: true });
+    expect(await brain.testConnection("bad-key")).toEqual({ ok: false, reason: "invalid-key" });
+    expect(await brain.testConnection("quota-key")).toEqual({
+      ok: false,
+      reason: "quota",
+      retryAfterMs: 19_000,
+    });
   });
 });

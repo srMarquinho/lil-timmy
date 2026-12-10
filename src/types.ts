@@ -1,4 +1,5 @@
 export type * from "./types/common.ts";
+export type * from "./types/brain.ts";
 export type * from "./types/face.ts";
 export type * from "./types/hardware.ts";
 export type * from "./types/voice.ts";

@@ -9,13 +9,11 @@ import { Brain } from "../robot/brain.ts";
 import { loadSettings, saveSettings } from "../robot/config.ts";
 import { Ears } from "../robot/ears.ts";
 import { STRINGS } from "../robot/i18n.ts";
+import { loadQuotaCooldowns, saveQuotaCooldowns } from "../robot/quotaStorage.ts";
 import { Vision } from "../robot/vision.ts";
-import {
-  Voice,
-  isQuotaExhaustedStatus,
-  isVoiceQuotaExhausted,
-} from "../robot/voice.ts";
+import { Voice } from "../robot/voice.ts";
 import type { Expression, RobotSettings } from "../types.ts";
+import { resolveAiStatus } from "../utils/brainDisplay.ts";
 import { MIC_ERROR_STRING_KEY } from "../utils/uiLabels.ts";
 import { createCommandSlice } from "./slices/commandSlice.ts";
 import { createHardwareSlice } from "./slices/hardwareSlice.ts";
@@ -33,20 +31,19 @@ export const EXPRESSION_RESET_DELAY_MS = 8_000;
 export const STANDBY_DELAY_MS = 150_000;
 
 // When the robot finishes an action and relaxes, it goes back to happy —
-// or sleepy if Gemini AI ran out of quota ("no more AI").
+// or sleepy ONLY while Gemini AI (Brain or Voice) is cooling down from a quota / rate limit,
+// derived from the single resolveAiStatus() source of truth.
 export function getRestingExpression(
-  state: Pick<RobotStoreState, "brainQuotaExhausted" | "voiceStatus"> &
-    Partial<Pick<RobotStoreState, "voiceState">>
+  state: Pick<RobotStoreState, "brainState" | "voiceStatus"> &
+    Partial<Pick<RobotStoreState, "voiceState" | "settings">>,
+  nowMs = Date.now()
 ): Expression {
-  return state.brainQuotaExhausted ||
-    isVoiceQuotaExhausted(state.voiceState) ||
-    isQuotaExhaustedStatus(state.voiceStatus)
-    ? "sleepy"
-    : DEFAULT_EXPRESSION;
+  return resolveAiStatus(state, nowMs).isQuotaCoolingDown ? "sleepy" : DEFAULT_EXPRESSION;
 }
 
 export const useRobotStore = create<RobotStoreState>((set, get) => {
   const initialSettings = loadSettings();
+  const initialQuota = loadQuotaCooldowns();
 
   // Imperative hardware & browser controllers (non-reactive)
   const brain = new Brain(initialSettings);
@@ -55,6 +52,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
   let lastSpeechSource: SpeechSource = null;
   let expressionResetTimer: ReturnType<typeof setTimeout> | null = null;
   let standbyTimer: ReturnType<typeof setTimeout> | null = null;
+  let quotaWakeupTimer: ReturnType<typeof setTimeout> | null = null;
 
   const cancelExpressionReset = () => {
     if (expressionResetTimer !== null) {
@@ -70,16 +68,29 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     }
   };
 
+  const cancelQuotaWakeup = () => {
+    if (quotaWakeupTimer !== null) {
+      globalThis.clearTimeout(quotaWakeupTimer);
+      quotaWakeupTimer = null;
+    }
+  };
+
   const enterStandby = () => {
     cancelStandbyTimer();
     cancelExpressionReset();
     brainAbort?.abort();
     brainAbort = null;
+    const prevBrain = get().brainState;
     set({
       isStandby: true,
       drawerOpen: false,
       remoteOpen: false,
       speechText: "",
+      brainState: {
+        ...prevBrain,
+        lastReplySource: null,
+        lastReplyFallbackReason: undefined,
+      },
     });
     voice.stop();
     if (ble.connected) {
@@ -115,10 +126,53 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
       const latest = get();
       if (!latest || latest.isSpeaking || latest.isStandby || brainAbort !== null) return;
       const target = getRestingExpression(latest);
-      if (latest.expression !== target || latest.speechText !== "") {
-        set({ expression: target, speechText: "" });
+      if (
+        latest.expression !== target ||
+        latest.speechText !== "" ||
+        latest.brainState.lastReplySource !== null
+      ) {
+        set({
+          expression: target,
+          speechText: "",
+          brainState: {
+            ...latest.brainState,
+            lastReplySource: null,
+            lastReplyFallbackReason: undefined,
+          },
+        });
       }
     }, EXPRESSION_RESET_DELAY_MS);
+  };
+
+  // Automatically wake Lil Timmy from his sleepy quota face once the cooldown expires!
+  const scheduleQuotaWakeup = (cooldownEndsAt?: number) => {
+    cancelQuotaWakeup();
+    if (!cooldownEndsAt) return;
+    const delayMs = cooldownEndsAt - Date.now();
+    if (delayMs <= 0) return;
+    quotaWakeupTimer = globalThis.setTimeout(() => {
+      quotaWakeupTimer = null;
+      const latest = get();
+      if (!latest) return;
+      const now = Date.now();
+      const brainExpired =
+        latest.brainState.fallbackReason === "quota" &&
+        latest.brainState.cooldownEndsAt !== undefined &&
+        latest.brainState.cooldownEndsAt <= now;
+      const nextBrainState = brainExpired
+        ? { ...latest.brainState, fallbackReason: null, cooldownEndsAt: undefined }
+        : latest.brainState;
+      const nextState = { ...latest, brainState: nextBrainState };
+      if (brainExpired) {
+        set({ brainState: nextBrainState });
+      }
+      if (!latest.isSpeaking && !latest.isStandby && brainAbort === null) {
+        const target = getRestingExpression(nextState, now);
+        if (latest.expression === "sleepy" && target !== "sleepy") {
+          set({ expression: target });
+        }
+      }
+    }, delayMs + 50);
   };
 
   const recordInteraction = () => {
@@ -186,10 +240,28 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     },
     undefined,
     {
+      // Voice cooldown lives in Zustand (single source of truth) rather than a private duplicate field
+      cooldownStore: {
+        get: () => get()?.voiceState.cooldownEndsAt ?? initialQuota.voiceCooldownEndsAt ?? 0,
+        set: (untilMs) => {
+          const state = get();
+          if (!state) return;
+          const nextCooldown = untilMs > Date.now() ? untilMs : undefined;
+          set({
+            voiceState: {
+              ...state.voiceState,
+              cooldownEndsAt: nextCooldown,
+            },
+          });
+        },
+      },
       onStateChange: (voiceState) => {
         const state = get();
         if (!state) return;
         set({ voiceState, voiceStatus: voiceState.statusText });
+        if (voiceState.fallbackReason === "quota" && voiceState.cooldownEndsAt) {
+          scheduleQuotaWakeup(voiceState.cooldownEndsAt);
+        }
         // Never snap to sleepy mid-speech; scheduleExpressionReset() waits until
         // speaking finishes and then drifts to sleepy if quota is exhausted.
         scheduleExpressionReset();
@@ -222,6 +294,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
 
   const ctx: RobotStoreContext = {
     initialSettings,
+    initialQuota,
     brain,
     vision,
     ears,
@@ -254,10 +327,11 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     setSpeechText,
     scheduleExpressionReset,
     cancelExpressionReset,
+    scheduleQuotaWakeup,
     recordInteraction,
   };
 
-  return {
+  const initialSliceState = {
     isStandby: false,
     interactionCount: 0,
     recordInteraction,
@@ -268,4 +342,26 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     ...createCommandSlice(set, get, ctx),
     ...createHardwareSlice(set, get, ctx),
   };
+
+  // If a persisted quota cooldown was restored on boot, schedule its automatic wake-up timer
+  const bootStatus = resolveAiStatus(initialSliceState);
+  if (bootStatus.nextCooldownEndsAt) {
+    scheduleQuotaWakeup(bootStatus.nextCooldownEndsAt);
+  }
+
+  return initialSliceState;
+});
+
+// Single persistence bridge: whenever Zustand's cooldown timestamps change,
+// mirror them to localStorage so reloads keep the countdown & skip wasted 429 calls.
+useRobotStore.subscribe((state, prevState) => {
+  if (
+    state.brainState.cooldownEndsAt !== prevState.brainState.cooldownEndsAt ||
+    state.voiceState.cooldownEndsAt !== prevState.voiceState.cooldownEndsAt
+  ) {
+    saveQuotaCooldowns({
+      brainCooldownEndsAt: state.brainState.cooldownEndsAt,
+      voiceCooldownEndsAt: state.voiceState.cooldownEndsAt,
+    });
+  }
 });

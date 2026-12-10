@@ -19,7 +19,8 @@ afterEach(() => {
     remoteOpen: false,
     speechText: "",
     voiceStatus: "",
-    brainQuotaExhausted: false,
+    brainState: { fallbackReason: null, lastReplySource: null },
+    brainKeyTestStatus: { state: "idle" },
   });
 });
 
@@ -285,60 +286,90 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().speechText).toBe("");
   });
 
-  it("returns to sleepy instead of happy after an action when AI quota is exhausted", async () => {
+  it("returns to sleepy ONLY for quota cooldown and auto-wakes when the cooldown expires", async () => {
     vi.useFakeTimers();
 
+    const now = Date.now();
     expect(
-      getRestingExpression({ brainQuotaExhausted: false, voiceStatus: "" })
+      getRestingExpression({
+        brainState: { fallbackReason: null, lastReplySource: null },
+        voiceStatus: "",
+      }, now)
     ).toBe(DEFAULT_EXPRESSION);
     expect(
-      getRestingExpression({ brainQuotaExhausted: true, voiceStatus: "" })
+      getRestingExpression({
+        brainState: { fallbackReason: "quota", cooldownEndsAt: now + 30_000, lastReplySource: null },
+        voiceStatus: "",
+      }, now)
     ).toBe("sleepy");
+    // Non-quota fallbacks (offline, invalid-key, temporary error) keep the resting face happy!
     expect(
       getRestingExpression({
-        brainQuotaExhausted: false,
+        brainState: { fallbackReason: "offline", lastReplySource: null },
+        voiceStatus: "",
+      }, now)
+    ).toBe(DEFAULT_EXPRESSION);
+    expect(
+      getRestingExpression({
+        brainState: { fallbackReason: "invalid-key", lastReplySource: null },
+        voiceStatus: "",
+      }, now)
+    ).toBe(DEFAULT_EXPRESSION);
+    expect(
+      getRestingExpression({
+        brainState: { fallbackReason: "error", lastReplySource: null },
+        voiceStatus: "",
+      }, now)
+    ).toBe(DEFAULT_EXPRESSION);
+    expect(
+      getRestingExpression({
+        brainState: { fallbackReason: null, lastReplySource: null },
         voiceStatus: "📱 Browser (Karen) — fallback: Gemini TTS HTTP 429",
-      })
+      }, now)
     ).toBe("sleepy");
     expect(
       getRestingExpression({
-        brainQuotaExhausted: false,
+        brainState: { fallbackReason: null, lastReplySource: null },
         voiceStatus: "",
         voiceState: {
           activeEngine: "browser",
           source: "browser-fallback",
           voiceLabel: "Karen",
           fallbackReason: "quota",
+          cooldownEndsAt: now + 30_000,
           statusText: "",
         },
-      })
+      }, now)
     ).toBe("sleepy");
 
-    // Simulate Gemini Brain returning HTTP 429 while talking about the ocean
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 429 }));
+    // Simulate Gemini Brain returning HTTP 429 with a 20s Retry-After while talking about the ocean
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        headers: new Headers({ "Retry-After": "20" }),
+        text: async () => "",
+      })
+    );
     useRobotStore.getState().updateApiKey("test-key-429");
     useRobotStore.getState().toggleAiVoice(false);
 
     await useRobotStore.getState().submitText("tell me about the ocean");
-    // Keeps the topic face right after the action
-    expect(useRobotStore.getState().brainQuotaExhausted).toBe(true);
+    // Keeps the topic face right after the action and records fallback source
+    expect(useRobotStore.getState().brainState.fallbackReason).toBe("quota");
+    expect(useRobotStore.getState().brainState.lastReplySource).toBe("fallback");
     expect(useRobotStore.getState().expression).toBe("mermaid");
 
-    // After the delay, drifts to sleepy because AI quota is exhausted and clears the caption
+    // After the expression delay, drifts to sleepy because AI quota is cooling down
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS);
     expect(useRobotStore.getState().expression).toBe("sleepy");
     expect(useRobotStore.getState().speechText).toBe("");
+    expect(useRobotStore.getState().brainState.lastReplySource).toBeNull();
 
-    // A quick pet wakes the face up to happy/love, then drifts back to sleepy
-    useRobotStore.getState().pet("head");
-    expect(useRobotStore.getState().expression).toBe("happy");
-    vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS);
-    expect(useRobotStore.getState().expression).toBe("sleepy");
-
-    // Entering a fresh API key clears the exhausted flag and wakes back to happy
-    useRobotStore.getState().updateApiKey("fresh-key");
-    expect(useRobotStore.getState().brainQuotaExhausted).toBe(false);
-    vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS);
+    // Once the remaining 20s cooldown finishes, Lil Timmy automatically wakes back up to happy!
+    vi.advanceTimersByTime(13_000);
+    expect(useRobotStore.getState().brainState.fallbackReason).toBeNull();
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
   });
 
@@ -381,7 +412,7 @@ describe("useRobotStore (Zustand shared store)", () => {
     await useRobotStore.getState().submitText("tell me something");
 
     // Quota is exhausted, robot is currently speaking — must NOT be sleepy yet!
-    expect(useRobotStore.getState().brainQuotaExhausted).toBe(true);
+    expect(useRobotStore.getState().brainState.fallbackReason).toBe("quota");
     expect(useRobotStore.getState().isSpeaking).toBe(true);
     expect(useRobotStore.getState().expression).not.toBe("sleepy");
 
@@ -645,11 +676,16 @@ describe("useRobotStore (Zustand shared store)", () => {
 
   it("always wakes from standby with a happy face even if AI quota was previously exhausted", () => {
     useRobotStore.setState({
-      brainQuotaExhausted: true,
+      brainState: {
+        fallbackReason: "quota",
+        cooldownEndsAt: Date.now() + 30_000,
+        lastReplySource: "fallback",
+      },
       voiceStatus: "📱 Browser — fallback: Gemini TTS HTTP 429",
     });
     useRobotStore.getState().enterStandby();
     expect(useRobotStore.getState().isStandby).toBe(true);
+    expect(useRobotStore.getState().brainState.lastReplySource).toBeNull();
 
     useRobotStore.getState().recordInteraction();
     expect(useRobotStore.getState().isStandby).toBe(false);
@@ -669,7 +705,7 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().interactionCount).toBe(before + 2);
   });
 
-  it("tracks the active Settings tab and remembers it across open and close", () => {
+  it("always opens Settings on the first tab (hardware) when called without a tab argument", () => {
     expect(useRobotStore.getState().settingsTab).toBe("hardware");
 
     useRobotStore.getState().openSettings();
@@ -678,11 +714,11 @@ describe("useRobotStore (Zustand shared store)", () => {
 
     useRobotStore.getState().closeSettings();
     expect(useRobotStore.getState().drawerOpen).toBe(false);
-    expect(useRobotStore.getState().settingsTab).toBe("ai");
 
+    // Re-opening Settings via the cog resets to the first tab ("hardware")
     useRobotStore.getState().openSettings();
     expect(useRobotStore.getState().drawerOpen).toBe(true);
-    expect(useRobotStore.getState().settingsTab).toBe("ai");
+    expect(useRobotStore.getState().settingsTab).toBe("hardware");
 
     useRobotStore.getState().selectSettingsTab("fallback");
     expect(useRobotStore.getState().settingsTab).toBe("fallback");
@@ -707,9 +743,45 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(useRobotStore.getState().speechText).toContain("9");
 
-    useRobotStore.setState({ brainQuotaExhausted: true });
+    useRobotStore.setState({
+      brainState: { fallbackReason: "quota", lastReplySource: null },
+    });
     useRobotStore.getState().retryAiBrain();
-    expect(useRobotStore.getState().brainQuotaExhausted).toBe(false);
+    expect(useRobotStore.getState().brainState.fallbackReason).toBeNull();
+  });
+
+  it("opens Settings directly to a requested tab, syncs offline status, and tests API keys", async () => {
+    useRobotStore.getState().openSettings("ai");
+    expect(useRobotStore.getState().drawerOpen).toBe(true);
+    expect(useRobotStore.getState().settingsTab).toBe("ai");
+
+    useRobotStore.getState().updateApiKey("fake-gemini-key");
+    useRobotStore.getState().toggleAiBrain(true);
+    useRobotStore.getState().syncNetworkOnline(false);
+    expect(useRobotStore.getState().brainState.fallbackReason).toBe("offline");
+
+    useRobotStore.getState().syncNetworkOnline(true);
+    expect(useRobotStore.getState().brainState.fallbackReason).toBeNull();
+
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce({ ok: false, status: 401, text: async () => "" })
+        .mockResolvedValueOnce({ ok: true, status: 200 })
+    );
+
+    await useRobotStore.getState().testAiKey();
+    expect(useRobotStore.getState().brainKeyTestStatus).toEqual({
+      state: "error",
+      reason: "invalid-key",
+      cooldownEndsAt: undefined,
+    });
+    expect(useRobotStore.getState().brainState.fallbackReason).toBe("invalid-key");
+
+    await useRobotStore.getState().testAiKey();
+    expect(useRobotStore.getState().brainKeyTestStatus).toEqual({ state: "ok" });
+    expect(useRobotStore.getState().brainState.fallbackReason).toBeNull();
   });
 
   it("tests the Offline Fallback Brain directly in English and Portuguese", () => {

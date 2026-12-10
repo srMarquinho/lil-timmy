@@ -31,6 +31,7 @@ import {
   TTS_RATE_LIMIT_COOLDOWN_MS,
   buildGeminiTtsPrompt,
   classifyGeminiError,
+  type CooldownStore,
 } from "./voice/geminiEngine.ts";
 
 export {
@@ -90,6 +91,7 @@ export function isVoiceQuotaExhausted(state: VoiceState | null | undefined): boo
 export interface VoiceOptions {
   persistentCache?: VoiceAudioStore;
   cooldownMs?: number;
+  cooldownStore?: CooldownStore;
   maxMemoryEntries?: number;
   maxMemoryBytes?: number;
   onStateChange?: (state: VoiceState) => void;
@@ -127,6 +129,7 @@ export class Voice {
     this.geminiEngine = new GeminiVoiceEngine({
       persistentCache: options?.persistentCache,
       cooldownMs: options?.cooldownMs,
+      cooldownStore: options?.cooldownStore,
       maxMemoryEntries: options?.maxMemoryEntries,
       maxMemoryBytes: options?.maxMemoryBytes,
     });

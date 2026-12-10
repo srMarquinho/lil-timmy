@@ -21,9 +21,9 @@ export function createUiSlice(set: StoreSet, ctx: RobotStoreContext): UiSlice {
     remoteOpen: false,
     settingsTab: DEFAULT_SETTINGS_TAB,
 
-    openSettings: () => {
+    openSettings: (tab = DEFAULT_SETTINGS_TAB) => {
       ctx.recordInteraction();
-      set({ drawerOpen: true, remoteOpen: false });
+      set({ drawerOpen: true, remoteOpen: false, settingsTab: tab });
     },
 
     closeSettings: () => set({ drawerOpen: false }),

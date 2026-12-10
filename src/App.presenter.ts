@@ -43,6 +43,20 @@ export function usePresenter() {
     };
   }, []);
 
+  // Keep the AI Brain status pill in sync immediately if Wi-Fi drops or returns
+  useEffect(() => {
+    const syncOnline = () => {
+      useRobotStore.getState().syncNetworkOnline(navigator.onLine);
+    };
+    syncOnline();
+    window.addEventListener("online", syncOnline);
+    window.addEventListener("offline", syncOnline);
+    return () => {
+      window.removeEventListener("online", syncOnline);
+      window.removeEventListener("offline", syncOnline);
+    };
+  }, []);
+
   // Periodic family face recognition greeting when camera is active
   useEffect(() => {
     const id = window.setInterval(() => {

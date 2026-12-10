@@ -23,6 +23,7 @@ Each mission ends with something that works! Tick the boxes as you go.
 
 - [x] 👨 Enable **GitHub Pages** (**Settings → Pages → Source: GitHub Actions**) so Lil Timmy publishes to `https://srmarquinho.github.io/lil-timmy/` (or run `npm run dev` locally)
 - [ ] 🤝 Open `https://srmarquinho.github.io/lil-timmy/` in Chrome on the Pixel 4 (landscape!) and tap **Add to Home screen**
+- [ ] 🤝 Silence Android's mic restart beep on the Pixel 4: press a **Volume button** → **`⋯`** → set **Ring & notification volume** to **0** while keeping **Media volume** up (or enable **Do Not Disturb** with **Media sounds** ON)
 - [ ] 🧒 Tap the forehead & cheeks to pet it! Pet 3 times quickly for 😍 *love overload*
 - [ ] 🧒 Tap **`🛑 Edge`** (or press **`E`**) to pretend the robot spotted a table edge!
 - [ ] 🧒 Tap **`🇬🇧 EN` / `🇧🇷 PT`** and try `cara de surpreso`, `make a sleepy face`, `dança`

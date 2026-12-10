@@ -13,6 +13,9 @@ import {
 import { pickTopicExpression, resolveChatExpression } from "../../robot/topicExpression.ts";
 import { IDLE_VOICE_STATE } from "../../robot/voice.ts";
 import type { Expression } from "../../types.ts";
+import { isAiBrainActive } from "../../utils/brainDisplay.ts";
+import { IDLE_BRAIN_STATE } from "../../utils/brainLabels.ts";
+import { isAiVoiceActive } from "../../utils/voiceDisplay.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
 export type SpeechSlice = Pick<
@@ -22,7 +25,7 @@ export type SpeechSlice = Pick<
   | "speechText"
   | "voiceStatus"
   | "voiceState"
-  | "brainQuotaExhausted"
+  | "brainState"
   | "say"
   | "pet"
   | "reactToCliff"
@@ -36,7 +39,7 @@ export function createSpeechSlice(
   get: StoreGet,
   ctx: RobotStoreContext
 ): SpeechSlice {
-  const { initialSettings, brain, vision, voice } = ctx;
+  const { initialSettings, initialQuota, brain, vision, voice } = ctx;
   let wakeFollowUpActive = false;
   let wakeFollowUpTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -57,23 +60,54 @@ export function createSpeechSlice(
     }, WAKE_FOLLOWUP_WINDOW_MS);
   };
 
+  const initialBrainCooldown =
+    isAiBrainActive(initialSettings) ? initialQuota.brainCooldownEndsAt : undefined;
+  const initialVoiceCooldown =
+    isAiVoiceActive(initialSettings) ? initialQuota.voiceCooldownEndsAt : undefined;
+  const initialOffline =
+    typeof navigator !== "undefined" &&
+    navigator.onLine === false &&
+    isAiBrainActive(initialSettings);
+
   return {
-    expression: "happy",
+    expression: initialBrainCooldown || initialVoiceCooldown ? "sleepy" : "happy",
     isSpeaking: false,
     speechText: STRINGS[initialSettings.language].greetingBoot(
       initialSettings.robotName,
       initialSettings.ownerName
     ),
     voiceStatus: "",
-    voiceState: { ...IDLE_VOICE_STATE },
-    brainQuotaExhausted: false,
+    voiceState: initialVoiceCooldown
+      ? {
+          ...IDLE_VOICE_STATE,
+          source: "browser-fallback",
+          fallbackReason: "quota",
+          cooldownEndsAt: initialVoiceCooldown,
+        }
+      : { ...IDLE_VOICE_STATE },
+    brainState: initialBrainCooldown
+      ? {
+          ...IDLE_BRAIN_STATE,
+          fallbackReason: "quota",
+          cooldownEndsAt: initialBrainCooldown,
+        }
+      : {
+          ...IDLE_BRAIN_STATE,
+          fallbackReason: initialOffline ? "offline" : null,
+        },
 
     say: (text, mood = null) => {
       ctx.abortBrain();
       ctx.setLastSpeechSource("other");
+      const prevBrain = get().brainState;
+      const clearedBrain =
+        prevBrain.lastReplySource !== null
+          ? { ...prevBrain, lastReplySource: null, lastReplyFallbackReason: undefined }
+          : prevBrain;
       if (mood) {
-        ctx.setExpression(mood, { speechText: text });
+        ctx.setExpression(mood, { speechText: text, brainState: clearedBrain });
       } else {
+        set({ brainState: clearedBrain });
         ctx.setSpeechText(text);
       }
       voice.speak(text, get().settings.language);
@@ -92,6 +126,12 @@ export function createSpeechSlice(
 
       ctx.abortBrain();
       ctx.setLastSpeechSource(spot === "stroke" ? "stroke" : "other");
+      const prevBrain = get().brainState;
+      if (prevBrain.lastReplySource !== null) {
+        set({
+          brainState: { ...prevBrain, lastReplySource: null, lastReplyFallbackReason: undefined },
+        });
+      }
 
       const lines = reaction.lines.map((line) => line.replace(/\{owner\}/g, ownerName));
       voice.speakReaction(lines, lang, (chosen) => ctx.setSpeechText(chosen));
@@ -166,12 +206,37 @@ export function createSpeechSlice(
         lang,
         apiKey,
         currentPerson: vision.currentPerson,
+        cooldownEndsAt: get().brainState.cooldownEndsAt,
         signal: abortController.signal,
-        onQuotaExhausted: () => {
-          set({ brainQuotaExhausted: true });
+        onGeminiFallback: (reason, cooldownEndsAt) => {
+          set((state) => ({
+            brainState: {
+              ...state.brainState,
+              fallbackReason: reason,
+              cooldownEndsAt: reason === "quota" ? cooldownEndsAt : undefined,
+            },
+          }));
+          if (reason === "quota") {
+            ctx.scheduleQuotaWakeup(cooldownEndsAt);
+          }
         },
         onGeminiSuccess: () => {
-          set({ brainQuotaExhausted: false });
+          set((state) => ({
+            brainState: {
+              ...state.brainState,
+              fallbackReason: null,
+              cooldownEndsAt: undefined,
+            },
+          }));
+        },
+        onReplySource: (source, fallbackReason) => {
+          set((state) => ({
+            brainState: {
+              ...state.brainState,
+              lastReplySource: source,
+              lastReplyFallbackReason: fallbackReason,
+            },
+          }));
         },
         onPartial: (partial) => {
           if (abortController.signal.aborted || !partial) return;

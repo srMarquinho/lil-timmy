@@ -16,6 +16,7 @@ Stay cheerful — every real robot builder hits bugs! Test one piece at a time.
    `python3 scripts/check.py`
 2. **Check the problem area:**
    - **Camera, mic, or Bluetooth blocked on Pixel 4:** Chrome requires `https://` OR `http://localhost:...` (not `file://` and not plain `http://192.168...`). Open the live HTTPS GitHub Pages site (`https://srmarquinho.github.io/lil-timmy/`), or for local dev use `adb reverse tcp:5173 tcp:5173` with `npm run dev` / serve `dist/` in Termux on `http://localhost:8000`.
+   - **Phone beeps / chimes repeatedly while the mic is listening on Pixel 4:** Android's speech service plays a system chime whenever `SpeechRecognition` restarts and websites cannot mute it. Turn **Ring & notification volume** down to **0** while keeping **Media volume** up (Lil Timmy speaks via Media volume), or turn on **Do Not Disturb** with **Settings → Sound & vibration → Do Not Disturb → Alarms & other interruptions → Media sounds** enabled.
    - **Web Bluetooth doesn't find `HomemadeRobot`:** Make sure Android **Bluetooth** and **Location** are enabled for Chrome, the ESP32 is powered, and the Serial Monitor says `Advertising BLE as 'HomemadeRobot'`.
    - **No Portuguese voice / wrong accent:** On Android Pixel 4, open **Settings → System → Languages / Text-to-speech output** and make sure Google Speech Recognition & Synthesis has **Portuguese (Brazil)** downloaded.
    - **Tank spins instead of driving straight (or drives backward):** Unplug power and swap the two wires on the backward motor (or swap its two pin numbers in `robot_body.ino`).

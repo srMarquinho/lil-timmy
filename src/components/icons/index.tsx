@@ -296,3 +296,37 @@ export function CameraOffIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function WifiOffIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <line x1="2" y1="2" x2="22" y2="22" />
+      <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+      <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+      <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+      <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+      <path d="M5 12.85a10 10 0 0 1 5.17-2.69" />
+      <line x1="12" y1="20" x2="12.01" y2="20" />
+    </IconBase>
+  );
+}
+
+export function KeyIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="7.5" cy="15.5" r="4.5" />
+      <path d="M11 12l9-9" />
+      <path d="M16 7l2 2" />
+      <path d="M19 4l2 2" />
+    </IconBase>
+  );
+}
+
+export function CheckCircleIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="8.5 12.5 11 15 16 9.5" />
+    </IconBase>
+  );
+}

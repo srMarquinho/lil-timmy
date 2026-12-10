@@ -31,16 +31,17 @@ Before editing or adding files, read a neighboring file of the same kind and fol
 - **Keep edits focused:** Don't reformat unrelated lines or rewrite working code outside your task scope.
 - **Clean up leftover code:** Whenever you remove, replace, or refactor a component or feature, sweep for and delete any orphaned files, unused exports or icons (e.g. in `src/components/icons/index.tsx`), unused props/labels, and dead CSS rules in `src/style.css` that are no longer referenced anywhere.
 
-## 3. Lint & Verify Every Change
+## 3. Test, Lint & Verify Every Change
 
 After adding or changing code:
-1. Run ESLint to catch style, TypeScript, and React Hooks issues:
+1. **Always write or update Vitest unit tests** for every new feature, helper, hook, component, or bug fix (follow the `write-unit-tests` skill — cover EN + PT-BR, happy paths, and fallback/edge cases).
+2. Run ESLint to catch style, TypeScript, and React Hooks issues:
    ```bash
    npm run lint
    ```
    (Use `npm run lint:fix` for safe auto-fixes.)
-2. Run the full project check suite (file hygiene, BLE parity, ESLint, `tsc --noEmit`, `vitest run`, and `vite build`):
+3. Run the full project check suite (file hygiene, BLE parity, ESLint, `tsc --noEmit`, `vitest run`, and `vite build`):
    ```bash
    python3 scripts/check.py
    ```
-3. Fix every lint error before finishing — never disable ESLint rules with `eslint-disable` unless there is a documented, unavoidable reason.
+4. Fix every lint and test error before finishing — never disable ESLint rules with `eslint-disable` unless there is a documented, unavoidable reason.

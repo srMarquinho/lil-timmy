@@ -5,11 +5,14 @@ import type { StoreApi } from "zustand";
 import type { BLEBody } from "../robot/ble.ts";
 import type { Brain } from "../robot/brain.ts";
 import type { Ears } from "../robot/ears.ts";
+import type { PersistedQuotaCooldowns } from "../robot/quotaStorage.ts";
 import type { Vision } from "../robot/vision.ts";
 import type { Voice } from "../robot/voice.ts";
 import type { VoiceCacheStats } from "../robot/voiceCache.ts";
 import type {
   BleMoveCommand,
+  BrainState,
+  BrainTestStatus,
   Expression,
   FaceProfileSummary,
   FaceStyle,
@@ -43,7 +46,8 @@ export interface RobotStoreState {
   availableSystemVoices: SpeechSynthesisVoice[];
   voiceStatus: string;
   voiceState: VoiceState;
-  brainQuotaExhausted: boolean;
+  brainState: BrainState;
+  brainKeyTestStatus: BrainTestStatus;
   cacheStats: VoiceCacheStats | null;
 
   // Speech & conversation actions
@@ -75,7 +79,7 @@ export interface RobotStoreState {
   deleteFace: (name: string) => void;
 
   // UI sheet & remote overlay actions
-  openSettings: () => void;
+  openSettings: (tab?: SettingsTabId) => void;
   closeSettings: () => void;
   selectSettingsTab: (tab: SettingsTabId) => void;
   openRemote: () => void;
@@ -94,6 +98,8 @@ export interface RobotStoreState {
   testBrowserFallbackVoice: () => void;
   toggleAiBrain: (enabled: boolean) => void;
   retryAiBrain: () => void;
+  testAiKey: () => Promise<void>;
+  syncNetworkOnline: (isOnline: boolean) => void;
   testOfflineBrain: () => void;
   toggleAiVoice: (enabled: boolean) => void;
   retryAiVoice: () => void;
@@ -111,6 +117,7 @@ export type StoreGet = StoreApi<RobotStoreState>["getState"];
 // Non-reactive hardware & browser controllers shared across slices
 export interface RobotStoreContext {
   initialSettings: RobotSettings;
+  initialQuota: PersistedQuotaCooldowns;
   brain: Brain;
   vision: Vision;
   ears: Ears;
@@ -126,5 +133,6 @@ export interface RobotStoreContext {
   setSpeechText: (speechText: string) => void;
   scheduleExpressionReset: () => void;
   cancelExpressionReset: () => void;
+  scheduleQuotaWakeup: (cooldownEndsAt?: number) => void;
   recordInteraction: () => void;
 }

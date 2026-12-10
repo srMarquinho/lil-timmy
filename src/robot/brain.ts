@@ -1,10 +1,24 @@
 // Child-safe bilingual AI brain: Gemini REST API (when user adds a key in Settings)
 // + fun offline buddy (jokes, science facts, maths, greetings in EN & PT-BR).
 
-import type { Language, RobotSettings } from "../types.ts";
+import type {
+  BrainFallbackReason,
+  BrainReplySource,
+  BrainTestResult,
+  Language,
+  RobotSettings,
+} from "../types.ts";
 import { normalizeText } from "./commands.ts";
 import { DEFAULT_CONFIG, buildGeminiEndpoint, buildGeminiStreamEndpoint } from "./config.ts";
+import {
+  DEFAULT_GEMINI_COOLDOWN_MS,
+  formatCooldownCompact,
+  parseGeminiRetryDelayMs,
+} from "./geminiRetry.ts";
 import { OFFLINE_FACTS, OFFLINE_JOKES, pickRandom } from "./i18n.ts";
+
+export const BRAIN_RATE_LIMIT_COOLDOWN_MS = DEFAULT_GEMINI_COOLDOWN_MS;
+export const BRAIN_REQUEST_TIMEOUT_MS = 12_000;
 
 interface HistoryItem {
   role: "user" | "model";
@@ -15,14 +29,121 @@ export interface AskOptions {
   lang?: Language;
   apiKey?: string;
   currentPerson?: string | null;
-  onQuotaExhausted?: () => void;
+  /** Active quota cooldown timestamp owned by the Zustand store; skips API calls while > Date.now(). */
+  cooldownEndsAt?: number;
+  onGeminiFallback?: (reason: BrainFallbackReason, cooldownEndsAt?: number) => void;
   onGeminiSuccess?: () => void;
+  onReplySource?: (source: BrainReplySource, fallbackReason?: BrainFallbackReason) => void;
 }
 
 export interface AskStreamOptions extends AskOptions {
   signal?: AbortSignal;
   onPartial?: (textSoFar: string) => void;
   onSentence?: (sentence: string) => void;
+}
+
+type OfflineCatchAllKey = "no-key" | BrainFallbackReason;
+
+const OFFLINE_FALLBACK_REPLIES: Record<
+  Language,
+  Record<OfflineCatchAllKey, (cooldownLabel: string) => string>
+> = {
+  en: {
+    "no-key": () =>
+      "Ooh, good question! Right now I'm running on my offline brain. Add a free Gemini key in Settings to unlock my full power — or ask me for a joke!",
+    offline: () =>
+      "Oops, no internet right now, so I'm using my offline brain! Ask me a joke or maths while we wait for Wi-Fi!",
+    "invalid-key": () =>
+      "Hmm, my Gemini key didn't work — let's check it in Settings! Meanwhile my offline brain can tell you a joke!",
+    quota: (time) =>
+      `Whoa, my AI brain needs a quick breather — it'll be back in about ${time}! Ask me a joke or a fun fact while it recharges!`,
+    error: () =>
+      "My AI brain had a tiny hiccup, so my backup brain jumped in! Try again in a moment — or ask me for a joke!",
+  },
+  pt: {
+    "no-key": () =>
+      "Boa pergunta! Agora tô usando meu cérebro offline. Coloca uma chave do Gemini nas Configurações pra liberar meu poder total — ou me pede uma piada!",
+    offline: () =>
+      "Ops, tô sem internet agora, então tô usando meu cérebro offline! Me pede uma piada ou conta de matemática enquanto o Wi-Fi não volta!",
+    "invalid-key": () =>
+      "Hmm, minha chave do Gemini não funcionou — vamos conferir nas Configurações! Enquanto isso meu cérebro offline pode contar uma piada!",
+    quota: (time) =>
+      `Uau, meu cérebro de IA precisa de uma pausa rapidinha — ele volta em uns ${time}! Me pede uma piada ou curiosidade enquanto ele recarrega!`,
+    error: () =>
+      "Meu cérebro de IA deu uma engasgada, então o reserva entrou em ação! Tenta de novo já já — ou me pede uma piada!",
+  },
+};
+
+export function classifyBrainHttpError(status: number, bodyText = ""): BrainFallbackReason {
+  if (status === 401 || status === 403) return "invalid-key";
+  if (status === 400) {
+    const low = bodyText.toLowerCase();
+    if (
+      low.includes("api_key_invalid") ||
+      low.includes("api key not valid") ||
+      low.includes("invalid api key")
+    ) {
+      return "invalid-key";
+    }
+  }
+  if (status === 429) return "quota";
+  return "error";
+}
+
+export function classifyBrainNetworkError(err: unknown): BrainFallbackReason {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return "offline";
+  }
+  const msg = (err instanceof Error ? err.message : String(err || "")).toLowerCase();
+  if (
+    msg.includes("failed to fetch") ||
+    msg.includes("networkerror") ||
+    msg.includes("network request failed") ||
+    msg.includes("load failed") ||
+    msg.includes("offline")
+  ) {
+    return "offline";
+  }
+  return "error";
+}
+
+function isBrowserOffline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+/** Combine an optional caller AbortSignal with a request timeout so hung Wi-Fi can't stall forever. */
+function createTimedSignal(
+  callerSignal?: AbortSignal,
+  timeoutMs = BRAIN_REQUEST_TIMEOUT_MS
+): { signal?: AbortSignal; didTimeout: () => boolean; cleanup: () => void } {
+  if (typeof AbortController === "undefined") {
+    return { signal: callerSignal, didTimeout: () => false, cleanup: () => {} };
+  }
+  const controller = new AbortController();
+  let timedOut = false;
+
+  const onCallerAbort = () => controller.abort();
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      controller.abort();
+    } else {
+      callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+    }
+  }
+
+  const timer = globalThis.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  return {
+    signal: controller.signal,
+    didTimeout: () => timedOut,
+    cleanup: () => {
+      globalThis.clearTimeout(timer);
+      callerSignal?.removeEventListener("abort", onCallerAbort);
+    },
+  };
 }
 
 const SPEECH_ABBREVIATIONS = new Set([
@@ -212,12 +333,34 @@ export class Brain {
     if (!text) return lang === "pt" ? "Hmm? Você falou alguma coisa?" : "Hmm? Did you say something?";
 
     let reply: string | null = null;
+    let fallbackReason: BrainFallbackReason | undefined;
+    let cooldownRemainingMs: number | undefined;
+
     if (apiKey && typeof fetch === "function") {
-      reply = await this._askGemini(text, lang, apiKey, currentPerson, options.onQuotaExhausted);
-      if (reply) options.onGeminiSuccess?.();
+      const outcome = await this._askGemini(
+        text,
+        lang,
+        apiKey,
+        currentPerson,
+        options.cooldownEndsAt
+      );
+      if (outcome.ok) {
+        reply = outcome.reply;
+        options.onGeminiSuccess?.();
+        options.onReplySource?.("ai");
+      } else {
+        fallbackReason = outcome.reason;
+        cooldownRemainingMs =
+          outcome.cooldownEndsAt !== undefined
+            ? Math.max(0, outcome.cooldownEndsAt - Date.now())
+            : undefined;
+        options.onGeminiFallback?.(outcome.reason, outcome.cooldownEndsAt);
+      }
     }
+
     if (!reply) {
-      reply = this.askOffline(text, lang, currentPerson);
+      reply = this.askOffline(text, lang, currentPerson, fallbackReason, cooldownRemainingMs);
+      options.onReplySource?.(fallbackReason ? "fallback" : "offline", fallbackReason);
     }
 
     this._recordHistory(text, reply);
@@ -239,16 +382,31 @@ export class Brain {
     }
 
     let reply: string | null = null;
+    let fallbackReason: BrainFallbackReason | undefined;
+    let cooldownRemainingMs: number | undefined;
+
     if (apiKey && typeof fetch === "function") {
-      reply = await this._askGeminiStream(text, lang, apiKey, currentPerson, options);
+      const outcome = await this._askGeminiStream(text, lang, apiKey, currentPerson, options);
       if (options.signal?.aborted) {
         return "";
       }
-      if (reply) options.onGeminiSuccess?.();
+      if (outcome.ok) {
+        reply = outcome.reply;
+        options.onGeminiSuccess?.();
+        options.onReplySource?.("ai");
+      } else {
+        fallbackReason = outcome.reason;
+        cooldownRemainingMs =
+          outcome.cooldownEndsAt !== undefined
+            ? Math.max(0, outcome.cooldownEndsAt - Date.now())
+            : undefined;
+        options.onGeminiFallback?.(outcome.reason, outcome.cooldownEndsAt);
+      }
     }
 
     if (!reply) {
-      reply = this.askOffline(text, lang, currentPerson);
+      reply = this.askOffline(text, lang, currentPerson, fallbackReason, cooldownRemainingMs);
+      options.onReplySource?.(fallbackReason ? "fallback" : "offline", fallbackReason);
       options.onPartial?.(reply);
       for (const chunk of splitIntoSpeechChunks(reply)) {
         options.onSentence?.(chunk);
@@ -259,29 +417,111 @@ export class Brain {
     return reply;
   }
 
+  /** Send a tiny ping to Gemini to verify the API key, network, and quota right away. */
+  async testConnection(apiKey: string): Promise<BrainTestResult> {
+    const cleanKey = apiKey.trim();
+    if (!cleanKey) return { ok: false, reason: "invalid-key" };
+    if (isBrowserOffline()) return { ok: false, reason: "offline" };
+    if (typeof fetch !== "function") return { ok: false, reason: "error" };
+
+    const timed = createTimedSignal(undefined, BRAIN_REQUEST_TIMEOUT_MS);
+    try {
+      const model = this.settings.geminiModel || "gemini-3.5-flash-lite";
+      const { url, headers } = buildGeminiEndpoint(model, cleanKey);
+      const resp = await fetch(url, {
+        method: "POST",
+        headers,
+        signal: timed.signal,
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "Hi" }] }],
+          generationConfig: { maxOutputTokens: 4, temperature: 0 },
+        }),
+      });
+      if (!resp.ok) {
+        const bodyText =
+          typeof resp.text === "function" ? await resp.text().catch(() => "") : "";
+        const reason = classifyBrainHttpError(resp.status, bodyText);
+        if (reason === "quota") {
+          const retryAfterMs = parseGeminiRetryDelayMs(
+            resp,
+            bodyText,
+            BRAIN_RATE_LIMIT_COOLDOWN_MS
+          );
+          return { ok: false, reason, retryAfterMs };
+        }
+        return { ok: false, reason };
+      }
+      return { ok: true };
+    } catch (err) {
+      if (timed.didTimeout()) return { ok: false, reason: "error" };
+      return { ok: false, reason: classifyBrainNetworkError(err) };
+    } finally {
+      timed.cleanup();
+    }
+  }
+
+  private _checkPreflightFailure(cooldownEndsAt?: number): {
+    ok: false;
+    reason: BrainFallbackReason;
+    cooldownEndsAt?: number;
+  } | null {
+    if (isBrowserOffline()) {
+      return { ok: false, reason: "offline" };
+    }
+    if (cooldownEndsAt !== undefined && cooldownEndsAt > Date.now()) {
+      return { ok: false, reason: "quota", cooldownEndsAt };
+    }
+    return null;
+  }
+
+  private async _handleHttpFailure(resp: Response): Promise<{
+    ok: false;
+    reason: BrainFallbackReason;
+    cooldownEndsAt?: number;
+  }> {
+    const bodyText = typeof resp.text === "function" ? await resp.text().catch(() => "") : "";
+    const reason = classifyBrainHttpError(resp.status, bodyText);
+    if (reason === "quota") {
+      const retryMs = parseGeminiRetryDelayMs(resp, bodyText, BRAIN_RATE_LIMIT_COOLDOWN_MS);
+      return { ok: false, reason, cooldownEndsAt: Date.now() + retryMs };
+    }
+    return { ok: false, reason };
+  }
+
   private async _askGemini(
     text: string,
     lang: Language,
     apiKey: string,
     currentPerson: string | null,
-    onQuotaExhausted?: () => void
-  ): Promise<string | null> {
+    cooldownEndsAt?: number
+  ): Promise<
+    | { ok: true; reply: string }
+    | { ok: false; reason: BrainFallbackReason; cooldownEndsAt?: number }
+  > {
+    const preflight = this._checkPreflightFailure(cooldownEndsAt);
+    if (preflight) return preflight;
+
+    const timed = createTimedSignal(undefined, BRAIN_REQUEST_TIMEOUT_MS);
     try {
       const model = this.settings.geminiModel || "gemini-3.5-flash-lite";
       const { url, headers } = buildGeminiEndpoint(model, apiKey);
       const resp = await fetch(url, {
         method: "POST",
         headers,
+        signal: timed.signal,
         body: this._buildGeminiBody(text, lang, currentPerson),
       });
       if (!resp.ok) {
-        if (resp.status === 429) onQuotaExhausted?.();
-        return null;
+        return await this._handleHttpFailure(resp);
       }
       const data = (await resp.json()) as GeminiStreamChunkPayload;
-      return extractGeminiPayloadText(data).trim() || null;
-    } catch {
-      return null;
+      const reply = extractGeminiPayloadText(data).trim();
+      return reply ? { ok: true, reply } : { ok: false, reason: "error" };
+    } catch (err) {
+      if (timed.didTimeout()) return { ok: false, reason: "error" };
+      return { ok: false, reason: classifyBrainNetworkError(err) };
+    } finally {
+      timed.cleanup();
     }
   }
 
@@ -291,30 +531,36 @@ export class Brain {
     apiKey: string,
     currentPerson: string | null,
     options: AskStreamOptions
-  ): Promise<string | null> {
+  ): Promise<
+    | { ok: true; reply: string }
+    | { ok: false; reason: BrainFallbackReason; cooldownEndsAt?: number }
+  > {
+    const preflight = this._checkPreflightFailure(options.cooldownEndsAt);
+    if (preflight) return preflight;
+
+    const timed = createTimedSignal(options.signal, BRAIN_REQUEST_TIMEOUT_MS);
     try {
       const model = this.settings.geminiModel || "gemini-3.5-flash-lite";
       const { url, headers } = buildGeminiStreamEndpoint(model, apiKey);
       const resp = await fetch(url, {
         method: "POST",
         headers,
-        signal: options.signal,
+        signal: timed.signal,
         body: this._buildGeminiBody(text, lang, currentPerson),
       });
       if (!resp.ok) {
-        if (resp.status === 429) options.onQuotaExhausted?.();
-        return null;
+        return await this._handleHttpFailure(resp);
       }
 
       if (!resp.body || typeof resp.body.getReader !== "function") {
         const data = (await resp.json()) as GeminiStreamChunkPayload;
         const full = extractGeminiPayloadText(data).trim();
-        if (!full) return null;
+        if (!full) return { ok: false, reason: "error" };
         options.onPartial?.(full);
         for (const chunk of splitIntoSpeechChunks(full)) {
           options.onSentence?.(chunk);
         }
-        return full;
+        return { ok: true, reply: full };
       }
 
       const reader = resp.body.getReader();
@@ -350,7 +596,7 @@ export class Brain {
       while (true) {
         if (options.signal?.aborted) {
           void reader.cancel().catch(() => {});
-          return null;
+          return { ok: false, reason: "error" };
         }
         const { done, value } = await reader.read();
         if (done) break;
@@ -374,13 +620,23 @@ export class Brain {
         options.onSentence?.(tail);
       }
 
-      return fullText.trim() || null;
-    } catch {
-      return null;
+      const clean = fullText.trim();
+      return clean ? { ok: true, reply: clean } : { ok: false, reason: "error" };
+    } catch (err) {
+      if (timed.didTimeout()) return { ok: false, reason: "error" };
+      return { ok: false, reason: classifyBrainNetworkError(err) };
+    } finally {
+      timed.cleanup();
     }
   }
 
-  askOffline(text: string, lang: Language = "en", currentPerson: string | null = null): string {
+  askOffline(
+    text: string,
+    lang: Language = "en",
+    currentPerson: string | null = null,
+    fallbackReason?: BrainFallbackReason,
+    cooldownRemainingMs?: number
+  ): string {
     const low = normalizeText(text);
     const name = this.settings.robotName || DEFAULT_CONFIG.robotName;
     const owner = this.settings.ownerName || DEFAULT_CONFIG.ownerName;
@@ -465,8 +721,8 @@ export class Brain {
         : "I'm super fired up and ready for action today! How are you doing?";
     }
 
-    return isPt
-      ? "Boa pergunta! Agora tô usando meu cérebro offline. Coloca uma chave do Gemini nas Configurações pra liberar meu poder total — ou me pede uma piada!"
-      : "Ooh, good question! Right now I'm running on my offline brain. Add a free Gemini key in Settings to unlock my full power — or ask me for a joke!";
+    const key: OfflineCatchAllKey = fallbackReason ?? "no-key";
+    const cooldownLabel = formatCooldownCompact(cooldownRemainingMs ?? BRAIN_RATE_LIMIT_COOLDOWN_MS);
+    return OFFLINE_FALLBACK_REPLIES[lang][key](cooldownLabel);
   }
 }
