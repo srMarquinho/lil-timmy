@@ -6,6 +6,7 @@ import { EYE_COLOUR_PALETTE } from "../../utils/eyeColours.ts";
 import { FaceStylePickerSection } from "../remote/FaceStylePickerSection.tsx";
 import { PickerTileGrid } from "../remote/PickerTileGrid.tsx";
 import { RemoteActions } from "../remote/RemoteActions.tsx";
+import { usePresenter as useRemoteActionsPresenter } from "../remote/RemoteActions.presenter.ts";
 import { RemoteJoystick } from "../remote/RemoteJoystick.tsx";
 import { RemotePickerHeader } from "../remote/RemotePickerHeader.tsx";
 import { RemoteTopBar } from "../remote/RemoteTopBar.tsx";
@@ -14,11 +15,8 @@ import { usePresenter as usePickerPresenter, type RemotePickerKind } from "../Re
 import { RemotePickerModal } from "../RemotePickerModal.tsx";
 
 describe("RemoteControl", () => {
-  it("renders the Standby button directly in the top bar without a double-border pill wrapper", () => {
-    const html = renderToStaticMarkup(<RemoteControl />);
-
-    expect(html).not.toContain("remote-bar-group");
-    expect(html).toContain('<header class="remote-top-bar"><button class="btn-hud"');
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("renders the top bar, joystick, and action buttons inside the remote stage", () => {
@@ -29,10 +27,10 @@ describe("RemoteControl", () => {
     expect(html).toContain('class="remote-actions"');
   });
 
-  it("renders Standby and Close buttons in RemoteTopBar", () => {
+  it("renders only the Close button in RemoteTopBar (Standby lives with the action buttons)", () => {
     const html = renderToStaticMarkup(<RemoteTopBar onClose={() => {}} />);
 
-    expect(html).toContain("Standby");
+    expect(html).not.toContain("Standby");
     expect(html).toContain('aria-label="Close Remote Control"');
   });
 
@@ -46,7 +44,7 @@ describe("RemoteControl", () => {
     expect(html).toContain("joystick-knob");
   });
 
-  it("renders all four action buttons and marks the active picker in RemoteActions", () => {
+  it("renders Dance, Joke, Faces, Voices, and Standby in RemoteActions and marks the active picker", () => {
     const html = renderToStaticMarkup(
       <RemoteActions openPicker="faces" onOpenPicker={() => {}} />
     );
@@ -55,8 +53,25 @@ describe("RemoteControl", () => {
     expect(html).toContain("Joke");
     expect(html).toContain("Faces");
     expect(html).toContain("Voices");
+    expect(html).toContain("Standby");
+    expect(html).toContain('class="remote-action-btn remote-action-btn-wide"');
     expect(html).toContain('class="remote-action-btn chip-active"');
     expect(html).toContain('aria-expanded="true"');
+  });
+
+  it("wires the Standby button in RemoteActions to enterStandby in the store", () => {
+    let captured: (() => void) | null = null;
+    function Probe() {
+      const { onEnterStandby } = useRemoteActionsPresenter({
+        openPicker: null,
+        onOpenPicker: () => {},
+      });
+      captured = onEnterStandby;
+      return null;
+    }
+    renderToStaticMarkup(<Probe />);
+
+    expect(captured).toBe(useRobotStore.getState().enterStandby);
   });
 });
 

@@ -1,5 +1,5 @@
 // Presenter for the AI Brain (Gemini) card: private API key, AI Brain toggle,
-// live status with countdown, Test AI Key ping, and retry button.
+// live status with countdown, Test Key ping, and retry button.
 
 import { useAiStatus } from "../../hooks/useAiStatus.ts";
 import { formatCooldownCompact } from "../../robot/geminiRetry.ts";

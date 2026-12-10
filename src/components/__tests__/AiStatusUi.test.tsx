@@ -123,7 +123,7 @@ describe("AI Status UI (TopHud, ChatBar, and AiBrainCard)", () => {
     expect(renderToStaticMarkup(<ChatBar />)).not.toContain("speech-source-tag");
   });
 
-  it("renders detailed fallback status and Test AI Key result inside AiBrainCard", () => {
+  it("renders detailed fallback status and Test Key result inside AiBrainCard", () => {
     setMockState({
       settings: { ...DEFAULT_CONFIG, aiBrainEnabled: true, geminiApiKey: "bad-key" },
       brainState: { fallbackReason: "invalid-key", lastReplySource: null },
@@ -133,7 +133,7 @@ describe("AI Status UI (TopHud, ChatBar, and AiBrainCard)", () => {
     expect(html).toContain("Fallback (Check API Key)");
     expect(html).toContain("Gemini rejected this API key");
     expect(html).toContain('class="field-row"><input id="gemini-api-key-input"');
-    expect(html).toContain("Test AI Key");
+    expect(html).toContain("Test Key");
     expect(html).toContain("Try AI Brain Again");
   });
 

@@ -140,7 +140,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintNoKey:
         "Add a Gemini API key above to enable AI Brain and AI Voice.",
       retryAi: "Try AI Brain Again",
-      testAiKey: "Test AI Key",
+      testAiKey: "Test Key",
       testingAiKey: "Testing Gemini connection...",
       testAiKeyOk: "Connected! Gemini AI is ready.",
       testAiKeyFail: {
@@ -244,7 +244,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintNoKey:
         "Adicione uma chave da API Gemini acima para ativar o Cérebro de IA e a Voz de IA.",
       retryAi: "Tentar Cérebro de IA",
-      testAiKey: "Testar Chave IA",
+      testAiKey: "Testar Chave",
       testingAiKey: "Testando conexão com o Gemini...",
       testAiKeyOk: "Conectado! A IA Gemini está pronta.",
       testAiKeyFail: {

@@ -1,4 +1,4 @@
-import { LaughIcon, MusicIcon, SmileIcon, VolumeIcon } from "../icons/index.tsx";
+import { DonutIcon, LaughIcon, MusicIcon, SmileIcon, VolumeIcon } from "../icons/index.tsx";
 import { usePresenter, type RemoteActionsProps } from "./RemoteActions.presenter.ts";
 
 export function RemoteActions(props: RemoteActionsProps) {
@@ -7,12 +7,15 @@ export function RemoteActions(props: RemoteActionsProps) {
     jokeLabel,
     facesLabel,
     voicesLabel,
+    standbyLabel,
+    standbyTitle,
     facesOpen,
     voicesOpen,
     onDance,
     onJoke,
     onOpenFaces,
     onOpenVoices,
+    onEnterStandby,
   } = usePresenter(props);
 
   return (
@@ -51,6 +54,15 @@ export function RemoteActions(props: RemoteActionsProps) {
         >
           <VolumeIcon size={20} />
           <span>{voicesLabel}</span>
+        </button>
+        <button
+          className="remote-action-btn remote-action-btn-wide"
+          type="button"
+          title={standbyTitle}
+          onClick={onEnterStandby}
+        >
+          <DonutIcon size={18} />
+          <span>{standbyLabel}</span>
         </button>
       </div>
     </div>

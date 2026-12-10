@@ -88,7 +88,7 @@ Lil Timmy has **two completely separate voice engines** that never talk over eac
 - **Live AI Status Icon, Source Tag & Key Tester:**
   - A clean, frameless **AI Status Icon** in the top bar (hidden during doughnut standby and Gaming Remote) shows Lil Timmy's combined **AI Brain + AI Voice** state at a glance — tap it to reveal a compact status card with the full explanation and live countdown (persisted in `localStorage` so reloads keep counting down without making wasted `429` calls), while the **Settings cog** always opens `⚙️ Settings` on the first tab (**Hardware**).
   - Every chat reply shows a tiny matching **source tag** above the subtitle and tailors what Lil Timmy says out loud in EN & PT-BR so you always know *which* brain answered and *why*.
-  - Includes a **Test AI Key** button right beside the API key input in `⚙️ Settings` → **Brain** that pings Gemini and immediately reports whether the key works, is invalid, hit quota, or has no internet.
+  - Includes a **Test Key** button right beside the API key input in `⚙️ Settings` → **Brain** that pings Gemini and immediately reports whether the key works, is invalid, hit quota, or has no internet.
 
 | AI State | Top-Bar Icon & Colour | Resting Face | Tap Popover & Settings Detail | Spoken Fallback Behaviour (EN & PT-BR) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -135,9 +135,9 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (play, driving, faces & voices) and **👨 Dad / Setup Controls** (hardware, profile, family face enrolment, brain & voice):
 
 - **🧒 🎮 Gaming Remote Control** (top-left gamepad button, press **Escape** or **✕** to close): A **see-through overlay** around Lil Timmy's live face for all fun play controls!
-  - **Top shoulder bar:** **Standby** (quiet doughnut mode) and **✕** close.
+  - **Top shoulder bar:** **✕** close.
   - **Left thumb — Virtual Joystick:** Hold and drag in any direction (`Forward`, `Back`, `Left`, `Right`) with a centre dead-zone; repeats commands while held and immediately sends `STOP` when you lift your thumb.
-  - **Right thumb — 4 Action Squares:** **Dance**, **Joke**, **Faces**, and **Voices**.
+  - **Right thumb — Action Pad:** **Dance**, **Joke**, **Faces**, **Voices**, and **Standby** (quiet doughnut mode).
   - **Big Scrollable Picker Modal (Faces & Voices):** Tapping **Faces** or **Voices** opens a large, landscape-friendly scrollable grid/table that **stays open while you tap items** so you can try different looks and voices back-to-back until you tap **✕** (or click the backdrop / press **Escape**):
     - **Faces modal:** **Random** (picks a random face style, vibrant eye colour, and expression) and **Reset** (returns face style, eye colour, and expression to defaults) buttons in the header, live **7 Face Style snapshot cards** (showing a real preview of each face in your chosen eye colour) + **Eye Colour** picker, and a scrollable grid of all **100 expressions**.
     - **Voices modal:** **Random** and **Reset** (back to `normal` voice) buttons in the header and a scrollable grid of all **22 character voices**.
@@ -145,7 +145,7 @@ Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (pl
   - **Hardware** *(default)*: Two-column view with **Body, Mic, Camera & Safety** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, **Camera On/Off**, and **Test Edge** cliff-sensor simulation) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
   - **Profile:** Robot Name, Owner Name, and an `English` / `Português (BR)` segmented language switcher.
   - **Familiar Faces:** Private on-device **Familiar Face Recognition** — live camera preview + Start/Stop Camera on the left, and face enrolment + saved faces list on the right.
-  - **Brain**: Two-column view with **AI Brain (Gemini)** (private Gemini API Key stored only in `localStorage`, **Test AI Key**, **Use AI Brain (Gemini)** toggle, live Brain status, and Retry AI Brain) beside **Offline Brain** (clear **Active** / **Standby** badge, offline abilities summary, and **Test Offline Brain** button).
+  - **Brain**: Two-column view with **AI Brain (Gemini)** (private Gemini API Key stored only in `localStorage`, **Test Key**, **Use AI Brain (Gemini)** toggle, live Brain status, and Retry AI Brain) beside **Offline Brain** (clear **Active** / **Standby** badge, offline abilities summary, and **Test Offline Brain** button).
   - **Voice**: Two-column view with **AI Voice (Gemini)** (per-card **Active** / **Cached** / **Off** / **Paused** badge, **Use AI Natural Voices (Gemini)** toggle, AI Pitch Boost slider, Retry AI Voice, and Saved Voice Audio Cache summary + Clear Cache) beside **Offline Voice** (clear **Active** / **Standby** badge, per-language System Voice picker, Offline Voice Pitch slider, and **Test Offline Voice** button).
 
 ---

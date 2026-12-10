@@ -670,7 +670,7 @@ body,
 
 .remote-top-bar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
   pointer-events: none;
@@ -816,6 +816,16 @@ body,
   background: rgba(80, 210, 255, 0.24);
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.remote-action-btn-wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  aspect-ratio: auto;
+  padding: 8px 12px;
 }
 
 /* Big Scrollable Faces & Voices Picker Modal (Gaming Remote) */
@@ -1110,6 +1120,11 @@ body,
   .remote-action-btn {
     width: 64px;
     height: 64px;
+  }
+
+  .remote-action-btn-wide {
+    width: 100%;
+    height: 40px;
   }
 }
 
