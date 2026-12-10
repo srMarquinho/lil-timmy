@@ -1,7 +1,7 @@
 // Command slice: turns parsed voice/text commands and quick-action chips
 // into robot moves, language switches, voice changes, and tricks.
 
-import { FACE_STYLE_LABELS, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
+import { EXPRESSION_META, FACE_STYLE_LABELS, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
 import type { BleMoveCommand } from "../../types.ts";
 import { QUICK_CHIP_PROMPTS } from "../../utils/uiLabels.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
@@ -19,7 +19,10 @@ const MOVE_TO_BLE: Record<
   stop: "STOP",
 };
 
-export type CommandSlice = Pick<RobotStoreState, "runCommand" | "quickChip" | "simEdge">;
+export type CommandSlice = Pick<
+  RobotStoreState,
+  "runCommand" | "quickChip" | "selectExpression" | "simEdge"
+>;
 
 export function createCommandSlice(
   _set: StoreSet,
@@ -115,6 +118,13 @@ export function createCommandSlice(
     quickChip: (chip) => {
       const lang = get().settings.language;
       void get().submitText(QUICK_CHIP_PROMPTS[lang][chip]);
+    },
+
+    selectExpression: (exp) => {
+      ctx.recordInteraction();
+      const meta = EXPRESSION_META[exp];
+      const label = get().settings.language === "pt" ? meta.pt : meta.en;
+      ctx.setExpression(exp, { speechText: `${meta.emoji} ${label}` });
     },
 
     simEdge: () => {

@@ -651,4 +651,20 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().settings.screenAlwaysOnMinutes).toBe("always");
     expect(useRobotStore.getState().interactionCount).toBe(before + 2);
   });
+
+  it("tracks the active Settings tab and remembers it across open and close", () => {
+    expect(useRobotStore.getState().settingsTab).toBe("play");
+
+    useRobotStore.getState().openSettings();
+    useRobotStore.getState().selectSettingsTab("voice");
+    expect(useRobotStore.getState().settingsTab).toBe("voice");
+
+    useRobotStore.getState().closeSettings();
+    expect(useRobotStore.getState().drawerOpen).toBe(false);
+    expect(useRobotStore.getState().settingsTab).toBe("voice");
+
+    useRobotStore.getState().openSettings();
+    expect(useRobotStore.getState().drawerOpen).toBe(true);
+    expect(useRobotStore.getState().settingsTab).toBe("voice");
+  });
 });

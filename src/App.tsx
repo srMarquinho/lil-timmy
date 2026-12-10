@@ -1,7 +1,7 @@
 import { usePresenter } from "./App.presenter.ts";
 import { ChatBar } from "./components/ChatBar.tsx";
 import { FaceCanvas } from "./components/FaceCanvas.tsx";
-import { SettingsDrawer } from "./components/SettingsDrawer.tsx";
+import { SettingsSheet } from "./components/SettingsSheet.tsx";
 import { TopHud } from "./components/TopHud.tsx";
 
 export function App() {
@@ -12,7 +12,7 @@ export function App() {
       <FaceCanvas />
       <TopHud />
       <ChatBar />
-      <SettingsDrawer />
+      <SettingsSheet />
     </div>
   );
 }

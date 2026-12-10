@@ -3,15 +3,15 @@ import { usePresenter } from "./BrowserVoiceCard.presenter.ts";
 
 export function BrowserVoiceCard() {
   const {
-    settings,
-    availableSystemVoices,
-    browserSectionTitle,
+    labels,
+    selectedVoiceURI,
+    browserPitchBoost,
+    pitchSlider,
+    systemVoiceOptions,
+    showSingleVoiceHint,
+    sectionTitle,
     fallbackHint,
-    systemVoiceLabel,
-    autoVoiceLabel,
     browserPitchLabel,
-    testBrowserVoiceLabel,
-    singleSystemVoiceHint,
     onChangeSystemVoice,
     onChangeBrowserPitchBoost,
     onTestBrowserFallbackVoice,
@@ -20,45 +20,45 @@ export function BrowserVoiceCard() {
   return (
     <section className="card">
       <h3 className="with-icon">
-        <VolumeIcon size={15} />
-        {browserSectionTitle}
+        <VolumeIcon size={16} />
+        {sectionTitle}
       </h3>
       <p className="hint">{fallbackHint}</p>
       <label className="field">
-        <span>{systemVoiceLabel}</span>
+        <span>{labels.systemVoice}</span>
         <select
-          value={settings.systemVoice[settings.language] ?? ""}
+          value={selectedVoiceURI}
           onChange={(ev) => onChangeSystemVoice(ev.target.value)}
         >
-          <option value="">{autoVoiceLabel}</option>
-          {availableSystemVoices.map((v) => (
-            <option key={v.voiceURI} value={v.voiceURI}>
-              {v.name} ({v.lang})
+          <option value="">{labels.autoVoice}</option>
+          {systemVoiceOptions.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
             </option>
           ))}
         </select>
       </label>
       <label className="field">
         <span className="with-icon">
-          <SlidersIcon size={13} />
+          <SlidersIcon size={14} />
           {browserPitchLabel}
         </span>
         <input
           type="range"
-          min="0.75"
-          max="1.35"
-          step="0.05"
-          value={settings.browserPitchBoost}
+          min={pitchSlider.min}
+          max={pitchSlider.max}
+          step={pitchSlider.step}
+          value={browserPitchBoost}
           onChange={(ev) => onChangeBrowserPitchBoost(Number(ev.target.value))}
         />
       </label>
       <div className="btn-row">
         <button className="btn-secondary" type="button" onClick={onTestBrowserFallbackVoice}>
-          <VolumeIcon size={14} />
-          {testBrowserVoiceLabel}
+          <VolumeIcon size={15} />
+          {labels.testBrowserVoice}
         </button>
       </div>
-      {availableSystemVoices.length <= 1 && <p className="hint">{singleSystemVoiceHint}</p>}
+      {showSingleVoiceHint && <p className="hint">{labels.singleSystemVoiceHint}</p>}
     </section>
   );
 }

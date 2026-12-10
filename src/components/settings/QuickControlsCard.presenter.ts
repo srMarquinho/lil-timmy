@@ -1,121 +1,44 @@
-// Presenter for the Quick Controls card: voice badge, mic, BLE, standby & mood/voice trays.
+// Presenter for the Play tab card: voice status badge, mic, standby & mood/voice trays.
 
 import { useState } from "react";
 import {
   EXPRESSIONS,
   EXPRESSION_META,
-  STRINGS,
   getVoicePresetMeta,
   pickRandom,
 } from "../../robot/i18n.ts";
 import { useRobotStore } from "../../store/useRobotStore.ts";
-import type { Language, VoiceState } from "../../types.ts";
-import { CHAT_BAR_LABELS, SETTINGS_LABELS } from "../../utils/uiLabels.ts";
+import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 import {
-  formatFallbackReason,
+  getMicButtonDisplay,
+  getVoiceBadgeDisplay,
   isAiVoiceActive,
-  VOICE_BADGE_LABELS,
-  type VoiceStatusKind,
 } from "../../utils/voiceDisplay.ts";
 
-export type VoiceBadgeKind = VoiceStatusKind;
-
-export interface VoiceBadgeDisplay {
-  kind: VoiceBadgeKind;
-  label: string;
-  title: string;
-}
-
-// Clear ON/OFF label & tooltip so it's obvious when the mic is listening.
-export function getMicButtonDisplay(
-  isListening: boolean,
-  language: Language,
-  robotName = "Lil Timmy"
-) {
-  const strings = STRINGS[language];
-  const cleanName = robotName.trim() || "Lil Timmy";
-  return {
-    label: isListening ? strings.micOn : strings.micOff,
-    title: isListening ? strings.micOnTitle(cleanName) : strings.micOffTitle,
-  };
-}
-
-export function getVoiceBadgeDisplay(
-  voiceState: VoiceState,
-  aiVoiceConfigured: boolean,
-  language: Language
-): VoiceBadgeDisplay {
-  const isPt = language === "pt";
-  const badgeLabels = VOICE_BADGE_LABELS[language];
-
-  if (voiceState.source === "browser-fallback") {
-    const reason = formatFallbackReason(voiceState.fallbackReason, language);
-    const voiceInfo = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
-    return {
-      kind: "fallback",
-      label: badgeLabels.fallback,
-      title: isPt
-        ? `Usando voz do navegador${voiceInfo} — ${reason}.`
-        : `Using browser fallback voice${voiceInfo} — ${reason}.`,
-    };
-  }
-
-  if (voiceState.source === "ai-cache") {
-    return {
-      kind: "cache",
-      label: badgeLabels.cache,
-      title: isPt
-        ? `Voz Gemini IA salva em cache (${voiceState.voiceLabel}).`
-        : `Cached Gemini AI voice (${voiceState.voiceLabel}).`,
-    };
-  }
-
-  if (voiceState.source === "ai-live" || (voiceState.source === null && aiVoiceConfigured)) {
-    const detail = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
-    return {
-      kind: "ai",
-      label: badgeLabels.ai,
-      title: isPt
-        ? `Voz Natural Gemini IA ativa${detail}.`
-        : `Gemini AI Natural Voice active${detail}.`,
-    };
-  }
-
-  const detail = voiceState.voiceLabel ? ` (${voiceState.voiceLabel})` : "";
-  return {
-    kind: "browser",
-    label: badgeLabels.browser,
-    title: isPt
-      ? `Usando voz do navegador${detail}.`
-      : `Using browser voice${detail}.`,
-  };
-}
-
 export function usePresenter() {
-  const settings = useRobotStore((s) => s.settings);
+  const language = useRobotStore((s) => s.settings.language);
+  const robotName = useRobotStore((s) => s.settings.robotName);
+  const aiVoiceEnabled = useRobotStore((s) => s.settings.aiVoiceEnabled);
+  const geminiApiKey = useRobotStore((s) => s.settings.geminiApiKey);
+  const voicePreset = useRobotStore((s) => s.settings.voicePreset);
+  const voicePresetsMap = useRobotStore((s) => s.settings.voicePresets);
   const expression = useRobotStore((s) => s.expression);
   const voiceState = useRobotStore((s) => s.voiceState);
   const isListening = useRobotStore((s) => s.isListening);
-  const bleConnected = useRobotStore((s) => s.bleConnected);
 
-  const onToggleLanguage = useRobotStore((s) => s.toggleLanguage);
   const onToggleMic = useRobotStore((s) => s.toggleMic);
   const onChangeVoice = useRobotStore((s) => s.selectVoice);
   const onSelectExpression = useRobotStore((s) => s.selectExpression);
   const onQuickChip = useRobotStore((s) => s.quickChip);
-  const toggleBle = useRobotStore((s) => s.toggleBle);
   const onEnterStandby = useRobotStore((s) => s.enterStandby);
 
   const [openTray, setOpenTray] = useState<"faces" | "voices" | null>(null);
 
-  const voicePresets = Object.keys(settings.voicePresets);
-  const isPt = settings.language === "pt";
-  const aiVoiceActive = isAiVoiceActive(settings);
-  const labels = SETTINGS_LABELS[settings.language];
-  const trayLabels = CHAT_BAR_LABELS[settings.language];
-  const strings = STRINGS[settings.language];
-  const voiceBadge = getVoiceBadgeDisplay(voiceState, aiVoiceActive, settings.language);
-  const mic = getMicButtonDisplay(isListening, settings.language, settings.robotName);
+  const voicePresets = Object.keys(voicePresetsMap);
+  const aiVoiceActive = isAiVoiceActive({ aiVoiceEnabled, geminiApiKey });
+  const labels = SETTINGS_LABELS[language].play;
+  const voiceBadge = getVoiceBadgeDisplay(voiceState, aiVoiceActive, language);
+  const mic = getMicButtonDisplay(isListening, language, robotName);
 
   const handleRandomExpression = () => {
     const others = EXPRESSIONS.filter((e) => e !== expression);
@@ -123,8 +46,8 @@ export function usePresenter() {
   };
 
   const handleRandomVoice = () => {
-    const others = voicePresets.filter((p) => p !== settings.voicePreset);
-    onChangeVoice(others.length > 0 ? pickRandom(others) : settings.voicePreset);
+    const others = voicePresets.filter((p) => p !== voicePreset);
+    onChangeVoice(others.length > 0 ? pickRandom(others) : voicePreset);
   };
 
   const toggleFacesTray = () => {
@@ -140,7 +63,7 @@ export function usePresenter() {
     return {
       key: exp,
       emoji: meta.emoji,
-      label: isPt ? meta.pt : meta.en,
+      label: meta[language],
       active: expression === exp,
     };
   });
@@ -150,29 +73,20 @@ export function usePresenter() {
     return {
       key: preset,
       emoji: meta.emoji,
-      label: isPt ? meta.pt : meta.en,
-      active: settings.voicePreset === preset,
+      label: meta[language],
+      active: voicePreset === preset,
     };
   });
 
   return {
     openTray,
     voiceBadge,
-    languageLabel: settings.language === "pt" ? "PT" : "EN",
     isListening,
-    micLabel: mic.label,
-    micTitle: mic.title,
-    bleConnected,
-    bleLabel: bleConnected ? strings.connectedBody : strings.connectBody,
+    mic,
     expressionItems,
     voiceItems,
-    quickControlsTitle: labels.quickControlsTitle,
-    standbyButtonLabel: labels.standbyButtonLabel,
-    standbyButtonTitle: labels.standbyButtonTitle,
-    ...trayLabels,
-    onToggleLanguage,
+    labels,
     onToggleMic,
-    onToggleBle: () => void toggleBle(),
     onEnterStandby,
     onQuickChip,
     onSelectExpression,

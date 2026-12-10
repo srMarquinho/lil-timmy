@@ -9,21 +9,20 @@ import { usePresenter } from "./AiVoiceCard.presenter.ts";
 
 export function AiVoiceCard() {
   const {
-    settings,
+    labels,
+    aiVoiceEnabled,
+    voicePitchBoost,
+    pitchSlider,
     aiVoiceActive,
     voiceStatus,
     voiceStatusKind,
-    aiSectionTitle,
-    aiVoiceCheckboxLabel,
+    sectionTitle,
     aiVoiceHint,
     aiPitchLabel,
-    activeEnginePrefix,
     showRetryAiVoice,
-    retryAiVoiceLabel,
     showCacheSection,
     cacheSummaryText,
     showClearCache,
-    clearCacheLabel,
     onToggleAiVoice,
     onChangePitchBoost,
     onRetryAiVoice,
@@ -33,59 +32,59 @@ export function AiVoiceCard() {
   return (
     <section className="card">
       <h3 className="with-icon">
-        <SparklesIcon size={15} />
-        {aiSectionTitle}
+        <SparklesIcon size={16} />
+        {sectionTitle}
       </h3>
       <label className="checkbox-field">
         <input
           type="checkbox"
-          checked={settings.aiVoiceEnabled}
+          checked={aiVoiceEnabled}
           onChange={(ev) => onToggleAiVoice(ev.target.checked)}
         />
-        <span>{aiVoiceCheckboxLabel}</span>
+        <span>{labels.aiCheckbox}</span>
       </label>
       <p className="hint">{aiVoiceHint}</p>
       {aiVoiceActive && (
         <label className="field">
           <span className="with-icon">
-            <SlidersIcon size={13} />
+            <SlidersIcon size={14} />
             {aiPitchLabel}
           </span>
           <input
             type="range"
-            min="0.75"
-            max="1.35"
-            step="0.05"
-            value={settings.voicePitchBoost}
+            min={pitchSlider.min}
+            max={pitchSlider.max}
+            step={pitchSlider.step}
+            value={voicePitchBoost}
             onChange={(ev) => onChangePitchBoost(Number(ev.target.value))}
           />
         </label>
       )}
       {voiceStatus && (
         <p className={`hint voice-status-inline voice-status-${voiceStatusKind}`}>
-          {activeEnginePrefix}
-          <code>{voiceStatus}</code>
+          {labels.activeEnginePrefix}
+          <strong>{voiceStatus}</strong>
         </p>
       )}
       {showRetryAiVoice && (
         <div className="btn-row">
           <button className="btn-secondary" type="button" onClick={onRetryAiVoice}>
-            <RefreshIcon size={14} />
-            {retryAiVoiceLabel}
+            <RefreshIcon size={15} />
+            {labels.retryAi}
           </button>
         </div>
       )}
       {showCacheSection && (
         <>
           <p className="hint with-icon">
-            <DatabaseIcon size={13} />
+            <DatabaseIcon size={14} />
             {cacheSummaryText}
           </p>
           {showClearCache && (
             <div className="btn-row">
               <button className="btn-secondary" type="button" onClick={onClearVoiceCache}>
-                <TrashIcon size={14} />
-                {clearCacheLabel}
+                <TrashIcon size={15} />
+                {labels.clearCache}
               </button>
             </div>
           )}

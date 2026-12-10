@@ -20,6 +20,7 @@ import type {
   TouchSpot,
   VoiceState,
 } from "../types.ts";
+import type { SettingsTabId } from "../utils/settingsTabs.ts";
 
 export type SpeechSource = "stroke" | "other" | null;
 
@@ -34,6 +35,7 @@ export interface RobotStoreState {
   bleConnected: boolean;
   speechText: string;
   drawerOpen: boolean;
+  settingsTab: SettingsTabId;
   cameraActive: boolean;
   currentPerson: string | null;
   faceProfiles: FaceProfileSummary[];
@@ -56,6 +58,7 @@ export interface RobotStoreState {
   // Command routing actions
   runCommand: (cmd: RobotCommand) => Promise<void>;
   quickChip: (chip: "dance" | "joke") => void;
+  selectExpression: (exp: Expression) => void;
   simEdge: () => void;
 
   // Hardware, mic, BLE body & camera actions
@@ -70,14 +73,16 @@ export interface RobotStoreState {
   enrollFace: (name: string) => Promise<void>;
   deleteFace: (name: string) => void;
 
-  // Settings, voice & UI drawer actions
-  refreshCacheStats: () => Promise<void>;
-  clearVoiceCache: () => Promise<void>;
+  // UI sheet actions
   openSettings: () => void;
   closeSettings: () => void;
+  selectSettingsTab: (tab: SettingsTabId) => void;
+
+  // Settings & voice actions
+  refreshCacheStats: () => Promise<void>;
+  clearVoiceCache: () => Promise<void>;
   toggleLanguage: () => void;
   changeLanguage: (lang: Language) => void;
-  selectExpression: (exp: Expression) => void;
   selectVoice: (preset: string) => void;
   changeFaceStyle: (style: FaceStyle) => void;
   changeSystemVoice: (voiceURI: string) => void;

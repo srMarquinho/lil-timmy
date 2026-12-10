@@ -2,11 +2,8 @@
 
 import { useRobotStore } from "../../store/useRobotStore.ts";
 import { SCREEN_ALWAYS_ON_OPTIONS, type ScreenAlwaysOnOption } from "../../types.ts";
-import {
-  SCREEN_ALWAYS_ON_BY_VALUE,
-  SCREEN_ALWAYS_ON_LABELS,
-  SETTINGS_LABELS,
-} from "../../utils/uiLabels.ts";
+import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
+import { SCREEN_ALWAYS_ON_BY_VALUE, SCREEN_ALWAYS_ON_LABELS } from "../../utils/uiLabels.ts";
 
 export function parseScreenAlwaysOnValue(raw: string): ScreenAlwaysOnOption {
   return SCREEN_ALWAYS_ON_BY_VALUE[raw] ?? 30;
@@ -17,7 +14,7 @@ export function usePresenter() {
   const screenAlwaysOnMinutes = useRobotStore((s) => s.settings.screenAlwaysOnMinutes);
   const changeScreenAlwaysOn = useRobotStore((s) => s.changeScreenAlwaysOn);
 
-  const labels = SETTINGS_LABELS[language];
+  const labels = SETTINGS_LABELS[language].screen;
   const optionLabels = SCREEN_ALWAYS_ON_LABELS[language];
 
   const alwaysOnOptions = SCREEN_ALWAYS_ON_OPTIONS.map((opt) => ({
@@ -30,9 +27,7 @@ export function usePresenter() {
   };
 
   return {
-    title: labels.screenPowerTitle,
-    fieldLabel: labels.screenAlwaysOnLabel,
-    hint: labels.screenAlwaysOnHint,
+    labels,
     selectedValue: String(screenAlwaysOnMinutes),
     alwaysOnOptions,
     onChangeScreenAlwaysOn,

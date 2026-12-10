@@ -1,57 +1,51 @@
-import {
-  ArrowDownIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowUpIcon,
-  BluetoothIcon,
-  GamepadIcon,
-  MusicIcon,
-  ShieldAlertIcon,
-  StopIcon,
-} from "../icons/index.tsx";
+import { BluetoothIcon, GamepadIcon, ShieldAlertIcon } from "../icons/index.tsx";
 import { usePresenter } from "./TankBodyCard.presenter.ts";
 
 export function TankBodyCard() {
-  const { bleConnected, onToggleBle, onSimEdge, onManualMove } = usePresenter();
+  const { labels, bleConnected, bleButtonLabel, dpadRows, onToggleBle, onSimEdge, onManualMove } =
+    usePresenter();
 
   return (
     <section className="card">
       <h3 className="with-icon">
-        <GamepadIcon size={15} />
-        Tank Body &amp; Table-Edge Safety
+        <GamepadIcon size={16} />
+        {labels.title}
       </h3>
-      <div className="btn-row">
-        <button className="btn-primary" type="button" onClick={onToggleBle}>
-          <BluetoothIcon size={14} />
-          {bleConnected ? "Disconnect ESP32" : "Connect ESP32"}
-        </button>
-        <button className="btn-secondary" type="button" onClick={onSimEdge}>
-          <ShieldAlertIcon size={14} />
-          Test Table Edge
-        </button>
-      </div>
-      <div className="dpad">
-        <button className="dpad-btn" type="button" title="Forward" aria-label="Forward" onClick={() => onManualMove("FWD")}>
-          <ArrowUpIcon size={18} />
-        </button>
-        <div className="dpad-mid">
-          <button className="dpad-btn" type="button" title="Left" aria-label="Left" onClick={() => onManualMove("LEFT")}>
-            <ArrowLeftIcon size={18} />
-          </button>
-          <button className="dpad-btn" type="button" title="Stop" aria-label="Stop" onClick={() => onManualMove("STOP")}>
-            <StopIcon size={16} />
-          </button>
-          <button className="dpad-btn" type="button" title="Right" aria-label="Right" onClick={() => onManualMove("RIGHT")}>
-            <ArrowRightIcon size={18} />
-          </button>
+      <div className="split">
+        <div className="split-col">
+          <p className="hint">{labels.hint}</p>
+          <div className="btn-row">
+            <button
+              className={`btn-primary ${bleConnected ? "connected" : ""}`}
+              type="button"
+              onClick={onToggleBle}
+            >
+              <BluetoothIcon size={16} />
+              {bleButtonLabel}
+            </button>
+            <button className="btn-secondary" type="button" onClick={onSimEdge}>
+              <ShieldAlertIcon size={16} />
+              {labels.testEdge}
+            </button>
+          </div>
         </div>
-        <div className="dpad-mid">
-          <button className="dpad-btn" type="button" title="Backward" aria-label="Backward" onClick={() => onManualMove("BACK")}>
-            <ArrowDownIcon size={18} />
-          </button>
-          <button className="dpad-btn" type="button" title="Dance" aria-label="Dance" onClick={() => onManualMove("DANCE")}>
-            <MusicIcon size={18} />
-          </button>
+        <div className="dpad">
+          {dpadRows.map((row) => (
+            <div key={row.map((btn) => btn.cmd).join("-")} className="dpad-row">
+              {row.map(({ cmd, label, Icon }) => (
+                <button
+                  key={cmd}
+                  className="dpad-btn"
+                  type="button"
+                  title={label}
+                  aria-label={label}
+                  onClick={() => onManualMove(cmd)}
+                >
+                  <Icon size={20} />
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </section>

@@ -1,79 +1,60 @@
-import type { FaceStyle, Language } from "../../types.ts";
+import type { FaceStyle } from "../../types.ts";
 import { RobotIcon } from "../icons/index.tsx";
-import { usePresenter, type PersonalityCardProps } from "./PersonalityCard.presenter.ts";
+import { usePresenter } from "./PersonalityCard.presenter.ts";
 
-export function PersonalityCard(props: PersonalityCardProps) {
+export function PersonalityCard() {
   const {
-    settings,
-    robotNameValue,
-    ownerNameValue,
+    labels,
+    robotNameField,
+    ownerNameField,
+    eyeColor,
+    faceStyle,
     faceStyleOptions,
-    voicePresetOptions,
-    faceStyleLabel,
-    voicePresetLabel,
-    onUpdateName,
-    onCommitName,
-    onUpdateOwnerName,
-    onCommitOwnerName,
+    languageOptions,
     onUpdateEyeColor,
     onChangeFaceStyle,
     onChangeLanguage,
-    onChangeVoice,
-  } = usePresenter(props);
+  } = usePresenter();
 
   return (
     <section className="card">
       <h3 className="with-icon">
-        <RobotIcon size={15} />
-        Personality &amp; Look
+        <RobotIcon size={16} />
+        {labels.title}
       </h3>
-      <div className="field-row">
+      <div className="field-grid">
         <label className="field">
-          <span>Robot Name</span>
+          <span>{labels.robotName}</span>
           <input
             type="text"
             maxLength={24}
-            value={robotNameValue}
-            onChange={(ev) => onUpdateName(ev.target.value)}
-            onBlur={onCommitName}
+            value={robotNameField.value}
+            onChange={(ev) => robotNameField.onChange(ev.target.value)}
+            onBlur={robotNameField.onCommit}
           />
         </label>
         <label className="field">
-          <span>Owner Name</span>
+          <span>{labels.ownerName}</span>
           <input
             type="text"
             maxLength={24}
-            value={ownerNameValue}
-            onChange={(ev) => onUpdateOwnerName(ev.target.value)}
-            onBlur={onCommitOwnerName}
+            value={ownerNameField.value}
+            onChange={(ev) => ownerNameField.onChange(ev.target.value)}
+            onBlur={ownerNameField.onCommit}
           />
         </label>
-      </div>
-      <div className="field-row">
         <label className="field">
-          <span>Eye Colour</span>
+          <span>{labels.eyeColour}</span>
           <input
             type="color"
-            value={settings.eyeColor}
+            value={eyeColor}
             onChange={(ev) => onUpdateEyeColor(ev.target.value)}
           />
         </label>
         <label className="field">
-          <span>Language</span>
+          <span>{labels.faceStyle}</span>
           <select
-            value={settings.language}
-            onChange={(ev) => onChangeLanguage(ev.target.value as Language)}
-          >
-            <option value="en">English</option>
-            <option value="pt">Português (BR)</option>
-          </select>
-        </label>
-      </div>
-      <div className="field-row">
-        <label className="field">
-          <span>{faceStyleLabel}</span>
-          <select
-            value={settings.faceStyle}
+            value={faceStyle}
             onChange={(ev) => onChangeFaceStyle(ev.target.value as FaceStyle)}
           >
             {faceStyleOptions.map((opt) => (
@@ -83,19 +64,22 @@ export function PersonalityCard(props: PersonalityCardProps) {
             ))}
           </select>
         </label>
-        <label className="field">
-          <span>{voicePresetLabel}</span>
-          <select
-            value={settings.voicePreset}
-            onChange={(ev) => onChangeVoice(ev.target.value)}
-          >
-            {voicePresetOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
+      </div>
+      <div className="field">
+        <span>{labels.language}</span>
+        <div className="segmented" role="group" aria-label={labels.language}>
+          {languageOptions.map((opt) => (
+            <button
+              key={opt.code}
+              type="button"
+              className={opt.active ? "active" : ""}
+              aria-pressed={opt.active}
+              onClick={() => onChangeLanguage(opt.code)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );

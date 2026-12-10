@@ -1,8 +1,8 @@
+import { createElement, type ComponentType } from "react";
+import type { VoiceStatusKind } from "../../utils/voiceDisplay.ts";
 import {
-  BluetoothIcon,
   DatabaseIcon,
   DonutIcon,
-  GlobeIcon,
   LaughIcon,
   MicIcon,
   MicOffIcon,
@@ -13,35 +13,27 @@ import {
   SmileIcon,
   SparklesIcon,
   VolumeIcon,
+  type IconProps,
 } from "../icons/index.tsx";
 import { usePresenter } from "./QuickControlsCard.presenter.ts";
+
+const VOICE_BADGE_ICONS: Record<VoiceStatusKind, ComponentType<IconProps>> = {
+  ai: SparklesIcon,
+  cache: DatabaseIcon,
+  fallback: ShieldAlertIcon,
+  browser: VolumeIcon,
+};
 
 export function QuickControlsCard() {
   const {
     openTray,
     voiceBadge,
-    languageLabel,
     isListening,
-    micLabel,
-    micTitle,
-    bleConnected,
-    bleLabel,
+    mic,
     expressionItems,
     voiceItems,
-    quickControlsTitle,
-    standbyButtonLabel,
-    standbyButtonTitle,
-    danceTitle,
-    jokeTitle,
-    facesAriaLabel,
-    voicesAriaLabel,
-    facesTitle,
-    voicesTitle,
-    randomTitle,
-    randomLabel,
-    onToggleLanguage,
+    labels,
     onToggleMic,
-    onToggleBle,
     onEnterStandby,
     onQuickChip,
     onSelectExpression,
@@ -55,109 +47,87 @@ export function QuickControlsCard() {
   return (
     <section className="card">
       <h3 className="with-icon">
-        <SlidersIcon size={15} />
-        {quickControlsTitle}
+        <SlidersIcon size={16} />
+        {labels.title}
       </h3>
-      <div className="drawer-quick-controls">
+
+      <div className="play-controls">
         <span
-          className={`pill voice-pill voice-pill-${voiceBadge.kind}`}
+          className={`status-badge status-badge-${voiceBadge.kind}`}
           title={voiceBadge.title}
         >
-          {voiceBadge.kind === "ai" && <SparklesIcon size={13} />}
-          {voiceBadge.kind === "cache" && <DatabaseIcon size={13} />}
-          {voiceBadge.kind === "fallback" && <ShieldAlertIcon size={13} />}
-          {voiceBadge.kind === "browser" && <VolumeIcon size={13} />}
+          {createElement(VOICE_BADGE_ICONS[voiceBadge.kind], { size: 14 })}
           {voiceBadge.label}
         </span>
         <button
-          className="btn-hud"
-          type="button"
-          title="Switch EN / PT-BR"
-          onClick={onToggleLanguage}
-        >
-          <GlobeIcon />
-          {languageLabel}
-        </button>
-        <button
           className={`btn-hud ${isListening ? "active" : ""}`}
           type="button"
-          title={micTitle}
+          title={mic.title}
           aria-pressed={isListening}
           onClick={onToggleMic}
         >
           {isListening ? <MicIcon /> : <MicOffIcon />}
-          {micLabel}
-        </button>
-        <button
-          className={`btn-hud ${bleConnected ? "connected" : ""}`}
-          type="button"
-          title="Connect ESP32 Body"
-          onClick={onToggleBle}
-        >
-          <BluetoothIcon />
-          {bleLabel}
+          {mic.label}
         </button>
         <button
           className="btn-hud"
           type="button"
-          title={standbyButtonTitle}
+          title={labels.standbyButtonTitle}
           onClick={onEnterStandby}
         >
           <DonutIcon />
-          {standbyButtonLabel}
+          {labels.standbyButtonLabel}
         </button>
       </div>
-      <div className="drawer-quick-controls">
+
+      <div className="play-tiles">
         <button
-          className="chip"
+          className="tile-btn"
           type="button"
-          title={danceTitle}
-          aria-label={danceTitle}
           onClick={() => onQuickChip("dance")}
         >
-          <MusicIcon size={16} />
+          <MusicIcon size={18} />
+          <span>{labels.dance}</span>
         </button>
         <button
-          className="chip"
+          className="tile-btn"
           type="button"
-          title={jokeTitle}
-          aria-label={jokeTitle}
           onClick={() => onQuickChip("joke")}
         >
-          <LaughIcon size={16} />
+          <LaughIcon size={18} />
+          <span>{labels.joke}</span>
         </button>
         <button
-          className={`chip ${openTray === "faces" ? "chip-active" : ""}`}
+          className={`tile-btn ${openTray === "faces" ? "chip-active" : ""}`}
           type="button"
-          title={facesTitle}
-          aria-label={facesTitle}
           aria-expanded={openTray === "faces"}
           onClick={toggleFacesTray}
         >
-          <SmileIcon size={16} />
+          <SmileIcon size={18} />
+          <span>{labels.faces}</span>
         </button>
         <button
-          className={`chip ${openTray === "voices" ? "chip-active" : ""}`}
+          className={`tile-btn ${openTray === "voices" ? "chip-active" : ""}`}
           type="button"
-          title={voicesTitle}
-          aria-label={voicesTitle}
           aria-expanded={openTray === "voices"}
           onClick={toggleVoicesTray}
         >
-          <VolumeIcon size={16} />
+          <VolumeIcon size={18} />
+          <span>{labels.voices}</span>
         </button>
       </div>
+
       {openTray === "faces" && (
-        <div className="mood-tray drawer-mood-tray" role="toolbar" aria-label={facesAriaLabel}>
+        <div className="mood-tray play-tray" role="toolbar" aria-label={labels.facesAria}>
           <button
             type="button"
             className="mood-btn"
-            title={randomTitle}
-            aria-label={randomTitle}
+            title={labels.randomTitle}
+            aria-label={labels.randomTitle}
             onClick={handleRandomExpression}
           >
             <ShuffleIcon size={14} />
-            <span className="mood-label">{randomLabel}</span>
+            <span className="mood-label">{labels.random}</span>
           </button>
           {expressionItems.map((item) => (
             <button
@@ -174,17 +144,18 @@ export function QuickControlsCard() {
           ))}
         </div>
       )}
+
       {openTray === "voices" && (
-        <div className="mood-tray drawer-mood-tray" role="toolbar" aria-label={voicesAriaLabel}>
+        <div className="mood-tray play-tray" role="toolbar" aria-label={labels.voicesAria}>
           <button
             type="button"
             className="mood-btn"
-            title={randomTitle}
-            aria-label={randomTitle}
+            title={labels.randomTitle}
+            aria-label={labels.randomTitle}
             onClick={handleRandomVoice}
           >
             <ShuffleIcon size={14} />
-            <span className="mood-label">{randomLabel}</span>
+            <span className="mood-label">{labels.random}</span>
           </button>
           {voiceItems.map((item) => (
             <button

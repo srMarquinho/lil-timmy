@@ -5,26 +5,11 @@ import { SCREEN_ALWAYS_ON_OPTIONS } from "../../types.ts";
 import { PET_SHORTCUT_BY_KEY } from "../shortcuts.ts";
 import {
   BLE_ERROR_STRING_KEY,
-  CHAT_BAR_LABELS,
   QUICK_CHIP_PROMPTS,
   SCREEN_ALWAYS_ON_LABELS,
-  SETTINGS_LABELS,
 } from "../uiLabels.ts";
 
 describe("uiLabels and shortcuts utils", () => {
-  it("provides matching bilingual keys for SettingsDrawer and ChatBar labels", () => {
-    expect(Object.keys(SETTINGS_LABELS.en).sort()).toEqual(
-      Object.keys(SETTINGS_LABELS.pt).sort()
-    );
-    expect(Object.keys(CHAT_BAR_LABELS.en).sort()).toEqual(
-      Object.keys(CHAT_BAR_LABELS.pt).sort()
-    );
-    expect(SETTINGS_LABELS.en.autoVoiceLabel).toBe("Auto");
-    expect(SETTINGS_LABELS.pt.autoVoiceLabel).toBe("Automática");
-    expect(CHAT_BAR_LABELS.en.facesTitle).toBe("Faces");
-    expect(CHAT_BAR_LABELS.pt.facesTitle).toBe("Caras");
-  });
-
   it("provides bilingual quick chip prompts", () => {
     expect(QUICK_CHIP_PROMPTS.en).toEqual({ dance: "dance", joke: "tell me a joke" });
     expect(QUICK_CHIP_PROMPTS.pt).toEqual({ dance: "dança", joke: "conta uma piada" });

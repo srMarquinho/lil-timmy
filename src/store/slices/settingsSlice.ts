@@ -1,25 +1,21 @@
-// Settings slice: drawer visibility, language, face style/expressions,
-// voice presets, pitch preview, audio cache, and robot profile fields.
+// Settings slice: language, face style, voice presets, debounced pitch previews,
+// audio cache, screen timeout, and robot profile fields.
 
 import { DEFAULT_CONFIG } from "../../robot/config.ts";
-import { EXPRESSION_META, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
+import { STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
 import type { Language } from "../../types.ts";
-import { SETTINGS_LABELS } from "../../utils/uiLabels.ts";
+import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
 export type SettingsSlice = Pick<
   RobotStoreState,
   | "settings"
-  | "drawerOpen"
   | "availableSystemVoices"
   | "cacheStats"
   | "refreshCacheStats"
   | "clearVoiceCache"
-  | "openSettings"
-  | "closeSettings"
   | "toggleLanguage"
   | "changeLanguage"
-  | "selectExpression"
   | "selectVoice"
   | "changeFaceStyle"
   | "changeSystemVoice"
@@ -41,8 +37,18 @@ export function createSettingsSlice(
   ctx: RobotStoreContext
 ): SettingsSlice {
   const { initialSettings, voice, applySettings } = ctx;
-  let pitchPreviewTimer: number | null = null;
-  let browserPitchPreviewTimer: number | null = null;
+  const previewTimers: Partial<Record<"ai" | "browser", number>> = {};
+
+  const schedulePreview = (key: "ai" | "browser", run: () => void) => {
+    const existing = previewTimers[key];
+    if (existing !== undefined) {
+      window.clearTimeout(existing);
+    }
+    previewTimers[key] = window.setTimeout(() => {
+      delete previewTimers[key];
+      run();
+    }, 450);
+  };
 
   const speakCurrentVoiceSample = (lang: Language, voicePreset: string) => {
     const meta = getVoicePresetMeta(voicePreset);
@@ -61,7 +67,6 @@ export function createSettingsSlice(
 
   return {
     settings: initialSettings,
-    drawerOpen: false,
     availableSystemVoices: voice.getAvailableVoices(initialSettings.language),
     cacheStats: null,
 
@@ -76,12 +81,6 @@ export function createSettingsSlice(
       set({ cacheStats: stats });
     },
 
-    openSettings: () => {
-      ctx.recordInteraction();
-      set({ drawerOpen: true });
-    },
-    closeSettings: () => set({ drawerOpen: false }),
-
     toggleLanguage: () => {
       const next: Language = get().settings.language === "pt" ? "en" : "pt";
       void get().runCommand({ action: "lang", arg: next });
@@ -89,13 +88,6 @@ export function createSettingsSlice(
 
     changeLanguage: (lang) => {
       void get().runCommand({ action: "lang", arg: lang });
-    },
-
-    selectExpression: (exp) => {
-      ctx.recordInteraction();
-      const meta = EXPRESSION_META[exp];
-      const label = get().settings.language === "pt" ? meta.pt : meta.en;
-      ctx.setExpression(exp, { speechText: `${meta.emoji} ${label}` });
     },
 
     selectVoice: (preset) => {
@@ -113,7 +105,7 @@ export function createSettingsSlice(
         systemVoice: { ...prev.systemVoice, [lang]: voiceURI },
       }));
       const match = get().availableSystemVoices.find((v) => v.voiceURI === voiceURI);
-      const chosenName = match?.name ?? SETTINGS_LABELS[lang].autoVoiceLabel;
+      const chosenName = match?.name ?? SETTINGS_LABELS[lang].voice.autoVoice;
       const msg = STRINGS[lang].speakerVoiceChanged(chosenName);
       if (voice.canUseAiVoice()) {
         ctx.setSpeechText(msg);
@@ -124,26 +116,18 @@ export function createSettingsSlice(
 
     changePitchBoost: (boost) => {
       applySettings((prev) => ({ ...prev, voicePitchBoost: boost }));
-      if (pitchPreviewTimer !== null) {
-        window.clearTimeout(pitchPreviewTimer);
-      }
-      pitchPreviewTimer = window.setTimeout(() => {
-        pitchPreviewTimer = null;
+      schedulePreview("ai", () => {
         const { language: lang, voicePreset } = get().settings;
         speakCurrentVoiceSample(lang, voicePreset);
-      }, 450);
+      });
     },
 
     changeBrowserPitchBoost: (boost) => {
       applySettings((prev) => ({ ...prev, browserPitchBoost: boost }));
-      if (browserPitchPreviewTimer !== null) {
-        window.clearTimeout(browserPitchPreviewTimer);
-      }
-      browserPitchPreviewTimer = window.setTimeout(() => {
-        browserPitchPreviewTimer = null;
+      schedulePreview("browser", () => {
         const { language: lang, voicePreset } = get().settings;
         previewBrowserVoiceSample(lang, voicePreset);
-      }, 450);
+      });
     },
 
     testBrowserFallbackVoice: () => {

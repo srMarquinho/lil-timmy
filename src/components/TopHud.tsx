@@ -16,13 +16,13 @@ export function TopHud() {
       </div>
       <div className="hud-actions">
         <button
-          className="btn-hud"
+          className="btn-hud btn-icon"
           type="button"
           title="Settings"
           aria-label="Settings"
           onClick={onOpenSettings}
         >
-          <SettingsIcon />
+          <SettingsIcon size={20} />
         </button>
       </div>
     </header>

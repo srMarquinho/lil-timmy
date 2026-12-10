@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DEFAULT_CONFIG } from "../../robot/config.ts";
 import { useRobotStore } from "../../store/useRobotStore.ts";
-import { SETTINGS_LABELS } from "../../utils/uiLabels.ts";
+import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 
 export function usePresenter() {
   const language = useRobotStore((s) => s.settings.language);
@@ -16,16 +16,23 @@ export function usePresenter() {
   const onDeleteFace = useRobotStore((s) => s.deleteFace);
 
   const [enrollName, setEnrollName] = useState("");
-  const labels = SETTINGS_LABELS[language];
+  const labels = SETTINGS_LABELS[language].faces;
+
+  const faceItems = faceProfiles.map((p) => ({
+    name: p.name,
+    count: p.count,
+    deleteLabel: labels.deleteFace(p.name),
+  }));
 
   return {
+    labels,
     cameraActive,
+    cameraButtonLabel: cameraActive ? labels.stopCamera : labels.startCamera,
     videoRef: attachVideo,
-    faceProfiles,
+    faceItems,
     enrollName,
     setEnrollName,
-    noFacesLabel: labels.noFacesLabel,
-    enrollNamePlaceholder: `Name (e.g. ${DEFAULT_CONFIG.ownerName})`,
+    enrollNamePlaceholder: labels.enrolPlaceholder(DEFAULT_CONFIG.ownerName),
     onToggleCamera: () => void toggleCamera(),
     onEnrollFace: (name: string) => void enrollFace(name),
     onDeleteFace,

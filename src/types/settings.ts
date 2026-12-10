@@ -26,9 +26,9 @@ export interface RobotSettings {
   voicePreset: string;
   systemVoice: Record<Language, string>;
   aiVoiceEnabled: boolean;
-  /** Pitch multiplier for Gemini AI voices (0.7 to 1.4). */
+  /** Pitch multiplier for Gemini AI voices: slider 0.75–1.35 (saved values clamped to 0.7–1.4). */
   voicePitchBoost: number;
-  /** Separate pitch multiplier for browser fallback voices (0.7 to 1.4). */
+  /** Separate pitch multiplier for browser fallback voices: slider 0.75–1.35 (saved values clamped to 0.7–1.4). */
   browserPitchBoost: number;
   geminiModel: string;
   geminiApiKey: string;

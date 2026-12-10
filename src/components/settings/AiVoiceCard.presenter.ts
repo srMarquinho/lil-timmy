@@ -2,15 +2,19 @@
 
 import { isQuotaExhaustedStatus, isVoiceQuotaExhausted } from "../../robot/voice.ts";
 import { useRobotStore } from "../../store/useRobotStore.ts";
-import { SETTINGS_LABELS } from "../../utils/uiLabels.ts";
+import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 import {
   getVoiceStatusKind,
   isAiVoiceActive,
+  PITCH_SLIDER,
   VOICE_SECTION_TITLES,
 } from "../../utils/voiceDisplay.ts";
 
 export function usePresenter() {
-  const settings = useRobotStore((s) => s.settings);
+  const language = useRobotStore((s) => s.settings.language);
+  const aiVoiceEnabled = useRobotStore((s) => s.settings.aiVoiceEnabled);
+  const geminiApiKey = useRobotStore((s) => s.settings.geminiApiKey);
+  const voicePitchBoost = useRobotStore((s) => s.settings.voicePitchBoost);
   const voiceStatus = useRobotStore((s) => s.voiceStatus);
   const voiceState = useRobotStore((s) => s.voiceState);
   const cacheStats = useRobotStore((s) => s.cacheStats);
@@ -20,44 +24,37 @@ export function usePresenter() {
   const onRetryAiVoice = useRobotStore((s) => s.retryAiVoice);
   const clearVoiceCache = useRobotStore((s) => s.clearVoiceCache);
 
-  const isPt = settings.language === "pt";
-  const hasApiKey = Boolean(settings.geminiApiKey.trim());
-  const aiVoiceActive = isAiVoiceActive(settings);
-  const aiPitchPercent = Math.round(settings.voicePitchBoost * 100);
+  const labels = SETTINGS_LABELS[language].voice;
+  const hasApiKey = Boolean(geminiApiKey.trim());
+  const aiVoiceActive = isAiVoiceActive({ aiVoiceEnabled, geminiApiKey });
+  const aiPitchPercent = Math.round(voicePitchBoost * 100);
   const isQuotaBlocked =
     isVoiceQuotaExhausted(voiceState) || isQuotaExhaustedStatus(voiceStatus);
   const showRetryAiVoice = Boolean(aiVoiceActive && isQuotaBlocked);
   const showCacheSection = Boolean(cacheStats && (aiVoiceActive || cacheStats.count > 0));
+
   let cacheSummaryText = "";
   if (cacheStats) {
     const usedMb = (cacheStats.bytes / (1024 * 1024)).toFixed(2);
     const maxMb = (cacheStats.maxBytes / (1024 * 1024)).toFixed(0);
-    cacheSummaryText = isPt
-      ? `Cache de voz: ${cacheStats.count}/${cacheStats.maxEntries} áudios (${usedMb} / ${maxMb} MB)`
-      : `Saved voice cache: ${cacheStats.count}/${cacheStats.maxEntries} clips (${usedMb} / ${maxMb} MB)`;
+    cacheSummaryText = labels.cacheSummary(cacheStats.count, cacheStats.maxEntries, usedMb, maxMb);
   }
 
-  const labels = SETTINGS_LABELS[settings.language];
-  const voiceTitles = VOICE_SECTION_TITLES[settings.language];
-
   return {
-    settings,
+    labels,
+    aiVoiceEnabled,
+    voicePitchBoost,
+    pitchSlider: PITCH_SLIDER,
     aiVoiceActive,
     voiceStatus,
     voiceStatusKind: getVoiceStatusKind(voiceState.source),
-    aiSectionTitle: voiceTitles.ai,
-    aiVoiceCheckboxLabel: labels.aiVoiceCheckboxLabel,
-    aiVoiceHint: hasApiKey ? labels.aiVoiceHintWithKey : labels.aiVoiceHintNoKey,
-    aiPitchLabel: isPt
-      ? `Tom da Voz IA (${aiPitchPercent}%)`
-      : `AI Voice Pitch (${aiPitchPercent}%)`,
-    activeEnginePrefix: labels.activeEnginePrefix,
+    sectionTitle: VOICE_SECTION_TITLES[language].ai,
+    aiVoiceHint: hasApiKey ? labels.aiHintWithKey : labels.aiHintNoKey,
+    aiPitchLabel: labels.aiPitch(aiPitchPercent),
     showRetryAiVoice,
-    retryAiVoiceLabel: labels.retryAiVoiceLabel,
     showCacheSection,
     cacheSummaryText,
     showClearCache: Boolean(cacheStats && cacheStats.count > 0),
-    clearCacheLabel: labels.clearCacheLabel,
     onToggleAiVoice,
     onChangePitchBoost,
     onRetryAiVoice,

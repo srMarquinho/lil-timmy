@@ -2,17 +2,16 @@ import { ClockIcon } from "../icons/index.tsx";
 import { usePresenter } from "./ScreenPowerCard.presenter.ts";
 
 export function ScreenPowerCard() {
-  const { title, fieldLabel, hint, selectedValue, alwaysOnOptions, onChangeScreenAlwaysOn } =
-    usePresenter();
+  const { labels, selectedValue, alwaysOnOptions, onChangeScreenAlwaysOn } = usePresenter();
 
   return (
     <section className="card">
       <h3 className="with-icon">
-        <ClockIcon size={15} />
-        {title}
+        <ClockIcon size={16} />
+        {labels.title}
       </h3>
       <label className="field">
-        <span>{fieldLabel}</span>
+        <span>{labels.alwaysOnLabel}</span>
         <select
           value={selectedValue}
           onChange={(ev) => onChangeScreenAlwaysOn(ev.target.value)}
@@ -24,7 +23,7 @@ export function ScreenPowerCard() {
           ))}
         </select>
       </label>
-      <p className="hint">{hint}</p>
+      <p className="hint">{labels.alwaysOnHint}</p>
     </section>
   );
 }

@@ -1,53 +1,52 @@
-// Presenter for the Personality & Look card (names, eye colour, language, face style, voice preset).
+// Presenter for the Look tab card (names, eye colour, language & face style).
 
-import { FACE_STYLES, FACE_STYLE_LABELS, getVoicePresetMeta } from "../../robot/i18n.ts";
+import { useDraftTextField } from "../../hooks/useDraftTextField.ts";
+import { FACE_STYLES, FACE_STYLE_LABELS } from "../../robot/i18n.ts";
 import { useRobotStore } from "../../store/useRobotStore.ts";
-import { SETTINGS_LABELS } from "../../utils/uiLabels.ts";
+import type { Language } from "../../types.ts";
+import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 
-export interface PersonalityCardProps {
-  robotNameValue: string;
-  ownerNameValue: string;
-  onUpdateName: (nextValue: string) => void;
-  onCommitName: () => void;
-  onUpdateOwnerName: (nextValue: string) => void;
-  onCommitOwnerName: () => void;
-}
+const LANGUAGE_CHOICES: readonly Language[] = ["en", "pt"];
 
-export function usePresenter(props: PersonalityCardProps) {
-  const settings = useRobotStore((s) => s.settings);
+export function usePresenter() {
+  const language = useRobotStore((s) => s.settings.language);
+  const robotName = useRobotStore((s) => s.settings.robotName);
+  const ownerName = useRobotStore((s) => s.settings.ownerName);
+  const eyeColor = useRobotStore((s) => s.settings.eyeColor);
+  const faceStyle = useRobotStore((s) => s.settings.faceStyle);
+
+  const updateName = useRobotStore((s) => s.updateName);
+  const updateOwnerName = useRobotStore((s) => s.updateOwnerName);
   const onUpdateEyeColor = useRobotStore((s) => s.updateEyeColor);
   const onChangeFaceStyle = useRobotStore((s) => s.changeFaceStyle);
   const onChangeLanguage = useRobotStore((s) => s.changeLanguage);
-  const onChangeVoice = useRobotStore((s) => s.selectVoice);
 
-  const isPt = settings.language === "pt";
-  const labels = SETTINGS_LABELS[settings.language];
-  const voicePresets = Object.keys(settings.voicePresets);
+  const robotNameField = useDraftTextField(robotName, updateName);
+  const ownerNameField = useDraftTextField(ownerName, updateOwnerName);
+
+  const labels = SETTINGS_LABELS[language].look;
 
   const faceStyleOptions = FACE_STYLES.map((style) => ({
     value: style,
-    label: FACE_STYLE_LABELS[settings.language][style],
+    label: FACE_STYLE_LABELS[language][style],
   }));
 
-  const voicePresetOptions = voicePresets.map((preset) => {
-    const meta = getVoicePresetMeta(preset);
-    const label = isPt ? meta.pt : meta.en;
-    return {
-      value: preset,
-      label: `${meta.emoji} ${label}`,
-    };
-  });
+  const languageOptions = LANGUAGE_CHOICES.map((code) => ({
+    code,
+    label: labels.languageOptions[code],
+    active: language === code,
+  }));
 
   return {
-    ...props,
-    settings,
+    labels,
+    robotNameField,
+    ownerNameField,
+    eyeColor,
+    faceStyle,
     faceStyleOptions,
-    voicePresetOptions,
-    faceStyleLabel: labels.faceStyleLabel,
-    voicePresetLabel: labels.voicePresetLabel,
+    languageOptions,
     onUpdateEyeColor,
     onChangeFaceStyle,
     onChangeLanguage,
-    onChangeVoice,
   };
 }

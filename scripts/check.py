@@ -32,7 +32,7 @@ REQUIRED_FILES = [
     "src/components/FaceCanvas.tsx",
     "src/components/TopHud.tsx",
     "src/components/ChatBar.tsx",
-    "src/components/SettingsDrawer.tsx",
+    "src/components/SettingsSheet.tsx",
     "src/robot/config.ts",
     "src/robot/i18n.ts",
     "src/robot/commands.ts",

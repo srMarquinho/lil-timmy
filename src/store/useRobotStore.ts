@@ -21,6 +21,7 @@ import { createCommandSlice } from "./slices/commandSlice.ts";
 import { createHardwareSlice } from "./slices/hardwareSlice.ts";
 import { createSettingsSlice } from "./slices/settingsSlice.ts";
 import { createSpeechSlice } from "./slices/speechSlice.ts";
+import { createUiSlice } from "./slices/uiSlice.ts";
 import type { RobotStoreContext, RobotStoreState, SpeechSource } from "./types.ts";
 
 export type { RobotStoreState } from "./types.ts";
@@ -260,6 +261,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     interactionCount: 0,
     recordInteraction,
     enterStandby,
+    ...createUiSlice(set, ctx),
     ...createSettingsSlice(set, get, ctx),
     ...createSpeechSlice(set, get, ctx),
     ...createCommandSlice(set, get, ctx),

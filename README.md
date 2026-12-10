@@ -5,7 +5,7 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 **ESP32** board, **LEGO Technic tank treads**, **Geekservo** motors, and an
 **Anycubic Kobra 1** 3D printer — speaking both **English (`en-GB`)** and **Brazilian Portuguese (`pt-BR`)**!
 
-> **Our robot's name:** `Lil Timmy` (change `robotName` and `ownerName` anytime in the `⚙️ Settings` drawer or [`src/robot/config.ts`](src/robot/config.ts)!)
+> **Our robot's name:** `Lil Timmy` (change `robotName` and `ownerName` anytime in `⚙️ Settings` → **Look** or [`src/robot/config.ts`](src/robot/config.ts)!)
 >
 > **Live app (HTTPS for Pixel 4):** https://srmarquinho.github.io/lil-timmy/
 
@@ -59,7 +59,7 @@ Lil Timmy's screen knows *how* you touch him:
 - After **2.5 minutes** without interaction (or anytime you tap the **Standby** button in `⚙️ Settings`), Lil Timmy enters quiet standby mode.
 - On screen, he happily munches frosted, sprinkled doughnuts cycling through **5 flavours** — with **zero talking** and **zero motor movement**.
 - Tap the screen, press any key, or say his wake word to wake him up instantly.
-- **Automatic Screen Always-On Timeout (default 30 min):** Lil Timmy keeps the Pixel 4 screen awake while you're hanging out, then automatically stops always-on after **30 minutes** of inactivity to save battery. Change the duration anytime in `⚙️ Settings` → **Screen & Battery** (`Off`, `5 min`, `15 min`, `30 min`, `1 hour`, `2 hours`, or `Always on`).
+- **Automatic Screen Always-On Timeout (default 30 min):** Lil Timmy keeps the Pixel 4 screen awake while you're hanging out, then automatically stops always-on after **30 minutes** of inactivity to save battery. Change the duration anytime in `⚙️ Settings` → **Screen** (`Off`, `5 min`, `15 min`, `30 min`, `1 hour`, `2 hours`, or `Always on`).
 
 ### 4. 👂 Bilingual Ears & Hands-Free Wake Word (`EN` + `PT-BR`)
 - Uses browser **Web Speech Recognition** tuned for both **English (`en-GB`)** and **Brazilian Portuguese (`pt-BR`)**, with Android Chrome auto-restart handling.
@@ -117,16 +117,15 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 - **100 Hz Cliff-Edge Reflex:** 3× downward 3.3 V IR sensors (front-left, front-right, back) are polled every **10 ms** inside a non-blocking state machine. The instant a sensor sees thin air over a table edge, the ESP32 slams the brakes and sends `CLIFF:<side>` to the Pixel 4 so Lil Timmy reacts!
 - **Simulation Mode:** When no ESP32 is connected, every movement, D-pad button, and table-edge test works right in the browser on any laptop or phone.
 
-### 10. ⚙️ Settings Drawer & Customisation
-Tap the top-right **`⚙️`** button to access everything in one tidy drawer:
-- **Quick Controls:** Live Voice Engine badge, `EN`/`PT` toggle, Mic toggle, BLE Connect/Disconnect, Doughnut Standby button, plus quick buttons for **Dance**, **Joke**, the **100 Faces tray**, and the **22 Voices tray** (each with a **Random** shuffle button).
-- **Screen & Battery:** **Keep Screen Awake** inactivity timeout picker (`Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
-- **Personality & Look:** Robot Name, Owner Name, Eye Colour picker, Language selector, Face Style selector, and Voice Preset selector.
-- **AI Character Voices:** Enable/disable Gemini AI TTS, AI Pitch Boost slider, Retry AI Voice button, and Saved Voice Audio Cache summary + Clear Cache button.
-- **Browser Fallback Voice:** System Voice picker per language, Browser Pitch Boost slider, and Test Browser Voice button.
-- **AI Brain:** Private Gemini API Key input (stored only in `localStorage`) + Clear Key button.
-- **Family Faces:** Live camera preview, Start/Stop Camera, enrol new faces, and manage/delete saved profiles.
-- **Tank Body & Table-Edge Safety:** Connect/Disconnect ESP32, **Test Table Edge** button, and a manual **D-Pad** (Forward, Back, Left, Right, Stop, Dance).
+### 10. ⚙️ Settings Sheet & Customisation
+Tap the top-right **`⚙️`** button to open the full-screen bilingual Settings sheet (press **Escape** or tap **✕** to close), organised into **7 landscape-friendly tabs**:
+- **Play:** Live Voice Engine badge, Mic toggle, Doughnut Standby button, plus big labelled buttons for **Dance**, **Joke**, the **100 Faces tray**, and the **22 Voices tray** (each with a **Random** shuffle button).
+- **Look:** Robot Name, Owner Name, Eye Colour picker, Face Style selector, and an `English` / `Português (BR)` segmented language switcher.
+- **Voice:** Two-column view with **AI Character Voices** (enable/disable Gemini AI TTS, AI Pitch Boost slider, Retry AI Voice button, Saved Voice Audio Cache summary + Clear Cache) beside **Browser Fallback Voice** (per-language System Voice picker, Browser Pitch Boost slider, and Test Browser Voice button).
+- **Brain:** Private Gemini API Key input (stored only in `localStorage`) + Clear Key button.
+- **Faces:** Side-by-side live camera preview + Start/Stop Camera on the left, and face enrolment + saved family list on the right.
+- **Body:** Connect/Disconnect ESP32 and **Test Table Edge** on the left, with a large manual **D-Pad** (Forward, Back, Left, Right, Stop, Dance) on the right.
+- **Screen:** **Keep Screen Awake** inactivity timeout picker (`Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
 
 ---
 
@@ -254,9 +253,9 @@ lil-timmy/
 │   ├── App.tsx                  # Main robot UI shell (+ App.presenter.ts)
 │   ├── types.ts / src/types/    # Shared TypeScript types (face, voice, commands, hardware, vision)
 │   ├── style.css                # Landscape-first dark OLED UI
-│   ├── store/                   # Zustand store & slices (speech, settings, command, hardware)
-│   ├── hooks/                   # Focused React hooks (Screen Wake Lock for Pixel 4 PWA)
-│   ├── utils/                   # Typed lookup tables (shortcuts, UI labels, voice display)
+│   ├── store/                   # Zustand store & slices (ui, speech, settings, command, hardware)
+│   ├── hooks/                   # Focused React hooks (Screen Wake Lock, draft text fields, Escape key, focus scroll)
+│   ├── utils/                   # Typed lookup tables (shortcuts, UI & settings labels, tabs, D-pad, voice display)
 │   ├── components/              # View + sibling *.presenter.ts components
 │   │   ├── FaceCanvas.tsx       #   60 FPS canvas face, 7 styles, 100 expressions & gestures
 │   │   ├── faceDrawing.ts       #   Shared face colours & canvas drawing helpers
@@ -265,8 +264,8 @@ lil-timmy/
 │   │   ├── standbyDonuts.ts     #   Quiet doughnut-munching standby animation
 │   │   ├── TopHud.tsx           #   Recognised person badge & Settings trigger
 │   │   ├── ChatBar.tsx          #   Live speech bubble
-│   │   ├── SettingsDrawer.tsx   #   Settings drawer shell (+ SettingsDrawer.presenter.ts)
-│   │   ├── settings/            #   7 Settings drawer cards (view + presenter each)
+│   │   ├── SettingsSheet.tsx    #   Full-screen tabbed Settings sheet (+ SettingsSheet.presenter.ts)
+│   │   ├── settings/            #   Settings tab cards (view + presenter each) & tab icon/panel lookups
 │   │   └── icons/               #   Custom inline SVG icon library
 │   └── robot/                   # Pure TypeScript robot logic & Vitest unit tests
 │       ├── brain.ts             #   Kid-safe streaming Gemini AI + bilingual offline buddy
