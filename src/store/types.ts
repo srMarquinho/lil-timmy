@@ -16,6 +16,7 @@ import type {
   Language,
   RobotCommand,
   RobotSettings,
+  ScreenAlwaysOnOption,
   TouchSpot,
   VoiceState,
 } from "../types.ts";
@@ -29,6 +30,7 @@ export interface RobotStoreState {
   isSpeaking: boolean;
   isListening: boolean;
   isStandby: boolean;
+  interactionCount: number;
   bleConnected: boolean;
   speechText: string;
   drawerOpen: boolean;
@@ -87,6 +89,7 @@ export interface RobotStoreState {
   updateName: (name: string) => void;
   updateOwnerName: (owner: string) => void;
   updateEyeColor: (eyeColor: string) => void;
+  changeScreenAlwaysOn: (minutes: ScreenAlwaysOnOption) => void;
   updateApiKey: (geminiApiKey: string) => void;
 }
 

@@ -55,10 +55,11 @@ Lil Timmy's screen knows *how* you touch him:
 - **Quick double-tap:** Makes him **playfully annoyed** — he loves gentle strokes, not double-taps!
 - **Optional Body Touch Spots (ESP32):** Supports 2× `TTP223` capacitive touch sensors (`back` and `side`) wired to the ESP32 and sent over Bluetooth LE.
 
-### 3. 🍩 Quiet Doughnut Standby Mode
+### 3. 🍩 Quiet Doughnut Standby Mode & Screen Always-On Timer
 - After **2.5 minutes** without interaction (or anytime you tap the **Standby** button in `⚙️ Settings`), Lil Timmy enters quiet standby mode.
 - On screen, he happily munches frosted, sprinkled doughnuts cycling through **5 flavours** — with **zero talking** and **zero motor movement**.
 - Tap the screen, press any key, or say his wake word to wake him up instantly.
+- **Automatic Screen Always-On Timeout (default 30 min):** Lil Timmy keeps the Pixel 4 screen awake while you're hanging out, then automatically stops always-on after **30 minutes** of inactivity to save battery. Change the duration anytime in `⚙️ Settings` → **Screen & Battery** (`Off`, `5 min`, `15 min`, `30 min`, `1 hour`, `2 hours`, or `Always on`).
 
 ### 4. 👂 Bilingual Ears & Hands-Free Wake Word (`EN` + `PT-BR`)
 - Uses browser **Web Speech Recognition** tuned for both **English (`en-GB`)** and **Brazilian Portuguese (`pt-BR`)**, with Android Chrome auto-restart handling.
@@ -119,6 +120,7 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 ### 10. ⚙️ Settings Drawer & Customisation
 Tap the top-right **`⚙️`** button to access everything in one tidy drawer:
 - **Quick Controls:** Live Voice Engine badge, `EN`/`PT` toggle, Mic toggle, BLE Connect/Disconnect, Doughnut Standby button, plus quick buttons for **Dance**, **Joke**, the **100 Faces tray**, and the **22 Voices tray** (each with a **Random** shuffle button).
+- **Screen & Battery:** **Keep Screen Awake** inactivity timeout picker (`Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
 - **Personality & Look:** Robot Name, Owner Name, Eye Colour picker, Language selector, Face Style selector, and Voice Preset selector.
 - **AI Character Voices:** Enable/disable Gemini AI TTS, AI Pitch Boost slider, Retry AI Voice button, and Saved Voice Audio Cache summary + Clear Cache button.
 - **Browser Fallback Voice:** System Voice picker per language, Browser Pitch Boost slider, and Test Browser Voice button.

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { parseScreenAlwaysOnValue } from "../../components/settings/ScreenPowerCard.presenter.ts";
 import { STRINGS } from "../../robot/i18n.ts";
+import { SCREEN_ALWAYS_ON_OPTIONS } from "../../types.ts";
 import { PET_SHORTCUT_BY_KEY } from "../shortcuts.ts";
 import {
   BLE_ERROR_STRING_KEY,
   CHAT_BAR_LABELS,
   QUICK_CHIP_PROMPTS,
+  SCREEN_ALWAYS_ON_LABELS,
   SETTINGS_LABELS,
 } from "../uiLabels.ts";
 
@@ -42,5 +45,14 @@ describe("uiLabels and shortcuts utils", () => {
       "5": "stroke",
       "6": "double_tap",
     });
+  });
+
+  it("provides bilingual screen always-on labels and safely parses select values", () => {
+    for (const option of SCREEN_ALWAYS_ON_OPTIONS) {
+      expect(SCREEN_ALWAYS_ON_LABELS.en[option].length).toBeGreaterThan(0);
+      expect(SCREEN_ALWAYS_ON_LABELS.pt[option].length).toBeGreaterThan(0);
+      expect(parseScreenAlwaysOnValue(String(option))).toBe(option);
+    }
+    expect(parseScreenAlwaysOnValue("invalid")).toBe(30);
   });
 });

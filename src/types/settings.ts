@@ -2,6 +2,11 @@ import type { Language } from "./common.ts";
 import type { FaceStyle } from "./face.ts";
 import type { VoicePreset } from "./voice.ts";
 
+export const SCREEN_ALWAYS_ON_OPTIONS = [0, 5, 15, 30, 60, 120, "always"] as const;
+
+/** How long to keep the screen awake after the last interaction (in minutes), 0 for off, or "always" for no limit. */
+export type ScreenAlwaysOnOption = (typeof SCREEN_ALWAYS_ON_OPTIONS)[number];
+
 export interface RobotPersonality {
   likes: string[];
   likesPt: string[];
@@ -16,6 +21,8 @@ export interface RobotSettings {
   eyeColor: string;
   bgColor: string;
   blinkIntervalMs: number;
+  /** Keep screen awake for this many minutes after the last interaction (default 30), 0 for off, or "always". */
+  screenAlwaysOnMinutes: ScreenAlwaysOnOption;
   voicePreset: string;
   systemVoice: Record<Language, string>;
   aiVoiceEnabled: boolean;

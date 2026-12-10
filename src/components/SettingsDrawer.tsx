@@ -5,6 +5,7 @@ import { BrowserVoiceCard } from "./settings/BrowserVoiceCard.tsx";
 import { FamilyFacesCard } from "./settings/FamilyFacesCard.tsx";
 import { PersonalityCard } from "./settings/PersonalityCard.tsx";
 import { QuickControlsCard } from "./settings/QuickControlsCard.tsx";
+import { ScreenPowerCard } from "./settings/ScreenPowerCard.tsx";
 import { TankBodyCard } from "./settings/TankBodyCard.tsx";
 import { usePresenter } from "./SettingsDrawer.presenter.ts";
 
@@ -34,6 +35,7 @@ export function SettingsDrawer() {
 
       <div className="drawer-body">
         <QuickControlsCard />
+        <ScreenPowerCard />
         <PersonalityCard
           robotNameValue={robotNameValue}
           ownerNameValue={ownerNameValue}

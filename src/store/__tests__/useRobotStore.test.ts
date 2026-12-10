@@ -638,4 +638,17 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().isStandby).toBe(false);
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
   });
+
+  it("updates screenAlwaysOnMinutes and tracks user interactions for the always-on timer", () => {
+    const before = useRobotStore.getState().interactionCount;
+    expect(useRobotStore.getState().settings.screenAlwaysOnMinutes).toBe(30);
+
+    useRobotStore.getState().changeScreenAlwaysOn(15);
+    expect(useRobotStore.getState().settings.screenAlwaysOnMinutes).toBe(15);
+    expect(useRobotStore.getState().interactionCount).toBe(before + 1);
+
+    useRobotStore.getState().changeScreenAlwaysOn("always");
+    expect(useRobotStore.getState().settings.screenAlwaysOnMinutes).toBe("always");
+    expect(useRobotStore.getState().interactionCount).toBe(before + 2);
+  });
 });

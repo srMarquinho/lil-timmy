@@ -31,6 +31,7 @@ export type SettingsSlice = Pick<
   | "updateName"
   | "updateOwnerName"
   | "updateEyeColor"
+  | "changeScreenAlwaysOn"
   | "updateApiKey"
 >;
 
@@ -173,6 +174,11 @@ export function createSettingsSlice(
 
     updateEyeColor: (eyeColor) => {
       applySettings((prev) => ({ ...prev, eyeColor }));
+    },
+
+    changeScreenAlwaysOn: (screenAlwaysOnMinutes) => {
+      ctx.recordInteraction();
+      applySettings((prev) => ({ ...prev, screenAlwaysOnMinutes }));
     },
 
     updateApiKey: (geminiApiKey) => {

@@ -2,12 +2,15 @@
 
 import type { BleErrorKind } from "../robot/ble.ts";
 import type { MicErrorKind } from "../robot/ears.ts";
-import type { Language } from "../types.ts";
+import type { Language, ScreenAlwaysOnOption } from "../types.ts";
 
 export interface SettingsLabels {
   quickControlsTitle: string;
   standbyButtonLabel: string;
   standbyButtonTitle: string;
+  screenPowerTitle: string;
+  screenAlwaysOnLabel: string;
+  screenAlwaysOnHint: string;
   faceStyleLabel: string;
   voicePresetLabel: string;
   systemVoiceLabel: string;
@@ -30,6 +33,10 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
     quickControlsTitle: "Quick Controls",
     standbyButtonLabel: "Standby Mode",
     standbyButtonTitle: "Test standby mode (quietly munching doughnuts)",
+    screenPowerTitle: "Screen & Battery",
+    screenAlwaysOnLabel: "Keep Screen Awake",
+    screenAlwaysOnHint:
+      "Stops always-on automatically after this much inactivity to save battery.",
     faceStyleLabel: "Face Style",
     voicePresetLabel: "Character Voice Preset",
     systemVoiceLabel: "System Speaker Voice",
@@ -53,6 +60,10 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
     quickControlsTitle: "Controles Rápidos",
     standbyButtonLabel: "Modo Espera",
     standbyButtonTitle: "Testar modo de espera (comendo rosquinhas em silêncio)",
+    screenPowerTitle: "Tela e Bateria",
+    screenAlwaysOnLabel: "Manter Tela Ligada",
+    screenAlwaysOnHint:
+      "Desliga a tela sempre ligada automaticamente após esse tempo sem uso para economizar bateria.",
     faceStyleLabel: "Estilo do Rosto",
     voicePresetLabel: "Personagem de Voz",
     systemVoiceLabel: "Voz do Sistema",
@@ -72,6 +83,37 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
     clearCacheLabel: "Limpar Cache",
     noFacesLabel: "Nenhum rosto salvo ainda.",
   },
+};
+
+export const SCREEN_ALWAYS_ON_LABELS: Record<Language, Record<ScreenAlwaysOnOption, string>> = {
+  en: {
+    0: "Off (phone default)",
+    5: "5 minutes",
+    15: "15 minutes",
+    30: "30 minutes",
+    60: "1 hour",
+    120: "2 hours",
+    always: "Always on (no limit)",
+  },
+  pt: {
+    0: "Desligado (padrão do celular)",
+    5: "5 minutos",
+    15: "15 minutos",
+    30: "30 minutos",
+    60: "1 hora",
+    120: "2 horas",
+    always: "Sempre ligada (sem limite)",
+  },
+};
+
+export const SCREEN_ALWAYS_ON_BY_VALUE: Record<string, ScreenAlwaysOnOption> = {
+  "0": 0,
+  "5": 5,
+  "15": 15,
+  "30": 30,
+  "60": 60,
+  "120": 120,
+  always: "always",
 };
 
 export interface ChatBarLabels {

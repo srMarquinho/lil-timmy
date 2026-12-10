@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  screenAlwaysOnToMs,
   startScreenWakeLock,
   type WakeLockEnvironment,
   type WakeLockSentinelLike,
@@ -247,5 +248,135 @@ describe("startScreenWakeLock", () => {
     await flushMicrotasks();
     expect(lateSentinel.release).toHaveBeenCalledTimes(1);
     expect(controller.isActive()).toBe(false);
+  });
+});
+
+describe("screenAlwaysOnToMs & inactivity timeout", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("converts settings options to milliseconds, 0 for off, and null for always", () => {
+    expect(screenAlwaysOnToMs(0)).toBe(0);
+    expect(screenAlwaysOnToMs(5)).toBe(300_000);
+    expect(screenAlwaysOnToMs(30)).toBe(1_800_000);
+    expect(screenAlwaysOnToMs(120)).toBe(7_200_000);
+    expect(screenAlwaysOnToMs("always")).toBeNull();
+  });
+
+  it("releases the wake lock after 30 minutes of inactivity and wakes back up on user activity", async () => {
+    vi.useFakeTimers();
+    const first = createFakeSentinel();
+    const second = createFakeSentinel();
+    const request = vi.fn<() => Promise<WakeLockSentinelLike>>()
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(second);
+
+    const fakeDoc = createFakeTarget();
+    const fakeWin = createFakeTarget();
+
+    const controller = startScreenWakeLock(
+      {
+        navigator: { wakeLock: { request } },
+        document: {
+          visibilityState: "visible",
+          addEventListener: fakeDoc.addEventListener as unknown as Document["addEventListener"],
+          removeEventListener:
+            fakeDoc.removeEventListener as unknown as Document["removeEventListener"],
+        },
+        window: {
+          addEventListener: fakeWin.addEventListener as unknown as Window["addEventListener"],
+          removeEventListener:
+            fakeWin.removeEventListener as unknown as Window["removeEventListener"],
+        },
+      },
+      { inactivityTimeoutMs: 30 * 60_000 }
+    );
+
+    await Promise.resolve();
+    expect(controller.isActive()).toBe(true);
+    expect(controller.isTimedOut()).toBe(false);
+
+    // Activity at 20 minutes resets the 30-minute countdown
+    vi.advanceTimersByTime(20 * 60_000);
+    controller.recordActivity();
+    expect(controller.isActive()).toBe(true);
+
+    // Still awake 29 minutes after that activity
+    vi.advanceTimersByTime(29 * 60_000);
+    expect(controller.isActive()).toBe(true);
+    expect(controller.isTimedOut()).toBe(false);
+
+    // Hits 30 minutes of inactivity -> releases wake lock so Android can sleep the screen
+    vi.advanceTimersByTime(60_000);
+    await Promise.resolve();
+    expect(first.release).toHaveBeenCalledTimes(1);
+    expect(controller.isActive()).toBe(false);
+    expect(controller.isTimedOut()).toBe(true);
+
+    // Background focus/visibility events should NOT re-lock while timed out
+    fakeWin.dispatch("focus");
+    fakeDoc.dispatch("visibilitychange");
+    await Promise.resolve();
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(controller.isActive()).toBe(false);
+
+    // User taps the screen -> clears timeout and re-acquires wake lock
+    fakeWin.dispatch("pointerdown");
+    await Promise.resolve();
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(controller.isActive()).toBe(true);
+    expect(controller.isTimedOut()).toBe(false);
+
+    controller.stop();
+  });
+
+  it("does not acquire a wake lock when disabled (0) and updates dynamically via setInactivityTimeoutMs", async () => {
+    vi.useFakeTimers();
+    const sentinel = createFakeSentinel();
+    const request = vi.fn(async () => sentinel);
+    const fakeDoc = createFakeTarget();
+    const fakeWin = createFakeTarget();
+
+    const controller = startScreenWakeLock(
+      {
+        navigator: { wakeLock: { request } },
+        document: {
+          visibilityState: "visible",
+          addEventListener: fakeDoc.addEventListener as unknown as Document["addEventListener"],
+          removeEventListener:
+            fakeDoc.removeEventListener as unknown as Document["removeEventListener"],
+        },
+        window: {
+          addEventListener: fakeWin.addEventListener as unknown as Window["addEventListener"],
+          removeEventListener:
+            fakeWin.removeEventListener as unknown as Window["removeEventListener"],
+        },
+      },
+      { inactivityTimeoutMs: 0 }
+    );
+
+    await Promise.resolve();
+    expect(request).not.toHaveBeenCalled();
+    expect(controller.isActive()).toBe(false);
+
+    // Tapping while disabled keeps it disabled
+    fakeWin.dispatch("pointerdown");
+    await Promise.resolve();
+    expect(request).not.toHaveBeenCalled();
+
+    // Switching to 5 minutes acquires immediately and releases after 5 minutes
+    controller.setInactivityTimeoutMs(5 * 60_000);
+    await Promise.resolve();
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(controller.isActive()).toBe(true);
+
+    // Switching back to 0 (off) releases immediately
+    controller.setInactivityTimeoutMs(0);
+    await Promise.resolve();
+    expect(sentinel.release).toHaveBeenCalledTimes(1);
+    expect(controller.isActive()).toBe(false);
+
+    controller.stop();
   });
 });

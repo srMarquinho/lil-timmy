@@ -126,7 +126,10 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
         isStandby: false,
         expression: DEFAULT_EXPRESSION,
         speechText: "",
+        interactionCount: state.interactionCount + 1,
       });
+    } else if (state) {
+      set({ interactionCount: state.interactionCount + 1 });
     }
     if (expressionResetTimer === null) {
       scheduleExpressionReset();
@@ -254,6 +257,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
 
   return {
     isStandby: false,
+    interactionCount: 0,
     recordInteraction,
     enterStandby,
     ...createSettingsSlice(set, get, ctx),
