@@ -3,8 +3,9 @@
 
 import type { MouseEvent } from "react";
 import { useEscapeKey } from "../hooks/useEscapeKey.ts";
-import { EXPRESSIONS, pickRandom } from "../robot/i18n.ts";
+import { EXPRESSIONS, FACE_STYLES, pickRandom } from "../robot/i18n.ts";
 import { useRobotStore } from "../store/useRobotStore.ts";
+import { pickRandomEyeColour } from "../utils/eyeColours.ts";
 import { REMOTE_LABELS } from "../utils/remoteLabels.ts";
 
 export type RemotePickerKind = "faces" | "voices";
@@ -17,10 +18,14 @@ export interface RemotePickerModalProps {
 export function usePresenter({ kind, onClose }: RemotePickerModalProps) {
   const language = useRobotStore((s) => s.settings.language);
   const expression = useRobotStore((s) => s.expression);
+  const faceStyle = useRobotStore((s) => s.settings.faceStyle);
+  const eyeColor = useRobotStore((s) => s.settings.eyeColor);
   const voicePreset = useRobotStore((s) => s.settings.voicePreset);
   const voicePresetsMap = useRobotStore((s) => s.settings.voicePresets);
 
   const onSelectExpression = useRobotStore((s) => s.selectExpression);
+  const onUpdateFaceStyle = useRobotStore((s) => s.updateFaceStyle);
+  const onUpdateEyeColor = useRobotStore((s) => s.updateEyeColor);
   const onChangeVoice = useRobotStore((s) => s.selectVoice);
 
   const open = kind !== null;
@@ -31,8 +36,11 @@ export function usePresenter({ kind, onClose }: RemotePickerModalProps) {
 
   const onRandom = () => {
     if (isFaces) {
-      const others = EXPRESSIONS.filter((e) => e !== expression);
-      onSelectExpression(others.length > 0 ? pickRandom(others) : "happy");
+      const otherStyles = FACE_STYLES.filter((s) => s !== faceStyle);
+      const otherExpressions = EXPRESSIONS.filter((e) => e !== expression);
+      onUpdateFaceStyle(otherStyles.length > 0 ? pickRandom(otherStyles) : faceStyle);
+      onUpdateEyeColor(pickRandomEyeColour(eyeColor));
+      onSelectExpression(otherExpressions.length > 0 ? pickRandom(otherExpressions) : "happy");
       return;
     }
     const voicePresets = Object.keys(voicePresetsMap);

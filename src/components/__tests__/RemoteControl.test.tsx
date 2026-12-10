@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useRobotStore } from "../../store/useRobotStore.ts";
+import { EYE_COLOUR_PALETTE } from "../../utils/eyeColours.ts";
 import { FaceStylePickerSection } from "../remote/FaceStylePickerSection.tsx";
 import { PickerTileGrid } from "../remote/PickerTileGrid.tsx";
 import { RemoteActions } from "../remote/RemoteActions.tsx";
@@ -7,6 +9,7 @@ import { RemoteJoystick } from "../remote/RemoteJoystick.tsx";
 import { RemotePickerHeader } from "../remote/RemotePickerHeader.tsx";
 import { RemoteTopBar } from "../remote/RemoteTopBar.tsx";
 import { RemoteControl } from "../RemoteControl.tsx";
+import { usePresenter as usePickerPresenter, type RemotePickerKind } from "../RemotePickerModal.presenter.ts";
 import { RemotePickerModal } from "../RemotePickerModal.tsx";
 
 describe("RemoteControl", () => {
@@ -98,5 +101,56 @@ describe("RemotePickerModal", () => {
     expect(headerHtml).toContain("Random");
     expect(stylesHtml).toContain('type="color"');
     expect(gridHtml).toContain('role="grid"');
+  });
+
+  describe("onRandom behaviour", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    function captureOnRandom(kind: RemotePickerKind): () => void {
+      let captured: (() => void) | null = null;
+      function Probe() {
+        const { onRandom } = usePickerPresenter({ kind, onClose: () => {} });
+        captured = onRandom;
+        return null;
+      }
+      renderToStaticMarkup(<Probe />);
+      if (!captured) {
+        throw new Error("Expected onRandom to be captured");
+      }
+      return captured;
+    }
+
+    it("randomises face style, eye colour, and expression in the faces modal", () => {
+      useRobotStore.getState().updateFaceStyle("cozmo");
+      useRobotStore.getState().updateEyeColor(EYE_COLOUR_PALETTE[0]);
+      useRobotStore.getState().selectExpression("happy");
+      vi.spyOn(Math, "random").mockReturnValue(0);
+
+      const onRandom = captureOnRandom("faces");
+      onRandom();
+
+      const state = useRobotStore.getState();
+      expect(state.settings.faceStyle).not.toBe("cozmo");
+      expect(state.settings.eyeColor).not.toBe(EYE_COLOUR_PALETTE[0]);
+      expect(EYE_COLOUR_PALETTE).toContain(state.settings.eyeColor);
+      expect(state.expression).not.toBe("happy");
+    });
+
+    it("keeps face style and eye colour unchanged when randomising voices", () => {
+      useRobotStore.getState().updateFaceStyle("pixel");
+      useRobotStore.getState().updateEyeColor("#50d2ff");
+      const beforeVoice = useRobotStore.getState().settings.voicePreset;
+      vi.spyOn(Math, "random").mockReturnValue(0);
+
+      const onRandom = captureOnRandom("voices");
+      onRandom();
+
+      const state = useRobotStore.getState();
+      expect(state.settings.voicePreset).not.toBe(beforeVoice);
+      expect(state.settings.faceStyle).toBe("pixel");
+      expect(state.settings.eyeColor).toBe("#50d2ff");
+    });
   });
 });

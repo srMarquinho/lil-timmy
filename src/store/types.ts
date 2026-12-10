@@ -99,6 +99,7 @@ export interface RobotStoreState {
   retryAiVoice: () => void;
   updateName: (name: string) => void;
   updateOwnerName: (owner: string) => void;
+  updateFaceStyle: (faceStyle: FaceStyle) => void;
   updateEyeColor: (eyeColor: string) => void;
   changeScreenAlwaysOn: (minutes: ScreenAlwaysOnOption) => void;
   updateApiKey: (geminiApiKey: string) => void;
