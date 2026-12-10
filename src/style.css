@@ -327,6 +327,8 @@ body,
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
   cursor: pointer;
 }
 

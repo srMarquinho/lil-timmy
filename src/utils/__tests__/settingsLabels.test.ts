@@ -38,6 +38,13 @@ describe("SETTINGS_LABELS", () => {
     }
   });
 
+  it("labels the faces settings tab and card as Familiar Faces in both languages", () => {
+    expect(SETTINGS_LABELS.en.tabs.faces).toBe("Familiar Faces");
+    expect(SETTINGS_LABELS.en.faces.title).toContain("Familiar Faces");
+    expect(SETTINGS_LABELS.pt.tabs.faces).toBe("Rostos Conhecidos");
+    expect(SETTINGS_LABELS.pt.faces.title).toContain("Rostos Conhecidos");
+  });
+
   it("includes dynamic values in templated label functions in both languages", () => {
     for (const lang of ["en", "pt"] as const) {
       const labels = SETTINGS_LABELS[lang];

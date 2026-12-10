@@ -130,7 +130,7 @@ Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (pl
 - **👨 ⚙️ Settings Sheet** (top-right gear button, press **Escape** or **✕** to close): Full-screen bilingual setup sheet organised into **5 landscape-friendly tabs**:
   - **Hardware** *(default)*: Two-column view with **Body, Mic, Camera & Safety** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, **Camera On/Off**, and **Test Edge** cliff-sensor simulation) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
   - **Profile:** Robot Name, Owner Name, and an `English` / `Português (BR)` segmented language switcher.
-  - **Faces:** Private on-device **Family Face Recognition** — live camera preview + Start/Stop Camera on the left, and face enrolment + saved family list on the right.
+  - **Familiar Faces:** Private on-device **Familiar Face Recognition** — live camera preview + Start/Stop Camera on the left, and face enrolment + saved faces list on the right.
   - **AI** *(all Gemini AI settings together — disabled and greyed out whenever no Gemini API key is set)*: Two-column view with **AI Brain (Gemini)** (private Gemini API Key stored only in `localStorage`, Clear Key, **Use AI Brain (Gemini)** toggle, live Brain status, and Retry AI Brain) beside **AI Voice (Gemini)** (live Voice Engine badge, **Use AI Natural Voices (Gemini)** toggle, AI Pitch Boost slider, Retry AI Voice, and Saved Voice Audio Cache summary + Clear Cache).
   - **Fallback** *(all offline & browser fallback settings cleanly separated from AI)*: Two-column view with **Offline Fallback Brain** (dynamic Active/Fallback status, offline abilities summary, and **Test Offline Brain** button) beside **Browser Fallback Voice** (live Voice Engine badge, per-language System Voice picker, Browser Pitch Boost slider, and **Test Browser Voice** button).
 
@@ -172,7 +172,7 @@ flowchart LR
   - **`L`** — Switch language (`EN` ↔ `PT-BR`)
 - **Talk hands-free:** Say `"Hey Lil Timmy ..."` / `"Ei Lil Timmy ..."` (or tap the Mic toggle in the **`🎮` Remote Control**).
 - **Drive & play:** Tap **`🎮`** in the top-right corner for the see-through Gaming Remote (virtual hold-to-drive joystick, Dance, Joke, 100 faces, 22 voices, Bluetooth pairing & table-edge test).
-- **Customise setup:** Tap **`⚙️`** in the top-right corner for Look, Voice, Brain, Family Faces, and Screen settings.
+- **Customise setup:** Tap **`⚙️`** in the top-right corner for Hardware, Profile, Familiar Faces, AI, and Fallback settings.
 
 ---
 

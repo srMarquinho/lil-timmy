@@ -91,7 +91,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
     tabs: {
       hardware: "Hardware",
       profile: "Profile",
-      faces: "Faces",
+      faces: "Familiar Faces",
       ai: "AI",
       fallback: "Fallback",
     },
@@ -147,7 +147,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       testOfflineBrain: "Test Offline Brain",
     },
     faces: {
-      title: "Family Faces (Private on This Device)",
+      title: "Familiar Faces (Private on This Device)",
       hint: "Uses the robot's front camera. Photos stay privately inside this robot only!",
       startCamera: "Start Camera",
       stopCamera: "Stop Camera",
@@ -183,7 +183,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
     tabs: {
       hardware: "Hardware",
       profile: "Perfil",
-      faces: "Rostos",
+      faces: "Rostos Conhecidos",
       ai: "IA",
       fallback: "Reserva",
     },
@@ -240,7 +240,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       testOfflineBrain: "Testar Cérebro Offline",
     },
     faces: {
-      title: "Rostos da Família (Privado neste Aparelho)",
+      title: "Rostos Conhecidos (Privado neste Aparelho)",
       hint: "Usa a câmera frontal do robô. As fotos ficam guardadas só dentro deste robô!",
       startCamera: "Ligar Câmera",
       stopCamera: "Parar Câmera",
