@@ -4,6 +4,7 @@
 import { useRobotStore } from "../../store/useRobotStore.ts";
 import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 import {
+  formatAutoVoiceOption,
   formatSystemVoiceOption,
   getVoiceBadgeDisplay,
   isAiVoiceActive,
@@ -30,6 +31,7 @@ export function usePresenter() {
   const browserPitchPercent = Math.round(browserPitchBoost * 100);
   const voiceTitles = VOICE_SECTION_TITLES[language];
 
+  const autoVoiceOptionLabel = formatAutoVoiceOption(labels.autoVoice, availableSystemVoices[0]);
   const systemVoiceOptions = availableSystemVoices.map((v) => ({
     value: v.voiceURI,
     label: formatSystemVoiceOption(v),
@@ -41,6 +43,7 @@ export function usePresenter() {
     selectedVoiceURI,
     browserPitchBoost,
     pitchSlider: PITCH_SLIDER,
+    autoVoiceOptionLabel,
     systemVoiceOptions,
     showSingleVoiceHint: availableSystemVoices.length <= 1,
     sectionTitle: aiVoiceActive ? voiceTitles.browserFallback : voiceTitles.browserActive,

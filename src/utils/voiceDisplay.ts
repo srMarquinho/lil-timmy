@@ -120,6 +120,14 @@ export function formatSystemVoiceOption(voice: { name: string; lang: string }): 
   return `${voice.name} · ${voice.lang}`;
 }
 
+export function formatAutoVoiceOption(
+  autoLabel: string,
+  defaultVoice?: { name: string } | null
+): string {
+  const voiceName = defaultVoice?.name.trim();
+  return voiceName ? `${autoLabel} (${voiceName})` : autoLabel;
+}
+
 // Clear ON/OFF label & tooltip so it's obvious when the mic is listening.
 export function getMicButtonDisplay(
   isListening: boolean,

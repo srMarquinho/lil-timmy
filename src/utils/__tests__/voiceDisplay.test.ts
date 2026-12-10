@@ -3,6 +3,7 @@ import { DEFAULT_CONFIG } from "../../robot/config.ts";
 import { IDLE_VOICE_STATE } from "../../robot/voice.ts";
 import {
   FALLBACK_REASON_LABELS,
+  formatAutoVoiceOption,
   formatFallbackReason,
   formatSystemVoiceOption,
   getMicButtonDisplay,
@@ -50,6 +51,12 @@ describe("voiceDisplay utils", () => {
     expect(formatSystemVoiceOption({ name: "Grandpa (English)", lang: "en-GB" })).toBe(
       "Grandpa (English) · en-GB"
     );
+    expect(formatAutoVoiceOption("Auto", { name: "Samantha" })).toBe("Auto (Samantha)");
+    expect(formatAutoVoiceOption("Automática", { name: "Luciana" })).toBe(
+      "Automática (Luciana)"
+    );
+    expect(formatAutoVoiceOption("Auto", null)).toBe("Auto");
+    expect(formatAutoVoiceOption("Auto", { name: "   " })).toBe("Auto");
   });
 });
 

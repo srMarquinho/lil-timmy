@@ -1,4 +1,4 @@
-// Bilingual (en-GB & pt-BR) Voice Router:
+// Bilingual (en-US & pt-BR) Voice Router:
 // Coordinates two completely separate voice engines —
 //   1. GeminiVoiceEngine (expressive AI character voices + cache + Web Audio FX)
 //   2. BrowserVoiceEngine (local speechSynthesis fallback)

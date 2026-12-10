@@ -142,23 +142,23 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
 
     const settings = structuredClone(DEFAULT_CONFIG);
     settings.voicePreset = "pirate";
-    settings.systemVoice = { en: "en-a", pt: "pt-b" };
+    settings.systemVoice = { en: "en-b", pt: "pt-b" };
 
     const voice = new Voice(settings);
-    expect(voice.getAvailableVoices("en").map((v) => v.voiceURI)).toEqual(["en-b", "en-a"]);
+    expect(voice.getAvailableVoices("en").map((v) => v.voiceURI)).toEqual(["en-a", "en-b"]);
 
     voice.speak("Ahoy!", "en");
-    expect(spoken[0].voice?.voiceURI).toBe("en-a");
+    expect(spoken[0].voice?.voiceURI).toBe("en-b");
     expect(spoken[0].pitch).toBe(DEFAULT_CONFIG.voicePresets.pirate.pitch);
     expect(spoken[0].rate).toBe(DEFAULT_CONFIG.voicePresets.pirate.rate);
 
     voice.speak("Olá!", "pt");
     expect(spoken[1].voice?.voiceURI).toBe("pt-b");
 
-    // Wrong-language URI or missing URI falls back to default language match (en-GB / pt-BR)
+    // Wrong-language URI or missing URI falls back to default language match (en-US / pt-BR)
     voice.setSystemVoice("en", "pt-a");
     voice.speak("Fallback!", "en");
-    expect(spoken[2].voice?.voiceURI).toBe("en-b");
+    expect(spoken[2].voice?.voiceURI).toBe("en-a");
 
     voice.setSystemVoice("pt", "missing-uri");
     voice.speak("Oi!", "pt");
@@ -219,6 +219,77 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
 
     voice.speak("Oi!", "pt");
     expect(spoken[1].voice?.name).toBe("Luciana");
+  });
+
+  it("prefers local boy-like en-US and pt-BR voices closest to the default Puck AI voice in Auto mode", () => {
+    const aaron = { name: "Aaron", lang: "en-US", voiceURI: "aaron", localService: true } as SpeechSynthesisVoice;
+    const samantha = { name: "Samantha", lang: "en-US", voiceURI: "samantha", localService: true } as SpeechSynthesisVoice;
+    const daniel = { name: "Daniel", lang: "en-GB", voiceURI: "daniel", localService: true } as SpeechSynthesisVoice;
+    const serena = { name: "Serena", lang: "en-GB", voiceURI: "serena", localService: true } as SpeechSynthesisVoice;
+    const ukFemale = {
+      name: "Google UK English Female",
+      lang: "en-GB",
+      voiceURI: "uk-female",
+      localService: false,
+    } as SpeechSynthesisVoice;
+    const ukMale = {
+      name: "Google UK English Male",
+      lang: "en-GB",
+      voiceURI: "uk-male",
+      localService: false,
+    } as SpeechSynthesisVoice;
+    const androidEnMale = {
+      name: "en-us-x-iom-local",
+      lang: "en-US",
+      voiceURI: "en-us-x-iom-local",
+      localService: true,
+    } as SpeechSynthesisVoice;
+    const androidEnFemale = {
+      name: "en-us-x-sfg-local",
+      lang: "en-US",
+      voiceURI: "en-us-x-sfg-local",
+      localService: true,
+    } as SpeechSynthesisVoice;
+    const felipe = { name: "Felipe", lang: "pt-BR", voiceURI: "felipe", localService: true } as SpeechSynthesisVoice;
+    const luciana = { name: "Luciana", lang: "pt-BR", voiceURI: "luciana", localService: true } as SpeechSynthesisVoice;
+    const androidPtMale = {
+      name: "pt-br-x-ptd-local",
+      lang: "pt-BR",
+      voiceURI: "pt-br-x-ptd-local",
+      localService: true,
+    } as SpeechSynthesisVoice;
+    const androidPtFemale = {
+      name: "pt-br-x-afs-local",
+      lang: "pt-BR",
+      voiceURI: "pt-br-x-afs-local",
+      localService: true,
+    } as SpeechSynthesisVoice;
+    const americaGeneric = {
+      name: "English (America)",
+      lang: "en-US",
+      voiceURI: "en-america",
+      localService: true,
+    } as SpeechSynthesisVoice;
+
+    // US boy-like male voice beats US female and British voices
+    expect(scoreBrowserVoice(aaron, "en")).toBeGreaterThan(scoreBrowserVoice(samantha, "en"));
+    expect(scoreBrowserVoice(samantha, "en")).toBeGreaterThan(scoreBrowserVoice(daniel, "en"));
+    expect(scoreBrowserVoice(daniel, "en")).toBeGreaterThan(scoreBrowserVoice(serena, "en"));
+
+    // Android local male TTS IDs beat female ones in both EN and PT-BR
+    expect(scoreBrowserVoice(androidEnMale, "en")).toBeGreaterThan(
+      scoreBrowserVoice(androidEnFemale, "en")
+    );
+    expect(scoreBrowserVoice(androidPtMale, "pt")).toBeGreaterThan(
+      scoreBrowserVoice(androidPtFemale, "pt")
+    );
+
+    // PT-BR male voice beats PT-BR female voice
+    expect(scoreBrowserVoice(felipe, "pt")).toBeGreaterThan(scoreBrowserVoice(luciana, "pt"));
+
+    // Word-boundary safety: "Female" must not match "male", and "America" must not match "eric"
+    expect(scoreBrowserVoice(ukMale, "en")).toBeGreaterThan(scoreBrowserVoice(ukFemale, "en"));
+    expect(scoreBrowserVoice(aaron, "en")).toBeGreaterThan(scoreBrowserVoice(americaGeneric, "en"));
   });
 
   it("parses sample rate and decodes 16-bit PCM audio cleanly", () => {

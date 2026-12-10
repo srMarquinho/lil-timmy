@@ -15,7 +15,13 @@ import {
   formatCooldownCompact,
   parseGeminiRetryDelayMs,
 } from "./geminiRetry.ts";
-import { OFFLINE_FACTS, OFFLINE_JOKES, pickRandom } from "./i18n.ts";
+import {
+  OFFLINE_FACTS,
+  OFFLINE_FALLBACK_REPLIES,
+  OFFLINE_JOKES,
+  pickRandom,
+  type OfflineCatchAllKey,
+} from "./i18n.ts";
 
 export const BRAIN_RATE_LIMIT_COOLDOWN_MS = DEFAULT_GEMINI_COOLDOWN_MS;
 export const BRAIN_REQUEST_TIMEOUT_MS = 12_000;
@@ -41,38 +47,6 @@ export interface AskStreamOptions extends AskOptions {
   onPartial?: (textSoFar: string) => void;
   onSentence?: (sentence: string) => void;
 }
-
-type OfflineCatchAllKey = "no-key" | BrainFallbackReason;
-
-const OFFLINE_FALLBACK_REPLIES: Record<
-  Language,
-  Record<OfflineCatchAllKey, (cooldownLabel: string) => string>
-> = {
-  en: {
-    "no-key": () =>
-      "Ooh, good question! Right now I'm running on my offline brain. Add a free Gemini key in Settings to unlock my full power — or ask me for a joke!",
-    offline: () =>
-      "Oops, no internet right now, so I'm using my offline brain! Ask me a joke or maths while we wait for Wi-Fi!",
-    "invalid-key": () =>
-      "Hmm, my Gemini key didn't work — let's check it in Settings! Meanwhile my offline brain can tell you a joke!",
-    quota: (time) =>
-      `Whoa, my AI brain needs a quick breather — it'll be back in about ${time}! Ask me a joke or a fun fact while it recharges!`,
-    error: () =>
-      "My AI brain had a tiny hiccup, so my backup brain jumped in! Try again in a moment — or ask me for a joke!",
-  },
-  pt: {
-    "no-key": () =>
-      "Boa pergunta! Agora tô usando meu cérebro offline. Coloca uma chave do Gemini nas Configurações pra liberar meu poder total — ou me pede uma piada!",
-    offline: () =>
-      "Ops, tô sem internet agora, então tô usando meu cérebro offline! Me pede uma piada ou conta de matemática enquanto o Wi-Fi não volta!",
-    "invalid-key": () =>
-      "Hmm, minha chave do Gemini não funcionou — vamos conferir nas Configurações! Enquanto isso meu cérebro offline pode contar uma piada!",
-    quota: (time) =>
-      `Uau, meu cérebro de IA precisa de uma pausa rapidinha — ele volta em uns ${time}! Me pede uma piada ou curiosidade enquanto ele recarrega!`,
-    error: () =>
-      "Meu cérebro de IA deu uma engasgada, então o reserva entrou em ação! Tenta de novo já já — ou me pede uma piada!",
-  },
-};
 
 export function classifyBrainHttpError(status: number, bodyText = ""): BrainFallbackReason {
   if (status === 401 || status === 403) return "invalid-key";
@@ -722,7 +696,8 @@ export class Brain {
     }
 
     const key: OfflineCatchAllKey = fallbackReason ?? "no-key";
+    const addressee = currentPerson?.trim() || owner;
     const cooldownLabel = formatCooldownCompact(cooldownRemainingMs ?? BRAIN_RATE_LIMIT_COOLDOWN_MS);
-    return OFFLINE_FALLBACK_REPLIES[lang][key](cooldownLabel);
+    return OFFLINE_FALLBACK_REPLIES[lang][key](addressee, cooldownLabel);
   }
 }

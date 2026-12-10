@@ -1,6 +1,8 @@
 // Browser fallback voice engine using window.speechSynthesis.
-// Scores local OS voices to pick warm human voices over robotic novelty ones,
-// and exposes an awaitable speak() so browser and AI voices never talk over each other.
+// Scores local OS voices to pick a warm, boy-like human voice closest to the
+// default Gemini AI voice ("Puck" + kid pitch shift, en-US & pt-BR) over robotic
+// novelty voices, and exposes an awaitable speak() so browser and AI voices never
+// talk over each other.
 
 import type { BrowserVoiceTuning, Language } from "../../types.ts";
 
@@ -45,7 +47,63 @@ const PREMIUM_VOICE_KEYWORDS = [
   "online",
 ];
 
-const BRIGHT_HUMAN_OS_VOICE_KEYWORDS = [
+// Warm/energetic male human OS voices sound closest to the default AI boy voice
+// ("Puck" + kid pitchShift) once browser speechSynthesis raises their pitch.
+const BOY_LIKE_MALE_OS_VOICE_TOKENS = new Set([
+  "aaron",
+  "alex",
+  "evan",
+  "nathan",
+  "tom",
+  "liam",
+  "guy",
+  "andrew",
+  "brian",
+  "christopher",
+  "eric",
+  "steffan",
+  "david",
+  "mark",
+  "matthew",
+  "joey",
+  "justin",
+  "oliver",
+  "jamie",
+  "daniel",
+  "ryan",
+  "felipe",
+  "antonio",
+  "fabio",
+  "julio",
+  "nicolau",
+  "donato",
+  "humberto",
+  "valerio",
+  "tiago",
+  "male",
+]);
+
+// Android Speech Services by Google local male voice IDs (en-US, en-GB, pt-BR).
+const ANDROID_MALE_VOICE_ID_PREFIXES = [
+  "en-us-x-iom",
+  "en-us-x-tpd",
+  "en-us-x-iol",
+  "en-gb-x-gbb",
+  "en-gb-x-gbd",
+  "en-gb-x-rjs",
+  "pt-br-x-ptd",
+  "pt-br-x-pte",
+];
+
+// Friendly human OS voices used as a strong backup when no local male voice is installed.
+const BRIGHT_HUMAN_OS_VOICE_TOKENS = new Set([
+  "samantha",
+  "nicky",
+  "ava",
+  "allison",
+  "zoe",
+  "aria",
+  "jenny",
   "serena",
   "kate",
   "martha",
@@ -53,44 +111,54 @@ const BRIGHT_HUMAN_OS_VOICE_KEYWORDS = [
   "libby",
   "amy",
   "emma",
-  "samantha",
-  "ava",
-  "allison",
-  "nicky",
   "karen",
   "tessa",
   "moira",
   "luciana",
+  "francisca",
+  "thalita",
+  "brenda",
+  "giovanna",
   "joana",
   "fernanda",
   "maria",
   "raquel",
   "vitoria",
   "camila",
-];
+]);
 
-const OTHER_HUMAN_OS_VOICE_KEYWORDS = [
-  "alex",
-  "daniel",
-  "felipe",
-  "microsoft",
-];
+const OTHER_HUMAN_OS_VOICE_TOKENS = new Set(["microsoft"]);
+
+function tokenizeVoiceName(name: string): string[] {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
 
 export function scoreBrowserVoice(
   voice: Pick<SpeechSynthesisVoice, "name" | "lang"> & { localService?: boolean },
   lang: Language
 ): number {
   const name = voice.name.toLowerCase();
+  const tokens = tokenizeVoiceName(voice.name);
   const vLang = voice.lang.toLowerCase();
-  const target = lang === "pt" ? "pt-br" : "en-gb";
+  const target = lang === "pt" ? "pt-br" : "en-us";
   let score = 0;
 
   if (ROBOTIC_VOICE_KEYWORDS.some((kw) => name.includes(kw))) {
     score -= 120;
   }
-  if (BRIGHT_HUMAN_OS_VOICE_KEYWORDS.some((kw) => name.includes(kw))) {
+  const isBoyLikeMale =
+    tokens.some((tok) => BOY_LIKE_MALE_OS_VOICE_TOKENS.has(tok)) ||
+    ANDROID_MALE_VOICE_ID_PREFIXES.some((prefix) => name.includes(prefix));
+  if (isBoyLikeMale) {
+    score += 95;
+  } else if (tokens.some((tok) => BRIGHT_HUMAN_OS_VOICE_TOKENS.has(tok))) {
     score += 80;
-  } else if (OTHER_HUMAN_OS_VOICE_KEYWORDS.some((kw) => name.includes(kw))) {
+  } else if (tokens.some((tok) => OTHER_HUMAN_OS_VOICE_TOKENS.has(tok))) {
     score += 45;
   }
   if (PREMIUM_VOICE_KEYWORDS.some((kw) => name.includes(kw))) {
@@ -106,7 +174,7 @@ export function scoreBrowserVoice(
     score -= 20;
   }
   if (vLang === target) {
-    score += 20;
+    score += 25;
   }
 
   return score;
@@ -190,7 +258,7 @@ export class BrowserVoiceEngine {
     if (!this.isAvailable()) return Promise.resolve();
 
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang === "pt" ? "pt-BR" : "en-GB";
+    utter.lang = lang === "pt" ? "pt-BR" : "en-US";
 
     const voiceObj = this.pickVoice(lang, options.preferredVoiceURI);
     if (voiceObj) utter.voice = voiceObj;
@@ -203,7 +271,7 @@ export class BrowserVoiceEngine {
     utter.rate = options.tuning.rate;
     utter.volume = options.tuning.volume ?? 1.0;
 
-    const voiceLabel = voiceObj?.name ?? (lang === "pt" ? "pt-BR" : "en-GB");
+    const voiceLabel = voiceObj?.name ?? (lang === "pt" ? "pt-BR" : "en-US");
     options.onBeforeSpeak?.(voiceLabel);
 
     return new Promise<void>((resolve) => {

@@ -296,6 +296,35 @@ describe("Kid-safe bilingual Brain", () => {
     expect(offlineReply.toLowerCase()).toContain("internet");
   });
 
+  it("includes ownerName (or recognised currentPerson) in all catch-all fallback replies for EN and PT-BR", () => {
+    const customSettings = structuredClone(DEFAULT_CONFIG);
+    customSettings.ownerName = "Buddy";
+    const brain = new Brain(customSettings);
+
+    const reasons = [undefined, "offline", "invalid-key", "quota", "error"] as const;
+    for (const lang of ["en", "pt"] as const) {
+      for (const reason of reasons) {
+        const ownerReply = brain.askOffline("Explain black holes", lang, null, reason, 30_000);
+        expect(ownerReply).toContain("Buddy");
+
+        const friendReply = brain.askOffline("Explain black holes", lang, "Sam", reason, 30_000);
+        expect(friendReply).toContain("Sam");
+        expect(friendReply).not.toContain("Buddy");
+      }
+    }
+
+    // Blank ownerName and whitespace-only currentPerson safely fall back to DEFAULT_CONFIG.ownerName
+    const blankOwnerSettings = structuredClone(DEFAULT_CONFIG);
+    blankOwnerSettings.ownerName = "";
+    const fallbackBrain = new Brain(blankOwnerSettings);
+    expect(fallbackBrain.askOffline("Explain black holes", "en", "   ", "offline")).toContain(
+      DEFAULT_CONFIG.ownerName
+    );
+    expect(fallbackBrain.askOffline("Explica buracos negros", "pt", "   ", "quota", 20_000)).toContain(
+      DEFAULT_CONFIG.ownerName
+    );
+  });
+
   it("tests Gemini API key connections cleanly via testConnection()", async () => {
     const fetchMock = vi
       .fn()

@@ -10,6 +10,7 @@ export function BrowserVoiceCard() {
     selectedVoiceURI,
     browserPitchBoost,
     pitchSlider,
+    autoVoiceOptionLabel,
     systemVoiceOptions,
     showSingleVoiceHint,
     sectionTitle,
@@ -42,7 +43,7 @@ export function BrowserVoiceCard() {
           value={selectedVoiceURI}
           onChange={(ev) => onChangeSystemVoice(ev.target.value)}
         >
-          <option value="">{labels.autoVoice}</option>
+          <option value="">{autoVoiceOptionLabel}</option>
           {systemVoiceOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
