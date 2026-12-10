@@ -281,7 +281,8 @@ body,
   z-index: 30;
   display: grid;
   grid-template-columns: 96px 1fr;
-  background: rgba(14, 18, 30, 0.97);
+  background: rgba(14, 18, 30, 0.78);
+  backdrop-filter: blur(8px);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   visibility: hidden;
@@ -310,7 +311,7 @@ body,
   padding: 8px 6px;
   overflow-y: auto;
   border-right: 1px solid var(--border);
-  background: rgba(10, 14, 24, 0.72);
+  background: rgba(10, 14, 24, 0.48);
 }
 
 .rail-btn {
