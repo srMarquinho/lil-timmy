@@ -92,6 +92,9 @@ export interface RobotStoreState {
   changePitchBoost: (boost: number) => void;
   changeBrowserPitchBoost: (boost: number) => void;
   testBrowserFallbackVoice: () => void;
+  toggleAiBrain: (enabled: boolean) => void;
+  retryAiBrain: () => void;
+  testOfflineBrain: () => void;
   toggleAiVoice: (enabled: boolean) => void;
   retryAiVoice: () => void;
   updateName: (name: string) => void;

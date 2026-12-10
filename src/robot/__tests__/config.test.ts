@@ -166,4 +166,23 @@ describe("Face style defaults and safe config loading", () => {
     store.set(STORAGE_KEY, JSON.stringify({ screenAlwaysOnMinutes: 999 }));
     expect(loadSettings().screenAlwaysOnMinutes).toBe(30);
   });
+
+  it("defaults aiBrainEnabled to true and persists boolean values safely", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+    });
+
+    expect(DEFAULT_CONFIG.aiBrainEnabled).toBe(true);
+    expect(loadSettings().aiBrainEnabled).toBe(true);
+
+    store.set(STORAGE_KEY, JSON.stringify({ aiBrainEnabled: false }));
+    expect(loadSettings().aiBrainEnabled).toBe(false);
+
+    store.set(STORAGE_KEY, JSON.stringify({ aiBrainEnabled: "invalid" }));
+    expect(loadSettings().aiBrainEnabled).toBe(true);
+  });
 });

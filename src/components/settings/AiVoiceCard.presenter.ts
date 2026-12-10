@@ -1,9 +1,11 @@
-// Presenter for the AI Voice (Gemini) card: toggle, pitch boost, status, retry & cache.
+// Presenter for the AI Voice (Gemini) card: toggle, pitch boost, live badge, status,
+// retry & cache. Disables & greys out AI controls when no Gemini API key is set.
 
 import { isQuotaExhaustedStatus, isVoiceQuotaExhausted } from "../../robot/voice.ts";
 import { useRobotStore } from "../../store/useRobotStore.ts";
 import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
 import {
+  getVoiceBadgeDisplay,
   getVoiceStatusKind,
   isAiVoiceActive,
   PITCH_SLIDER,
@@ -27,6 +29,7 @@ export function usePresenter() {
   const labels = SETTINGS_LABELS[language].voice;
   const hasApiKey = Boolean(geminiApiKey.trim());
   const aiVoiceActive = isAiVoiceActive({ aiVoiceEnabled, geminiApiKey });
+  const voiceBadge = getVoiceBadgeDisplay(voiceState, aiVoiceActive, language);
   const aiPitchPercent = Math.round(voicePitchBoost * 100);
   const isQuotaBlocked =
     isVoiceQuotaExhausted(voiceState) || isQuotaExhaustedStatus(voiceStatus);
@@ -42,10 +45,12 @@ export function usePresenter() {
 
   return {
     labels,
+    hasApiKey,
     aiVoiceEnabled,
     voicePitchBoost,
     pitchSlider: PITCH_SLIDER,
     aiVoiceActive,
+    voiceBadge,
     voiceStatus,
     voiceStatusKind: getVoiceStatusKind(voiceState.source),
     sectionTitle: VOICE_SECTION_TITLES[language].ai,

@@ -7,7 +7,7 @@ export interface RemoteLabels {
   title: string;
   openButton: string;
   close: string;
-  testEdge: string;
+  closePicker: string;
   standbyButtonLabel: string;
   standbyButtonTitle: string;
   dance: string;
@@ -16,6 +16,8 @@ export interface RemoteLabels {
   voices: string;
   facesAria: string;
   voicesAria: string;
+  faceStyleLabel: string;
+  eyeColourLabel: string;
   random: string;
   randomTitle: string;
   joystickAria: string;
@@ -27,7 +29,7 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     title: "Remote Control",
     openButton: "Remote Control",
     close: "Close Remote Control",
-    testEdge: "Edge",
+    closePicker: "Close Picker",
     standbyButtonLabel: "Standby",
     standbyButtonTitle: "Test standby mode (quietly munching doughnuts)",
     dance: "Dance",
@@ -36,8 +38,10 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     voices: "Voices",
     facesAria: "Face expressions",
     voicesAria: "Robot voices",
-    random: "random",
-    randomTitle: "Random",
+    faceStyleLabel: "Style",
+    eyeColourLabel: "Eye Colour",
+    random: "Random",
+    randomTitle: "Pick a random one",
     joystickAria: "Drive joystick — drag to move, release to stop",
     directions: {
       FWD: "Forward",
@@ -50,7 +54,7 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     title: "Controle Remoto",
     openButton: "Controle Remoto",
     close: "Fechar Controle Remoto",
-    testEdge: "Borda",
+    closePicker: "Fechar Seletor",
     standbyButtonLabel: "Espera",
     standbyButtonTitle: "Testar modo de espera (comendo rosquinhas em silêncio)",
     dance: "Dançar",
@@ -59,8 +63,10 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     voices: "Vozes",
     facesAria: "Expressões do rosto",
     voicesAria: "Vozes do robô",
-    random: "aleatório",
-    randomTitle: "Aleatório",
+    faceStyleLabel: "Estilo",
+    eyeColourLabel: "Cor dos Olhos",
+    random: "Aleatório",
+    randomTitle: "Escolher um aleatório",
     joystickAria: "Joystick de direção — arraste para mover, solte para parar",
     directions: {
       FWD: "Frente",

@@ -5,7 +5,7 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 **ESP32** board, **LEGO Technic tank treads**, **Geekservo** motors, and an
 **Anycubic Kobra 1** 3D printer — speaking both **English (`en-GB`)** and **Brazilian Portuguese (`pt-BR`)**!
 
-> **Our robot's name:** `Lil Timmy` (change `robotName` and `ownerName` anytime in `⚙️ Settings` → **Look** or [`src/robot/config.ts`](src/robot/config.ts)!)
+> **Our robot's name:** `Lil Timmy` (change `robotName` and `ownerName` anytime in `⚙️ Settings` → **Profile** or [`src/robot/config.ts`](src/robot/config.ts)!)
 >
 > **Live app (HTTPS for Pixel 4):** https://srmarquinho.github.io/lil-timmy/
 
@@ -43,7 +43,7 @@ Lil Timmy's face renders at a smooth **60 FPS** on an HTML5 Canvas designed for 
   5. **`cartoon`** — Classic Saturday-morning cartoon face
   6. **`mech`** — Mech Ninja helmet/visor look
   7. **`classic`** — Original clean geometric robot eyes
-- **100 Facial Expressions:** Browse and tap any of the 100 expressions inside the Remote Control **Faces tray**, hit **Random** to surprise yourself, or ask by voice/text! Includes emotions (`happy`, `sad`, `surprised`, `sleepy`, `love`, `thinking`, `excited`, `annoyed`, `angry`, `wink`, `laugh`, `dizzy`, `cool`, `starry`, `silly`, `shy`, `scared`, `skeptical`, `crying`, `mind_blown`), tech & robot states (`glitch`, `loading`, `battery_low`, `charging`, `laser`, `radar`, `cyberpunk`, `matrix`, `dead`), characters & costumes (`ninja`, `pirate`, `alien`, `ghost`, `king`, `superhero`, `vampire`, `devil`, `angel`, `gamer`, `detective`, `astronaut`, `wizard`, `cowboy`, `knight`, `chef`, `clown`, `zombie`, `samurai`, `mermaid`, `mummy`, `pharaoh`, `viking`, `dj`, `scientist`, `nerd`), animals (`puppy`, `cat`, `dino`, `dragon`, `shark`, `unicorn`, `dog`, `panda`, `frog`, `bee`, `octopus`, `fox`, `owl`, `bunny`, `lion`, `penguin`, `butterfly`, `spider`), sports & hobbies (`soccer`, `basketball`, `skateboard`, `karate`, `music`, `party`, `disco`, `trophy`), food (`hungry`, `pizza`, `ice_cream`, `birthday`), and nature & space (`fire`, `frozen`, `lightning`, `rainbow`, `tornado`, `volcano`, `snowman`, `pumpkin`, `rocket`, `galaxy`, `black_hole`, `money`, `hypnotized`).
+- **100 Facial Expressions:** Browse and tap any of the 100 expressions (plus the 7 Face Styles and Eye Colour) inside the Gaming Remote's **big scrollable Faces modal**, hit **Random** to surprise yourself, or ask by voice/text! Includes emotions (`happy`, `sad`, `surprised`, `sleepy`, `love`, `thinking`, `excited`, `annoyed`, `angry`, `wink`, `laugh`, `dizzy`, `cool`, `starry`, `silly`, `shy`, `scared`, `skeptical`, `crying`, `mind_blown`), tech & robot states (`glitch`, `loading`, `battery_low`, `charging`, `laser`, `radar`, `cyberpunk`, `matrix`, `dead`), characters & costumes (`ninja`, `pirate`, `alien`, `ghost`, `king`, `superhero`, `vampire`, `devil`, `angel`, `gamer`, `detective`, `astronaut`, `wizard`, `cowboy`, `knight`, `chef`, `clown`, `zombie`, `samurai`, `mermaid`, `mummy`, `pharaoh`, `viking`, `dj`, `scientist`, `nerd`), animals (`puppy`, `cat`, `dino`, `dragon`, `shark`, `unicorn`, `dog`, `panda`, `frog`, `bee`, `octopus`, `fox`, `owl`, `bunny`, `lion`, `penguin`, `butterfly`, `spider`), sports & hobbies (`soccer`, `basketball`, `skateboard`, `karate`, `music`, `party`, `disco`, `trophy`), food (`hungry`, `pizza`, `ice_cream`, `birthday`), and nature & space (`fire`, `frozen`, `lightning`, `rainbow`, `tornado`, `volcano`, `snowman`, `pumpkin`, `rocket`, `galaxy`, `black_hole`, `money`, `hypnotized`).
 - **Automatic Topic-Aware Faces:** Just chat naturally in English or Portuguese and Lil Timmy automatically picks a matching expression — talk about sharks, Ancient Egypt or pyramids, black holes, dinosaurs, Minecraft/gaming, football, pizza, volcanoes, or jokes and watch his face react! He also understands `[face:NAME]` tags from Gemini.
 - **Resting Mood:** After 8 seconds of finishing an action, Lil Timmy relaxes back to `happy` — or shows `sleepy` if Gemini AI quota is cooling down.
 
@@ -59,7 +59,7 @@ Lil Timmy's screen knows *how* you touch him:
 - After **2.5 minutes** without interaction (or anytime you tap the **Standby** button in the **`🎮` Remote Control**), Lil Timmy enters quiet standby mode.
 - On screen, he happily munches frosted, sprinkled doughnuts cycling through **5 flavours** — with **zero talking** and **zero motor movement**.
 - Tap the screen, press any key, or say his wake word to wake him up instantly.
-- **Automatic Screen Always-On Timeout (default 30 min):** Lil Timmy keeps the Pixel 4 screen awake while you're hanging out, then automatically stops always-on after **30 minutes** of inactivity to save battery. Change the duration anytime in `⚙️ Settings` → **Screen** (`Off`, `5 min`, `15 min`, `30 min`, `1 hour`, `2 hours`, or `Always on`).
+- **Automatic Screen Always-On Timeout (default 30 min):** Lil Timmy keeps the Pixel 4 screen awake while you're hanging out, then automatically stops always-on after **30 minutes** of inactivity to save battery. Change the duration anytime in `⚙️ Settings` → **Hardware** → **Screen & Battery** (`Off`, `5 min`, `15 min`, `30 min`, `1 hour`, `2 hours`, or `Always on`).
 
 ### 4. 👂 Bilingual Ears & Hands-Free Wake Word (`EN` + `PT-BR`)
 - Uses browser **Web Speech Recognition** tuned for both **English (`en-GB`)** and **Brazilian Portuguese (`pt-BR`)**, with Android Chrome auto-restart handling.
@@ -117,18 +117,22 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 - **100 Hz Cliff-Edge Reflex:** 3× downward 3.3 V IR sensors (front-left, front-right, back) are polled every **10 ms** inside a non-blocking state machine. The instant a sensor sees thin air over a table edge, the ESP32 slams the brakes and sends `CLIFF:<side>` to the Pixel 4 so Lil Timmy reacts!
 - **Simulation Mode:** When no ESP32 is connected, every movement, virtual joystick hold, and table-edge test works right in the browser on any laptop or phone.
 
-### 10. 🎮 See-Through Gaming Remote Control & ⚙️ Settings Sheet
-Playing and driving are separated from robot setup — just like picking up a gaming controller:
-- **🎮 Gaming Remote Control** (top-left gamepad button, press **Escape** or **✕** to close): A **see-through overlay** around Lil Timmy's live face so you can watch him react while you play!
-  - **Top shoulder bar:** Live Voice Engine badge, **Standby** (doughnut mode), and **Edge** table-edge safety test.
+### 10. 🎮 Child Controls (Gaming Remote) vs ⚙️ Dad / Setup Controls (Settings)
+Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (play, driving, faces & voices) and **👨 Dad / Setup Controls** (hardware, profile, family face enrolment, AI & fallback):
+
+- **🧒 🎮 Gaming Remote Control** (top-left gamepad button, press **Escape** or **✕** to close): A **see-through overlay** around Lil Timmy's live face for all fun play controls!
+  - **Top shoulder bar:** **Standby** (quiet doughnut mode) and **✕** close.
   - **Left thumb — Virtual Joystick:** Hold and drag in any direction (`Forward`, `Back`, `Left`, `Right`) with a centre dead-zone; repeats commands while held and immediately sends `STOP` when you lift your thumb.
-  - **Right thumb — 4 Action Squares:** Quick squared buttons for **Dance**, **Joke**, the **100 Faces tray**, and the **22 Voices tray** (each with **Random**).
-- **⚙️ Settings Sheet** (top-right gear button, press **Escape** or **✕** to close): Full-screen bilingual setup sheet organised into **5 landscape-friendly tabs**:
-  - **Hardware** *(default)*: Two-column view with **Body, Mic & Camera** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, and **Camera On/Off**) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
-  - **Look:** Robot Name, Owner Name, Eye Colour picker, Face Style selector, and an `English` / `Português (BR)` segmented language switcher.
-  - **Voice:** Two-column view with **AI Character Voices** (enable/disable Gemini AI TTS, AI Pitch Boost slider, Retry AI Voice button, Saved Voice Audio Cache summary + Clear Cache) beside **Browser Fallback Voice** (per-language System Voice picker, Browser Pitch Boost slider, and Test Browser Voice button).
-  - **Faces:** Side-by-side live camera preview + Start/Stop Camera on the left, and face enrolment + saved family list on the right.
-  - **Brain:** Private Gemini API Key input (stored only in `localStorage`) + Clear Key button.
+  - **Right thumb — 4 Action Squares:** **Dance**, **Joke**, **Faces**, and **Voices**.
+  - **Big Scrollable Picker Modal (Faces & Voices):** Tapping **Faces** or **Voices** opens a large, landscape-friendly scrollable grid/table that **stays open while you tap items** so you can try different looks and voices back-to-back until you tap **✕** (or click the backdrop / press **Escape**):
+    - **Faces modal:** **Random** button in the header, a compact style strip with the **7 Face Styles** + **Eye Colour** picker, and a scrollable grid of all **100 expressions**.
+    - **Voices modal:** **Random** button in the header and a scrollable grid of all **22 character voices**.
+- **👨 ⚙️ Settings Sheet** (top-right gear button, press **Escape** or **✕** to close): Full-screen bilingual setup sheet organised into **5 landscape-friendly tabs**:
+  - **Hardware** *(default)*: Two-column view with **Body, Mic, Camera & Safety** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, **Camera On/Off**, and **Test Edge** cliff-sensor simulation) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
+  - **Profile:** Robot Name, Owner Name, and an `English` / `Português (BR)` segmented language switcher.
+  - **Faces:** Private on-device **Family Face Recognition** — live camera preview + Start/Stop Camera on the left, and face enrolment + saved family list on the right.
+  - **AI** *(all Gemini AI settings together — disabled and greyed out whenever no Gemini API key is set)*: Two-column view with **AI Brain (Gemini)** (private Gemini API Key stored only in `localStorage`, Clear Key, **Use AI Brain (Gemini)** toggle, live Brain status, and Retry AI Brain) beside **AI Voice (Gemini)** (live Voice Engine badge, **Use AI Natural Voices (Gemini)** toggle, AI Pitch Boost slider, Retry AI Voice, and Saved Voice Audio Cache summary + Clear Cache).
+  - **Fallback** *(all offline & browser fallback settings cleanly separated from AI)*: Two-column view with **Offline Fallback Brain** (dynamic Active/Fallback status, offline abilities summary, and **Test Offline Brain** button) beside **Browser Fallback Voice** (live Voice Engine badge, per-language System Voice picker, Browser Pitch Boost slider, and **Test Browser Voice** button).
 
 ---
 

@@ -1,53 +1,33 @@
-import { createElement, type ComponentType } from "react";
-import type { VoiceStatusKind } from "../utils/voiceDisplay.ts";
 import {
   ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   ArrowUpIcon,
   CloseIcon,
-  DatabaseIcon,
   DonutIcon,
   LaughIcon,
   MusicIcon,
-  ShieldAlertIcon,
-  ShuffleIcon,
   SmileIcon,
-  SparklesIcon,
   VolumeIcon,
-  type IconProps,
 } from "./icons/index.tsx";
 import { usePresenter } from "./RemoteControl.presenter.ts";
-
-const VOICE_BADGE_ICONS: Record<VoiceStatusKind, ComponentType<IconProps>> = {
-  ai: SparklesIcon,
-  cache: DatabaseIcon,
-  fallback: ShieldAlertIcon,
-  browser: VolumeIcon,
-};
+import { RemotePickerModal } from "./RemotePickerModal.tsx";
 
 export function RemoteControl() {
   const {
     open,
-    openTray,
+    openPicker,
     labels,
-    voiceBadge,
     activeDirection,
     activeDirectionLabel,
     knobOffset,
     isDraggingStick,
-    expressionItems,
-    voiceItems,
     onClose,
     onEnterStandby,
-    onSimEdge,
     onQuickChip,
-    onSelectExpression,
-    onChangeVoice,
-    handleRandomExpression,
-    handleRandomVoice,
-    toggleFacesTray,
-    toggleVoicesTray,
+    openFacesPicker,
+    openVoicesPicker,
+    closePicker,
     onStickPointerDown,
     onStickPointerMove,
     onStickPointerUp,
@@ -63,13 +43,6 @@ export function RemoteControl() {
     >
       <header className="remote-top-bar">
         <div className="remote-bar-group">
-          <span
-            className={`status-badge status-badge-${voiceBadge.kind}`}
-            title={voiceBadge.title}
-          >
-            {createElement(VOICE_BADGE_ICONS[voiceBadge.kind], { size: 14 })}
-            {voiceBadge.label}
-          </span>
           <button
             className="btn-hud"
             type="button"
@@ -78,10 +51,6 @@ export function RemoteControl() {
           >
             <DonutIcon size={16} />
             <span>{labels.standbyButtonLabel}</span>
-          </button>
-          <button className="btn-hud" type="button" onClick={onSimEdge}>
-            <ShieldAlertIcon size={16} />
-            <span>{labels.testEdge}</span>
           </button>
         </div>
 
@@ -132,64 +101,6 @@ export function RemoteControl() {
           </span>
         </div>
 
-        <div className="remote-centre-slot">
-          {openTray === "faces" && (
-            <div className="mood-tray remote-tray" role="toolbar" aria-label={labels.facesAria}>
-              <button
-                type="button"
-                className="mood-btn"
-                title={labels.randomTitle}
-                aria-label={labels.randomTitle}
-                onClick={handleRandomExpression}
-              >
-                <ShuffleIcon size={14} />
-                <span className="mood-label">{labels.random}</span>
-              </button>
-              {expressionItems.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={`mood-btn ${item.active ? "active" : ""}`}
-                  title={item.label}
-                  aria-label={item.label}
-                  onClick={() => onSelectExpression(item.key)}
-                >
-                  <span className="mood-emoji">{item.emoji}</span>
-                  <span className="mood-label">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {openTray === "voices" && (
-            <div className="mood-tray remote-tray" role="toolbar" aria-label={labels.voicesAria}>
-              <button
-                type="button"
-                className="mood-btn"
-                title={labels.randomTitle}
-                aria-label={labels.randomTitle}
-                onClick={handleRandomVoice}
-              >
-                <ShuffleIcon size={14} />
-                <span className="mood-label">{labels.random}</span>
-              </button>
-              {voiceItems.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={`mood-btn ${item.active ? "active" : ""}`}
-                  title={item.label}
-                  aria-label={item.label}
-                  onClick={() => onChangeVoice(item.key)}
-                >
-                  <span className="mood-emoji">{item.emoji}</span>
-                  <span className="mood-label">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
         <div className="remote-right-pod">
           <div className="remote-actions">
             <button
@@ -209,19 +120,19 @@ export function RemoteControl() {
               <span>{labels.joke}</span>
             </button>
             <button
-              className={`remote-action-btn ${openTray === "faces" ? "chip-active" : ""}`}
+              className={`remote-action-btn ${openPicker === "faces" ? "chip-active" : ""}`}
               type="button"
-              aria-expanded={openTray === "faces"}
-              onClick={toggleFacesTray}
+              aria-expanded={openPicker === "faces"}
+              onClick={openFacesPicker}
             >
               <SmileIcon size={20} />
               <span>{labels.faces}</span>
             </button>
             <button
-              className={`remote-action-btn ${openTray === "voices" ? "chip-active" : ""}`}
+              className={`remote-action-btn ${openPicker === "voices" ? "chip-active" : ""}`}
               type="button"
-              aria-expanded={openTray === "voices"}
-              onClick={toggleVoicesTray}
+              aria-expanded={openPicker === "voices"}
+              onClick={openVoicesPicker}
             >
               <VolumeIcon size={20} />
               <span>{labels.voices}</span>
@@ -229,6 +140,8 @@ export function RemoteControl() {
           </div>
         </div>
       </div>
+
+      <RemotePickerModal kind={openPicker} onClose={closePicker} />
     </section>
   );
 }

@@ -14,6 +14,7 @@ export const DEFAULT_CONFIG: RobotSettings = {
   screenAlwaysOnMinutes: 30,
   voicePreset: "normal",
   systemVoice: { en: "", pt: "" },
+  aiBrainEnabled: true,
   aiVoiceEnabled: true,
   voicePitchBoost: 1.0,
   browserPitchBoost: 1.0,

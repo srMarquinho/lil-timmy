@@ -10,13 +10,11 @@ export interface SettingsLabels {
     close: string;
   };
   tabs: Record<SettingsTabId, string>;
-  look: {
+  profile: {
     title: string;
     robotName: string;
     ownerName: string;
-    eyeColour: string;
     language: string;
-    faceStyle: string;
     languageOptions: Record<Language, string>;
   };
   voice: {
@@ -42,11 +40,18 @@ export interface SettingsLabels {
     singleSystemVoiceHint: string;
   };
   brain: {
-    title: string;
     hint: string;
     apiKeyLabel: string;
     apiKeyPlaceholder: string;
     clearKey: string;
+    aiCheckbox: string;
+    aiHintWithKey: string;
+    aiHintNoKey: string;
+    retryAi: string;
+    offlineHintFallback: string;
+    offlineHintActive: string;
+    offlineAbilities: string;
+    testOfflineBrain: string;
   };
   faces: {
     title: string;
@@ -67,6 +72,8 @@ export interface SettingsLabels {
     cameraOff: string;
     cameraOnTitle: string;
     cameraOffTitle: string;
+    testEdge: string;
+    testEdgeTitle: string;
   };
   screen: {
     title: string;
@@ -82,19 +89,17 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       close: "Close Settings",
     },
     tabs: {
-      look: "Look",
-      voice: "Voice",
-      brain: "Brain",
-      faces: "Faces",
       hardware: "Hardware",
+      profile: "Profile",
+      faces: "Faces",
+      ai: "AI",
+      fallback: "Fallback",
     },
-    look: {
-      title: "Personality & Look",
+    profile: {
+      title: "Robot Profile",
       robotName: "Robot Name",
       ownerName: "Owner Name",
-      eyeColour: "Eye Colour",
       language: "Language",
-      faceStyle: "Face Style",
       languageOptions: {
         en: "English",
         pt: "Português (BR)",
@@ -105,7 +110,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintWithKey:
         "Uses expressive cartoon Gemini voices (with offline cache for instant replay).",
       aiHintNoKey:
-        "Add a Gemini API key in the Brain tab to unlock super expressive natural character voices!",
+        "Add a Gemini API key in the AI Brain card beside this to unlock expressive natural character voices.",
       aiPitch: (pct) => `AI Voice Pitch (${pct}%)`,
       browserPitch: (pct) => `Browser Voice Pitch (${pct}%)`,
       activeEnginePrefix: "Last engine used: ",
@@ -123,11 +128,23 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
         "Tip: your browser only reports 1 voice for this language right now. On Android/Chrome you can install extra system voices in Text-to-Speech settings.",
     },
     brain: {
-      title: "AI Brain (Private on This Device)",
-      hint: "Stored only in this browser on this phone — never uploaded to GitHub! Leave blank for the built-in offline buddy.",
+      hint: "Stored only in this browser on this phone — never uploaded to GitHub!",
       apiKeyLabel: "Gemini API Key",
       apiKeyPlaceholder: "AIza...",
       clearKey: "Clear Key",
+      aiCheckbox: "Use AI Brain (Gemini)",
+      aiHintWithKey:
+        "Streams short, child-safe Gemini replies and remembers your recent chat.",
+      aiHintNoKey:
+        "Add a Gemini API key above to enable AI Brain and AI Voice.",
+      retryAi: "Try AI Brain Again",
+      offlineHintFallback:
+        "Used automatically if the AI Brain goes offline, is switched off, or hits quota.",
+      offlineHintActive:
+        "Currently the active brain (AI Brain is turned off or has no API key).",
+      offlineAbilities:
+        "Works 100% offline in EN & PT-BR: friendly greetings, kid-safe jokes, space & dinosaur facts, spoken maths, and all robot commands.",
+      testOfflineBrain: "Test Offline Brain",
     },
     faces: {
       title: "Family Faces (Private on This Device)",
@@ -140,14 +157,16 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       deleteFace: (name) => `Delete ${name}`,
     },
     hardware: {
-      title: "Body, Mic & Camera",
-      hint: "Pair the robot body over Bluetooth and switch the microphone or front camera on and off.",
+      title: "Body, Mic, Camera & Safety",
+      hint: "Pair the robot body over Bluetooth, toggle the microphone or camera, and test the table-edge safety reflex.",
       connectBody: "Connect Body",
       bodyConnected: "Body Connected",
       cameraOn: "Camera On",
       cameraOff: "Camera Off",
       cameraOnTitle: "Camera is on for private face recognition — tap to turn off",
       cameraOffTitle: "Camera is off — tap to turn on",
+      testEdge: "Test Edge",
+      testEdgeTitle: "Simulate a table-edge cliff sensor trigger",
     },
     screen: {
       title: "Screen & Battery",
@@ -162,19 +181,17 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       close: "Fechar Configurações",
     },
     tabs: {
-      look: "Visual",
-      voice: "Voz",
-      brain: "Cérebro",
-      faces: "Rostos",
       hardware: "Hardware",
+      profile: "Perfil",
+      faces: "Rostos",
+      ai: "IA",
+      fallback: "Reserva",
     },
-    look: {
-      title: "Personalidade e Visual",
+    profile: {
+      title: "Perfil do Robô",
       robotName: "Nome do Robô",
       ownerName: "Nome do Dono",
-      eyeColour: "Cor dos Olhos",
       language: "Idioma",
-      faceStyle: "Estilo do Rosto",
       languageOptions: {
         en: "English",
         pt: "Português (BR)",
@@ -185,7 +202,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       aiHintWithKey:
         "Usa vozes expressivas de desenho animado do Gemini (com cache offline para repetir instantaneamente).",
       aiHintNoKey:
-        "Adicione uma chave do Gemini na aba Cérebro para destravar vozes naturais super expressivas!",
+        "Adicione uma chave do Gemini no card Cérebro de IA ao lado para destravar vozes naturais expressivas.",
       aiPitch: (pct) => `Tom da Voz IA (${pct}%)`,
       browserPitch: (pct) => `Tom da Voz do Navegador (${pct}%)`,
       activeEnginePrefix: "Último motor usado: ",
@@ -204,11 +221,23 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
         "Dica: o navegador só mostrou 1 voz neste idioma. No Android/Chrome você pode baixar mais vozes nas configurações de texto para fala.",
     },
     brain: {
-      title: "Cérebro de IA (Privado neste Aparelho)",
-      hint: "Fica salvo só neste navegador neste celular — nunca vai para o GitHub! Deixe em branco para o modo offline.",
+      hint: "Fica salvo só neste navegador neste celular — nunca vai para o GitHub!",
       apiKeyLabel: "Chave da API Gemini",
       apiKeyPlaceholder: "AIza...",
       clearKey: "Limpar Chave",
+      aiCheckbox: "Usar Cérebro de IA (Gemini)",
+      aiHintWithKey:
+        "Responde em tempo real com segurança infantil e lembra do papo recente.",
+      aiHintNoKey:
+        "Adicione uma chave da API Gemini acima para ativar o Cérebro de IA e a Voz de IA.",
+      retryAi: "Tentar Cérebro de IA",
+      offlineHintFallback:
+        "Usado automaticamente se o Cérebro de IA ficar sem internet, desligado ou atingir o limite.",
+      offlineHintActive:
+        "Cérebro principal no momento (o Cérebro de IA está desativado ou sem chave).",
+      offlineAbilities:
+        "Funciona 100% offline em EN e PT-BR: cumprimentos, piadas infantis, curiosidades de espaço e dinossauros, contas faladas e todos os comandos.",
+      testOfflineBrain: "Testar Cérebro Offline",
     },
     faces: {
       title: "Rostos da Família (Privado neste Aparelho)",
@@ -221,14 +250,16 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       deleteFace: (name) => `Remover ${name}`,
     },
     hardware: {
-      title: "Corpo, Microfone e Câmera",
-      hint: "Conecte o corpo do robô por Bluetooth e ligue ou desligue o microfone e a câmera frontal.",
+      title: "Corpo, Microfone, Câmera e Segurança",
+      hint: "Conecte o corpo do robô por Bluetooth, ligue ou desligue o microfone e a câmera e teste o sensor de beira da mesa.",
       connectBody: "Conectar Corpo",
       bodyConnected: "Corpo Conectado",
       cameraOn: "Câmera Ligada",
       cameraOff: "Câmera Desligada",
       cameraOnTitle: "Câmera ligada para reconhecer rostos — toque para desligar",
       cameraOffTitle: "Câmera desligada — toque para ligar",
+      testEdge: "Testar Borda",
+      testEdgeTitle: "Simular o sensor de queda na beira da mesa",
     },
     screen: {
       title: "Tela e Bateria",

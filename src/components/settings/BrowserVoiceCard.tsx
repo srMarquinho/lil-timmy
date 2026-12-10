@@ -1,9 +1,12 @@
+import { createElement } from "react";
 import { SlidersIcon, VolumeIcon } from "../icons/index.tsx";
 import { usePresenter } from "./BrowserVoiceCard.presenter.ts";
+import { VOICE_BADGE_ICONS } from "./voiceBadgeIcons.ts";
 
 export function BrowserVoiceCard() {
   const {
     labels,
+    voiceBadge,
     selectedVoiceURI,
     browserPitchBoost,
     pitchSlider,
@@ -19,10 +22,19 @@ export function BrowserVoiceCard() {
 
   return (
     <section className="card">
-      <h3 className="with-icon">
-        <VolumeIcon size={16} />
-        {sectionTitle}
-      </h3>
+      <div className="card-header-row">
+        <h3 className="with-icon">
+          <VolumeIcon size={16} />
+          {sectionTitle}
+        </h3>
+        <span
+          className={`status-badge status-badge-${voiceBadge.kind}`}
+          title={voiceBadge.title}
+        >
+          {createElement(VOICE_BADGE_ICONS[voiceBadge.kind], { size: 14 })}
+          {voiceBadge.label}
+        </span>
+      </div>
       <p className="hint">{fallbackHint}</p>
       <label className="field">
         <span>{labels.systemVoice}</span>

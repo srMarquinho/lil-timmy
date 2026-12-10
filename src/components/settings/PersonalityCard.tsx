@@ -1,4 +1,3 @@
-import type { FaceStyle } from "../../types.ts";
 import { RobotIcon } from "../icons/index.tsx";
 import { usePresenter } from "./PersonalityCard.presenter.ts";
 
@@ -7,12 +6,7 @@ export function PersonalityCard() {
     labels,
     robotNameField,
     ownerNameField,
-    eyeColor,
-    faceStyle,
-    faceStyleOptions,
     languageOptions,
-    onUpdateEyeColor,
-    onChangeFaceStyle,
     onChangeLanguage,
   } = usePresenter();
 
@@ -42,27 +36,6 @@ export function PersonalityCard() {
             onChange={(ev) => ownerNameField.onChange(ev.target.value)}
             onBlur={ownerNameField.onCommit}
           />
-        </label>
-        <label className="field">
-          <span>{labels.eyeColour}</span>
-          <input
-            type="color"
-            value={eyeColor}
-            onChange={(ev) => onUpdateEyeColor(ev.target.value)}
-          />
-        </label>
-        <label className="field">
-          <span>{labels.faceStyle}</span>
-          <select
-            value={faceStyle}
-            onChange={(ev) => onChangeFaceStyle(ev.target.value as FaceStyle)}
-          >
-            {faceStyleOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
         </label>
       </div>
       <div className="field">

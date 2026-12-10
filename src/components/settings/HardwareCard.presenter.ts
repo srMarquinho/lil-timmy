@@ -1,4 +1,4 @@
-// Presenter for the Hardware card (Bluetooth LE body link, microphone, and front camera toggles).
+// Presenter for the Hardware card (Bluetooth LE body link, microphone, front camera, and cliff-edge test).
 
 import { useRobotStore } from "../../store/useRobotStore.ts";
 import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
@@ -14,6 +14,7 @@ export function usePresenter() {
   const toggleBle = useRobotStore((s) => s.toggleBle);
   const onToggleMic = useRobotStore((s) => s.toggleMic);
   const toggleCamera = useRobotStore((s) => s.toggleCamera);
+  const onSimEdge = useRobotStore((s) => s.simEdge);
 
   const labels = SETTINGS_LABELS[language].hardware;
   const mic = getMicButtonDisplay(isListening, language, robotName);
@@ -33,5 +34,6 @@ export function usePresenter() {
     onToggleBle: () => void toggleBle(),
     onToggleMic,
     onToggleCamera: () => void toggleCamera(),
+    onSimEdge,
   };
 }

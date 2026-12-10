@@ -22,6 +22,9 @@ export type SettingsSlice = Pick<
   | "changePitchBoost"
   | "changeBrowserPitchBoost"
   | "testBrowserFallbackVoice"
+  | "toggleAiBrain"
+  | "retryAiBrain"
+  | "testOfflineBrain"
   | "toggleAiVoice"
   | "retryAiVoice"
   | "updateName"
@@ -133,6 +136,24 @@ export function createSettingsSlice(
     testBrowserFallbackVoice: () => {
       const { language: lang, voicePreset } = get().settings;
       previewBrowserVoiceSample(lang, voicePreset);
+    },
+
+    toggleAiBrain: (enabled) => {
+      applySettings((prev) => ({ ...prev, aiBrainEnabled: enabled }));
+      set({ brainQuotaExhausted: false });
+      ctx.scheduleExpressionReset();
+    },
+
+    retryAiBrain: () => {
+      set({ brainQuotaExhausted: false });
+      ctx.scheduleExpressionReset();
+    },
+
+    testOfflineBrain: () => {
+      const lang = get().settings.language;
+      const sampleQuery = lang === "pt" ? "me conta uma curiosidade" : "tell me a fact";
+      const reply = ctx.brain.askOffline(sampleQuery, lang, ctx.vision.currentPerson);
+      get().say(reply, "excited");
     },
 
     toggleAiVoice: (enabled) => {

@@ -4,6 +4,7 @@ import {
   CameraOffIcon,
   MicIcon,
   MicOffIcon,
+  ShieldAlertIcon,
   SlidersIcon,
 } from "../icons/index.tsx";
 import { usePresenter } from "./HardwareCard.presenter.ts";
@@ -20,6 +21,7 @@ export function HardwareCard() {
     onToggleBle,
     onToggleMic,
     onToggleCamera,
+    onSimEdge,
   } = usePresenter();
 
   return (
@@ -58,6 +60,15 @@ export function HardwareCard() {
         >
           {cameraActive ? <CameraIcon size={16} /> : <CameraOffIcon size={16} />}
           <span>{camera.label}</span>
+        </button>
+        <button
+          className="btn-hud"
+          type="button"
+          title={labels.testEdgeTitle}
+          onClick={onSimEdge}
+        >
+          <ShieldAlertIcon size={16} />
+          <span>{labels.testEdge}</span>
         </button>
       </div>
     </section>

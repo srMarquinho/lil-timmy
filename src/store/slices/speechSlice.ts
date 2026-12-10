@@ -152,7 +152,8 @@ export function createSpeechSlice(
 
       const abortController = ctx.startBrainRequest();
 
-      const { language: lang, geminiApiKey: apiKey } = get().settings;
+      const { language: lang, aiBrainEnabled, geminiApiKey } = get().settings;
+      const apiKey = aiBrainEnabled ? geminiApiKey : "";
       const aiVoiceReady = voice.isAiVoiceReady();
       let topicMood: Expression | null = pickTopicExpression(text);
       set({ expression: topicMood ?? "thinking", speechText: "..." });

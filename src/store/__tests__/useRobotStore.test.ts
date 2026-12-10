@@ -673,19 +673,56 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().settingsTab).toBe("hardware");
 
     useRobotStore.getState().openSettings();
-    useRobotStore.getState().selectSettingsTab("voice");
-    expect(useRobotStore.getState().settingsTab).toBe("voice");
+    useRobotStore.getState().selectSettingsTab("ai");
+    expect(useRobotStore.getState().settingsTab).toBe("ai");
 
     useRobotStore.getState().closeSettings();
     expect(useRobotStore.getState().drawerOpen).toBe(false);
-    expect(useRobotStore.getState().settingsTab).toBe("voice");
+    expect(useRobotStore.getState().settingsTab).toBe("ai");
 
     useRobotStore.getState().openSettings();
     expect(useRobotStore.getState().drawerOpen).toBe(true);
-    expect(useRobotStore.getState().settingsTab).toBe("voice");
+    expect(useRobotStore.getState().settingsTab).toBe("ai");
 
-    useRobotStore.getState().selectSettingsTab("look");
-    expect(useRobotStore.getState().settingsTab).toBe("look");
+    useRobotStore.getState().selectSettingsTab("fallback");
+    expect(useRobotStore.getState().settingsTab).toBe("fallback");
+
+    useRobotStore.getState().selectSettingsTab("profile");
+    expect(useRobotStore.getState().settingsTab).toBe("profile");
+  });
+
+  it("toggles AI Brain off without erasing the API key and routes chat to the offline brain", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    useRobotStore.getState().updateApiKey("fake-gemini-key");
+    useRobotStore.getState().toggleAiBrain(false);
+    useRobotStore.getState().toggleAiVoice(false);
+
+    expect(useRobotStore.getState().settings.geminiApiKey).toBe("fake-gemini-key");
+    expect(useRobotStore.getState().settings.aiBrainEnabled).toBe(false);
+
+    await useRobotStore.getState().submitText("what is 4 + 5");
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(useRobotStore.getState().speechText).toContain("9");
+
+    useRobotStore.setState({ brainQuotaExhausted: true });
+    useRobotStore.getState().retryAiBrain();
+    expect(useRobotStore.getState().brainQuotaExhausted).toBe(false);
+  });
+
+  it("tests the Offline Fallback Brain directly in English and Portuguese", () => {
+    useRobotStore.getState().testOfflineBrain();
+    expect(useRobotStore.getState().expression).toBe("excited");
+    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+
+    useRobotStore.setState((s) => ({
+      settings: { ...s.settings, language: "pt" },
+    }));
+    useRobotStore.getState().testOfflineBrain();
+    expect(useRobotStore.getState().expression).toBe("excited");
+    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
   });
 
   it("toggles the camera on and off cleanly and fails gracefully when unavailable", async () => {

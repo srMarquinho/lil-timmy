@@ -25,6 +25,7 @@ export interface RobotSettings {
   screenAlwaysOnMinutes: ScreenAlwaysOnOption;
   voicePreset: string;
   systemVoice: Record<Language, string>;
+  aiBrainEnabled: boolean;
   aiVoiceEnabled: boolean;
   /** Pitch multiplier for Gemini AI voices: slider 0.75–1.35 (saved values clamped to 0.7–1.4). */
   voicePitchBoost: number;

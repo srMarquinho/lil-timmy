@@ -86,6 +86,8 @@ export function loadSettings(): RobotSettings {
       en: typeof savedSystemVoice?.en === "string" ? savedSystemVoice.en : base.systemVoice.en,
       pt: typeof savedSystemVoice?.pt === "string" ? savedSystemVoice.pt : base.systemVoice.pt,
     };
+    const aiBrainEnabled =
+      typeof saved.aiBrainEnabled === "boolean" ? saved.aiBrainEnabled : base.aiBrainEnabled;
     const aiVoiceEnabled =
       typeof saved.aiVoiceEnabled === "boolean" ? saved.aiVoiceEnabled : base.aiVoiceEnabled;
     const rawBoost = saved.voicePitchBoost;
@@ -121,6 +123,7 @@ export function loadSettings(): RobotSettings {
       screenAlwaysOnMinutes: validScreenAlwaysOn,
       voicePreset: validVoicePreset,
       systemVoice,
+      aiBrainEnabled,
       aiVoiceEnabled,
       voicePitchBoost,
       browserPitchBoost,
