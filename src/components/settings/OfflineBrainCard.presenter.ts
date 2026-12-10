@@ -1,4 +1,4 @@
-// Presenter for the Built-in Offline Brain card: active/standby badge,
+// Presenter for the Offline Brain card: active/standby badge,
 // summary of built-in offline skills, and a Test Offline Brain button.
 
 import { useRobotStore } from "../../store/useRobotStore.ts";

@@ -23,7 +23,7 @@ export const BRAIN_SECTION_TITLES: Record<
 > = {
   en: {
     ai: "AI Brain (Gemini)",
-    offline: "Built-in Offline Brain",
+    offline: "Offline Brain",
   },
   pt: {
     ai: "Cérebro de IA (Gemini)",
@@ -47,7 +47,7 @@ export const OFFLINE_BRAIN_BADGES: Record<
       tone: "cache",
       isActive: true,
       label: "Active",
-      title: "The Built-in Offline Brain is currently answering.",
+      title: "The Offline Brain is currently answering.",
     },
     standby: {
       tone: "browser",
@@ -117,7 +117,7 @@ export const BRAIN_DETAIL_MESSAGES: Record<
 > = {
   en: {
     ai: () => "Gemini AI Brain is active and ready.",
-    offline: () => "AI Brain is off or has no API key — using the built-in Offline Brain.",
+    offline: () => "AI Brain is off or has no API key — using the Offline Brain.",
     "fallback-offline": () =>
       "No internet connection — using the Offline Brain automatically until Wi-Fi returns.",
     "fallback-invalid-key": () =>

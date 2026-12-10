@@ -208,6 +208,8 @@ describe("brainDisplay helpers", () => {
   });
 
   it("provides non-empty bilingual section titles and offline badges for the Brain tab", () => {
+    expect(BRAIN_SECTION_TITLES.en.offline).toBe("Offline Brain");
+    expect(BRAIN_SECTION_TITLES.pt.offline).toBe("Cérebro Offline");
     for (const lang of ["en", "pt"] as const) {
       expect(BRAIN_SECTION_TITLES[lang].ai.length).toBeGreaterThan(0);
       expect(BRAIN_SECTION_TITLES[lang].offline.length).toBeGreaterThan(0);
