@@ -26,7 +26,7 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 | 🛑 **100 Hz Table-Edge Cliff Safety** | 3× downward 3.3 V IR sensors on the ESP32 slam the brakes within 10 ms so Lil Timmy never falls off a table | [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
 | 🖨️ **3D-Printable LEGO Parts** | OpenSCAD models for the tank chassis (+ 15-min `fit_test`), Pixel 4 helmet, ESP32/DRV8833 plate, and cliff-sensor mounts tuned for an Anycubic Kobra 1 | [`hardware/3d-models/`](hardware/3d-models/) |
 
-**The best part:** Everything on the Pixel 4 (face, voices, AI brain, face recognition, doughnut standby, and simulated tank controls) runs right now on your **laptop** or **Pixel 4** — no electronics or soldering needed to start!
+**The best part:** Everything on the Pixel 4 (face, voices, AI brain, face recognition, doughnut standby, and simulated body controls) runs right now on your **laptop** or **Pixel 4** — no electronics or soldering needed to start!
 
 ---
 
@@ -99,7 +99,7 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 
 | Category | English Examples | Português (BR) Examples |
 |---|---|---|
-| **Move Tank** | `"go forward"`, `"go back"`, `"turn left"`, `"turn right"`, `"spin"`, `"dance"`, `"stop"` | `"vai pra frente"`, `"vai pra trás"` / `"dá ré"`, `"vira pra esquerda"`, `"vira pra direita"`, `"gira"`, `"dança"`, `"para"` |
+| **Move Body** | `"go forward"`, `"go back"`, `"turn left"`, `"turn right"`, `"spin"`, `"dance"`, `"stop"` | `"vai pra frente"`, `"vai pra trás"` / `"dá ré"`, `"vira pra esquerda"`, `"vira pra direita"`, `"gira"`, `"dança"`, `"para"` |
 | **Switch Language** | `"speak English"`, `"in English"` | `"fala português"`, `"modo português"` |
 | **Switch Voice** | `"pirate voice"`, `"talk like a robot"`, `"gumball"`, `"richard"`, `"list voices"` | `"voz de pirata"`, `"fala como robô"`, `"gumball"`, `"richard"`, `"quais vozes"` |
 | **Face Style** | `"pixel face"`, `"visor mode"`, `"ninja style"`, `"cozmo style"` | `"rosto pixel"`, `"modo visor"`, `"estilo ninja"`, `"rosto cozmo"` |
@@ -124,7 +124,7 @@ Playing and driving are separated from robot setup — just like picking up a ga
   - **Left thumb — Virtual Joystick:** Hold and drag in any direction (`Forward`, `Back`, `Left`, `Right`) with a centre dead-zone; repeats commands while held and immediately sends `STOP` when you lift your thumb.
   - **Right thumb — 4 Action Squares:** Quick squared buttons for **Dance**, **Joke**, the **100 Faces tray**, and the **22 Voices tray** (each with **Random**).
 - **⚙️ Settings Sheet** (top-right gear button, press **Escape** or **✕** to close): Full-screen bilingual setup sheet organised into **5 landscape-friendly tabs**:
-  - **Hardware** *(default)*: Two-column view with **Tank, Mic & Camera** (**Connect/Disconnect Tank** over Bluetooth LE, **Mic On/Off**, and **Camera On/Off**) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
+  - **Hardware** *(default)*: Two-column view with **Body, Mic & Camera** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, and **Camera On/Off**) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
   - **Look:** Robot Name, Owner Name, Eye Colour picker, Face Style selector, and an `English` / `Português (BR)` segmented language switcher.
   - **Voice:** Two-column view with **AI Character Voices** (enable/disable Gemini AI TTS, AI Pitch Boost slider, Retry AI Voice button, Saved Voice Audio Cache summary + Clear Cache) beside **Browser Fallback Voice** (per-language System Voice picker, Browser Pitch Boost slider, and Test Browser Voice button).
   - **Faces:** Side-by-side live camera preview + Start/Stop Camera on the left, and face enrolment + saved family list on the right.

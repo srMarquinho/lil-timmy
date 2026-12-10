@@ -620,17 +620,17 @@ body,
 }
 
 .remote-left-pod {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
   pointer-events: auto;
 }
 
 .joystick-pad {
   position: relative;
-  width: 144px;
-  height: 144px;
+  width: 158px;
+  height: 158px;
   border-radius: 50%;
   background: radial-gradient(circle at center, rgba(20, 28, 48, 0.62) 0%, rgba(12, 16, 28, 0.82) 100%);
   border: 2px solid rgba(120, 180, 255, 0.34);
@@ -656,6 +656,8 @@ body,
   position: absolute;
   color: rgba(158, 176, 208, 0.55);
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
   transition: color 0.12s ease;
 }
@@ -684,19 +686,30 @@ body,
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #7ee2ff 0%, #3aa6d8 65%, #1d5d88 100%);
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 12px rgba(80, 210, 255, 0.18);
   pointer-events: none;
-  transition: transform 0.14s ease-out;
+  transition:
+    transform 0.14s ease-out,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .joystick-knob.is-dragging {
   transition: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(80, 210, 255, 0.38);
   cursor: grabbing;
 }
 
 .remote-dir-pill {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
   min-height: 22px;
   padding: 2px 10px;
   border-radius: 999px;
@@ -875,8 +888,8 @@ body,
   }
 
   .joystick-pad {
-    width: 124px;
-    height: 124px;
+    width: 138px;
+    height: 138px;
   }
 
   .joystick-knob {

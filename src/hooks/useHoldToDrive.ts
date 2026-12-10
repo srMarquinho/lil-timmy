@@ -1,5 +1,5 @@
 // Hold-to-drive hook for the Gaming Remote's virtual joystick.
-// Sends a tank move command immediately when dragged, repeats it like a heartbeat
+// Sends a body move command immediately when dragged, repeats it like a heartbeat
 // while held (so the ESP32's safety timer keeps rolling smoothly), and always
 // sends STOP as soon as the thumb lifts, the remote closes, or the window blurs.
 

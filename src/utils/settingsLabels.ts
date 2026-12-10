@@ -61,8 +61,8 @@ export interface SettingsLabels {
   hardware: {
     title: string;
     hint: string;
-    connectTank: string;
-    tankConnected: string;
+    connectBody: string;
+    bodyConnected: string;
     cameraOn: string;
     cameraOff: string;
     cameraOnTitle: string;
@@ -140,10 +140,10 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       deleteFace: (name) => `Delete ${name}`,
     },
     hardware: {
-      title: "Tank, Mic & Camera",
-      hint: "Pair the LEGO tank over Bluetooth and switch the microphone or front camera on and off.",
-      connectTank: "Connect Tank",
-      tankConnected: "Tank Connected",
+      title: "Body, Mic & Camera",
+      hint: "Pair the robot body over Bluetooth and switch the microphone or front camera on and off.",
+      connectBody: "Connect Body",
+      bodyConnected: "Body Connected",
       cameraOn: "Camera On",
       cameraOff: "Camera Off",
       cameraOnTitle: "Camera is on for private face recognition — tap to turn off",
@@ -221,10 +221,10 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       deleteFace: (name) => `Remover ${name}`,
     },
     hardware: {
-      title: "Tanque, Microfone e Câmera",
-      hint: "Conecte o tanque LEGO por Bluetooth e ligue ou desligue o microfone e a câmera frontal.",
-      connectTank: "Conectar Tanque",
-      tankConnected: "Tanque Conectado",
+      title: "Corpo, Microfone e Câmera",
+      hint: "Conecte o corpo do robô por Bluetooth e ligue ou desligue o microfone e a câmera frontal.",
+      connectBody: "Conectar Corpo",
+      bodyConnected: "Corpo Conectado",
       cameraOn: "Câmera Ligada",
       cameraOff: "Câmera Desligada",
       cameraOnTitle: "Câmera ligada para reconhecer rostos — toque para desligar",

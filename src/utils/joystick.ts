@@ -1,6 +1,6 @@
 // Pure maths helper for the Gaming Remote's virtual thumbstick.
 // Turns a finger offset (dx, dy) from the centre into a clamped knob position
-// and one of the 4 tank drive directions (or null inside the dead-zone).
+// and one of the 4 body drive directions (or null inside the dead-zone).
 
 export type DriveDirection = "FWD" | "BACK" | "LEFT" | "RIGHT";
 

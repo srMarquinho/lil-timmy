@@ -1,4 +1,4 @@
-// Web Bluetooth (BLE) link to the ESP32 LEGO tank body — with built-in Simulation mode!
+// Web Bluetooth (BLE) link to the ESP32 robot body — with built-in Simulation mode!
 // IMPORTANT: Keep these UUIDs 100% identical to firmware/robot_body/robot_body.ino!
 
 import type { BleMoveCommand, TouchSpot } from "../types.ts";

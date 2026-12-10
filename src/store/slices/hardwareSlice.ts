@@ -1,4 +1,4 @@
-// Hardware slice: microphone listening, Bluetooth LE tank driving,
+// Hardware slice: microphone listening, Bluetooth LE body driving,
 // and camera / family face recognition.
 
 import { classifyBleError } from "../../robot/ble.ts";

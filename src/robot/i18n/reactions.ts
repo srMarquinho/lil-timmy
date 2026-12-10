@@ -12,8 +12,8 @@ export const TOUCH_REACTIONS: Record<Language, Record<TouchSpot, TouchReaction>>
     head: { mood: "happy", lines: ["Hehe, hey, that tickles!", "Ooh, nice head pats!", "Whoa, I love head rubs!"] },
     left_cheek: { mood: "happy", lines: ["Aww, awesome cheek scratches!", "My left cheek feels super cozy!"] },
     right_cheek: { mood: "excited", lines: ["Wheee! Right cheek boop!", "Haha, that's my favourite tickle spot!"] },
-    back: { mood: "sleepy", lines: ["Mmmm... gentle back rubs make me sleepy.", "Purr... wait, do LEGO tanks purr?"] },
-    side: { mood: "happy", lines: ["Hey! That tickles my tank armor!"] },
+    back: { mood: "sleepy", lines: ["Mmmm... gentle back rubs make me sleepy.", "Purr... wait, do LEGO robots purr?"] },
+    side: { mood: "happy", lines: ["Hey! That tickles my LEGO armour!"] },
     love_overload: { mood: "love", lines: ["WHOA! Best pets ever! My heart is totally glowing!"] },
     stroke: {
       mood: "love",

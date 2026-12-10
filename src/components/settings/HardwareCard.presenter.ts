@@ -1,4 +1,4 @@
-// Presenter for the Hardware card (Bluetooth LE tank link, microphone, and front camera toggles).
+// Presenter for the Hardware card (Bluetooth LE body link, microphone, and front camera toggles).
 
 import { useRobotStore } from "../../store/useRobotStore.ts";
 import { SETTINGS_LABELS } from "../../utils/settingsLabels.ts";
@@ -25,7 +25,7 @@ export function usePresenter() {
   return {
     labels,
     bleConnected,
-    bleButtonLabel: bleConnected ? labels.tankConnected : labels.connectTank,
+    bleButtonLabel: bleConnected ? labels.bodyConnected : labels.connectBody,
     isListening,
     mic,
     cameraActive,

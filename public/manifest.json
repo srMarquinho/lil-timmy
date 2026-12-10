@@ -1,7 +1,7 @@
 {
   "name": "Lil Timmy — Homemade AI Robot",
   "short_name": "Lil Timmy",
-  "description": "Friendly bilingual (EN + PT-BR) LEGO tank AI robot face.",
+  "description": "Friendly bilingual (EN + PT-BR) homemade LEGO AI robot face.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
