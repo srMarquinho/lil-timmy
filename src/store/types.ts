@@ -35,6 +35,7 @@ export interface RobotStoreState {
   bleConnected: boolean;
   speechText: string;
   drawerOpen: boolean;
+  remoteOpen: boolean;
   settingsTab: SettingsTabId;
   cameraActive: boolean;
   currentPerson: string | null;
@@ -73,10 +74,12 @@ export interface RobotStoreState {
   enrollFace: (name: string) => Promise<void>;
   deleteFace: (name: string) => void;
 
-  // UI sheet actions
+  // UI sheet & remote overlay actions
   openSettings: () => void;
   closeSettings: () => void;
   selectSettingsTab: (tab: SettingsTabId) => void;
+  openRemote: () => void;
+  closeRemote: () => void;
 
   // Settings & voice actions
   refreshCacheStats: () => Promise<void>;

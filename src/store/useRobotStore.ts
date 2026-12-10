@@ -78,6 +78,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     set({
       isStandby: true,
       drawerOpen: false,
+      remoteOpen: false,
       speechText: "",
     });
     voice.stop();

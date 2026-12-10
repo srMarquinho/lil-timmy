@@ -16,6 +16,7 @@ afterEach(() => {
     isSpeaking: false,
     isStandby: false,
     drawerOpen: false,
+    remoteOpen: false,
     speechText: "",
     voiceStatus: "",
     brainQuotaExhausted: false,
@@ -45,12 +46,28 @@ describe("useRobotStore (Zustand shared store)", () => {
       });
     }
   });
-  it("opens and closes the settings drawer", () => {
+  it("opens and closes the settings drawer and gaming remote mutually exclusively", () => {
     expect(useRobotStore.getState().drawerOpen).toBe(false);
+    expect(useRobotStore.getState().remoteOpen).toBe(false);
+
     useRobotStore.getState().openSettings();
     expect(useRobotStore.getState().drawerOpen).toBe(true);
+    expect(useRobotStore.getState().remoteOpen).toBe(false);
+
+    useRobotStore.getState().openRemote();
+    expect(useRobotStore.getState().remoteOpen).toBe(true);
+    expect(useRobotStore.getState().drawerOpen).toBe(false);
+
+    useRobotStore.getState().openSettings();
+    expect(useRobotStore.getState().drawerOpen).toBe(true);
+    expect(useRobotStore.getState().remoteOpen).toBe(false);
+
     useRobotStore.getState().closeSettings();
     expect(useRobotStore.getState().drawerOpen).toBe(false);
+
+    useRobotStore.getState().openRemote();
+    useRobotStore.getState().closeRemote();
+    expect(useRobotStore.getState().remoteOpen).toBe(false);
   });
 
   it("updates expression and speech bubble when selecting an expression", () => {
@@ -653,7 +670,7 @@ describe("useRobotStore (Zustand shared store)", () => {
   });
 
   it("tracks the active Settings tab and remembers it across open and close", () => {
-    expect(useRobotStore.getState().settingsTab).toBe("play");
+    expect(useRobotStore.getState().settingsTab).toBe("look");
 
     useRobotStore.getState().openSettings();
     useRobotStore.getState().selectSettingsTab("voice");

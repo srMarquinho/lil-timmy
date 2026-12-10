@@ -2,7 +2,6 @@
 // Keeping all settings copy here ensures nothing is left English-only in JSX.
 
 import type { Language } from "../types.ts";
-import type { DpadCommand } from "./dpad.ts";
 import type { SettingsTabId } from "./settingsTabs.ts";
 
 export interface SettingsLabels {
@@ -11,19 +10,6 @@ export interface SettingsLabels {
     close: string;
   };
   tabs: Record<SettingsTabId, string>;
-  play: {
-    title: string;
-    standbyButtonLabel: string;
-    standbyButtonTitle: string;
-    dance: string;
-    joke: string;
-    faces: string;
-    voices: string;
-    facesAria: string;
-    voicesAria: string;
-    random: string;
-    randomTitle: string;
-  };
   look: {
     title: string;
     robotName: string;
@@ -72,14 +58,6 @@ export interface SettingsLabels {
     noFaces: string;
     deleteFace: (name: string) => string;
   };
-  body: {
-    title: string;
-    hint: string;
-    connect: string;
-    disconnect: string;
-    testEdge: string;
-    dpad: Record<DpadCommand, string>;
-  };
   screen: {
     title: string;
     alwaysOnLabel: string;
@@ -94,26 +72,11 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       close: "Close Settings",
     },
     tabs: {
-      play: "Play",
       look: "Look",
       voice: "Voice",
       brain: "Brain",
       faces: "Faces",
-      body: "Body",
       screen: "Screen",
-    },
-    play: {
-      title: "Quick Controls",
-      standbyButtonLabel: "Standby Mode",
-      standbyButtonTitle: "Test standby mode (quietly munching doughnuts)",
-      dance: "Dance",
-      joke: "Joke",
-      faces: "Faces",
-      voices: "Voices",
-      facesAria: "Face expressions",
-      voicesAria: "Robot voices",
-      random: "random",
-      randomTitle: "Random",
     },
     look: {
       title: "Personality & Look",
@@ -166,21 +129,6 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       noFaces: "No faces saved yet.",
       deleteFace: (name) => `Delete ${name}`,
     },
-    body: {
-      title: "Tank Body & Table-Edge Safety",
-      hint: "Tank moves always stop at table edges.",
-      connect: "Connect ESP32",
-      disconnect: "Disconnect ESP32",
-      testEdge: "Test Table Edge",
-      dpad: {
-        FWD: "Forward",
-        LEFT: "Left",
-        STOP: "Stop",
-        RIGHT: "Right",
-        BACK: "Backward",
-        DANCE: "Dance",
-      },
-    },
     screen: {
       title: "Screen & Battery",
       alwaysOnLabel: "Keep Screen Awake",
@@ -194,26 +142,11 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       close: "Fechar Configurações",
     },
     tabs: {
-      play: "Brincar",
       look: "Visual",
       voice: "Voz",
       brain: "Cérebro",
       faces: "Rostos",
-      body: "Corpo",
       screen: "Tela",
-    },
-    play: {
-      title: "Controles Rápidos",
-      standbyButtonLabel: "Modo Espera",
-      standbyButtonTitle: "Testar modo de espera (comendo rosquinhas em silêncio)",
-      dance: "Dançar",
-      joke: "Piada",
-      faces: "Caras",
-      voices: "Vozes",
-      facesAria: "Expressões do rosto",
-      voicesAria: "Vozes do robô",
-      random: "aleatório",
-      randomTitle: "Aleatório",
     },
     look: {
       title: "Personalidade e Visual",
@@ -266,21 +199,6 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       saveFace: "Salvar Rosto",
       noFaces: "Nenhum rosto salvo ainda.",
       deleteFace: (name) => `Remover ${name}`,
-    },
-    body: {
-      title: "Corpo do Tanque e Segurança de Borda",
-      hint: "O tanque sempre freia nas bordas da mesa.",
-      connect: "Conectar ESP32",
-      disconnect: "Desconectar ESP32",
-      testEdge: "Testar Borda da Mesa",
-      dpad: {
-        FWD: "Frente",
-        LEFT: "Esquerda",
-        STOP: "Parar",
-        RIGHT: "Direita",
-        BACK: "Trás",
-        DANCE: "Dançar",
-      },
     },
     screen: {
       title: "Tela e Bateria",
