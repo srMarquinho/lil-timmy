@@ -42,17 +42,15 @@ export function RemoteControl() {
       aria-label={labels.title}
     >
       <header className="remote-top-bar">
-        <div className="remote-bar-group">
-          <button
-            className="btn-hud"
-            type="button"
-            title={labels.standbyButtonTitle}
-            onClick={onEnterStandby}
-          >
-            <DonutIcon size={16} />
-            <span>{labels.standbyButtonLabel}</span>
-          </button>
-        </div>
+        <button
+          className="btn-hud"
+          type="button"
+          title={labels.standbyButtonTitle}
+          onClick={onEnterStandby}
+        >
+          <DonutIcon size={16} />
+          <span>{labels.standbyButtonLabel}</span>
+        </button>
 
         <button
           className="btn-hud btn-icon"
