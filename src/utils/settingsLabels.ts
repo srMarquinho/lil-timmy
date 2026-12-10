@@ -43,7 +43,6 @@ export interface SettingsLabels {
     hint: string;
     apiKeyLabel: string;
     apiKeyPlaceholder: string;
-    clearKey: string;
     aiCheckbox: string;
     aiHintWithKey: string;
     aiHintNoKey: string;
@@ -131,7 +130,6 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       hint: "Stored only in this browser on this phone — never uploaded to GitHub!",
       apiKeyLabel: "Gemini API Key",
       apiKeyPlaceholder: "AIza...",
-      clearKey: "Clear Key",
       aiCheckbox: "Use AI Brain (Gemini)",
       aiHintWithKey:
         "Streams short, child-safe Gemini replies and remembers your recent chat.",
@@ -224,7 +222,6 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       hint: "Fica salvo só neste navegador neste celular — nunca vai para o GitHub!",
       apiKeyLabel: "Chave da API Gemini",
       apiKeyPlaceholder: "AIza...",
-      clearKey: "Limpar Chave",
       aiCheckbox: "Usar Cérebro de IA (Gemini)",
       aiHintWithKey:
         "Responde em tempo real com segurança infantil e lembra do papo recente.",

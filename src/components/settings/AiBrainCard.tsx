@@ -43,16 +43,6 @@ export function AiBrainCard() {
           onChange={(ev) => onUpdateApiKey(ev.target.value.trim())}
         />
       </label>
-      <div className="btn-row">
-        <button
-          className="btn-secondary"
-          type="button"
-          disabled={!hasApiKey}
-          onClick={() => onUpdateApiKey("")}
-        >
-          {labels.clearKey}
-        </button>
-      </div>
 
       <div className={`ai-controls-group ${hasApiKey ? "" : "is-disabled"}`}>
         <label className="checkbox-field">
