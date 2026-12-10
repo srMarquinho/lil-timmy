@@ -1,5 +1,5 @@
 // Presenter for the see-through Gaming Remote overlay:
-// virtual hold-to-drive thumbstick, BLE tank link, mic/standby/edge controls,
+// virtual hold-to-drive thumbstick, standby/edge controls,
 // and Faces/Voices trays.
 
 import { useCallback, useRef, useState, type PointerEvent } from "react";
@@ -14,32 +14,23 @@ import {
 import { useRobotStore } from "../store/useRobotStore.ts";
 import { resolveJoystickInput } from "../utils/joystick.ts";
 import { REMOTE_LABELS } from "../utils/remoteLabels.ts";
-import {
-  getMicButtonDisplay,
-  getVoiceBadgeDisplay,
-  isAiVoiceActive,
-} from "../utils/voiceDisplay.ts";
+import { getVoiceBadgeDisplay, isAiVoiceActive } from "../utils/voiceDisplay.ts";
 
 export function usePresenter() {
   const open = useRobotStore((s) => s.remoteOpen);
   const language = useRobotStore((s) => s.settings.language);
-  const robotName = useRobotStore((s) => s.settings.robotName);
   const aiVoiceEnabled = useRobotStore((s) => s.settings.aiVoiceEnabled);
   const geminiApiKey = useRobotStore((s) => s.settings.geminiApiKey);
   const voicePreset = useRobotStore((s) => s.settings.voicePreset);
   const voicePresetsMap = useRobotStore((s) => s.settings.voicePresets);
   const expression = useRobotStore((s) => s.expression);
   const voiceState = useRobotStore((s) => s.voiceState);
-  const isListening = useRobotStore((s) => s.isListening);
-  const bleConnected = useRobotStore((s) => s.bleConnected);
 
   const onClose = useRobotStore((s) => s.closeRemote);
-  const onToggleMic = useRobotStore((s) => s.toggleMic);
   const onEnterStandby = useRobotStore((s) => s.enterStandby);
   const onQuickChip = useRobotStore((s) => s.quickChip);
   const onSelectExpression = useRobotStore((s) => s.selectExpression);
   const onChangeVoice = useRobotStore((s) => s.selectVoice);
-  const toggleBle = useRobotStore((s) => s.toggleBle);
   const onSimEdge = useRobotStore((s) => s.simEdge);
   const onManualMove = useRobotStore((s) => s.manualMove);
 
@@ -119,7 +110,6 @@ export function usePresenter() {
   const voicePresets = Object.keys(voicePresetsMap);
   const aiVoiceActive = isAiVoiceActive({ aiVoiceEnabled, geminiApiKey });
   const voiceBadge = getVoiceBadgeDisplay(voiceState, aiVoiceActive, language);
-  const mic = getMicButtonDisplay(isListening, language, robotName);
 
   const handleRandomExpression = () => {
     const others = EXPRESSIONS.filter((e) => e !== expression);
@@ -164,10 +154,6 @@ export function usePresenter() {
     openTray,
     labels,
     voiceBadge,
-    isListening,
-    mic,
-    bleConnected,
-    bleButtonLabel: bleConnected ? labels.disconnect : labels.connect,
     activeDirection,
     activeDirectionLabel: activeDirection ? labels.directions[activeDirection] : null,
     knobOffset,
@@ -175,8 +161,6 @@ export function usePresenter() {
     expressionItems,
     voiceItems,
     onClose: handleClose,
-    onToggleBle: () => void toggleBle(),
-    onToggleMic,
     onEnterStandby,
     onSimEdge,
     onQuickChip,

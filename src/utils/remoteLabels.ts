@@ -7,8 +7,6 @@ export interface RemoteLabels {
   title: string;
   openButton: string;
   close: string;
-  connect: string;
-  disconnect: string;
   testEdge: string;
   standbyButtonLabel: string;
   standbyButtonTitle: string;
@@ -29,8 +27,6 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     title: "Remote Control",
     openButton: "Remote Control",
     close: "Close Remote Control",
-    connect: "Connect Tank",
-    disconnect: "Tank Connected",
     testEdge: "Edge",
     standbyButtonLabel: "Standby",
     standbyButtonTitle: "Test standby mode (quietly munching doughnuts)",
@@ -54,8 +50,6 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     title: "Controle Remoto",
     openButton: "Controle Remoto",
     close: "Fechar Controle Remoto",
-    connect: "Conectar Tanque",
-    disconnect: "Tanque Conectado",
     testEdge: "Borda",
     standbyButtonLabel: "Espera",
     standbyButtonTitle: "Testar modo de espera (comendo rosquinhas em silêncio)",

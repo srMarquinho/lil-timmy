@@ -670,7 +670,7 @@ describe("useRobotStore (Zustand shared store)", () => {
   });
 
   it("tracks the active Settings tab and remembers it across open and close", () => {
-    expect(useRobotStore.getState().settingsTab).toBe("look");
+    expect(useRobotStore.getState().settingsTab).toBe("hardware");
 
     useRobotStore.getState().openSettings();
     useRobotStore.getState().selectSettingsTab("voice");
@@ -683,5 +683,43 @@ describe("useRobotStore (Zustand shared store)", () => {
     useRobotStore.getState().openSettings();
     expect(useRobotStore.getState().drawerOpen).toBe(true);
     expect(useRobotStore.getState().settingsTab).toBe("voice");
+
+    useRobotStore.getState().selectSettingsTab("look");
+    expect(useRobotStore.getState().settingsTab).toBe("look");
+  });
+
+  it("toggles the camera on and off cleanly and fails gracefully when unavailable", async () => {
+    const stopTrack = vi.fn();
+    const fakeStream = { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream;
+    const fakeVideo = {
+      srcObject: null as MediaStream | null,
+      play: vi.fn().mockResolvedValue(undefined),
+    } as unknown as HTMLVideoElement;
+
+    vi.stubGlobal("navigator", {
+      mediaDevices: {
+        getUserMedia: vi.fn().mockResolvedValue(fakeStream),
+      },
+    });
+
+    useRobotStore.getState().attachVideo(fakeVideo);
+    expect(useRobotStore.getState().cameraActive).toBe(false);
+
+    await useRobotStore.getState().toggleCamera();
+    expect(useRobotStore.getState().cameraActive).toBe(true);
+    expect(fakeVideo.srcObject).toBe(fakeStream);
+
+    await useRobotStore.getState().toggleCamera();
+    expect(useRobotStore.getState().cameraActive).toBe(false);
+    expect(stopTrack).toHaveBeenCalledTimes(1);
+    expect(fakeVideo.srcObject).toBeNull();
+
+    // Missing camera API fails gracefully without throwing
+    vi.stubGlobal("navigator", {});
+    await useRobotStore.getState().toggleCamera();
+    expect(useRobotStore.getState().cameraActive).toBe(false);
+    expect(useRobotStore.getState().speechText).toContain("camera");
+
+    useRobotStore.getState().attachVideo(null);
   });
 });

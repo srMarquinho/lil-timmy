@@ -8,6 +8,17 @@ export function TopHud() {
   return (
     <header className="hud-top">
       <div className="hud-left">
+        {!remoteOpen && (
+          <button
+            className="btn-hud btn-icon btn-hud-plain"
+            type="button"
+            title={remoteLabel}
+            aria-label={remoteLabel}
+            onClick={onOpenRemote}
+          >
+            <GamepadIcon size={20} />
+          </button>
+        )}
         {currentPerson && !remoteOpen && (
           <span className="pill pill-subtle">
             <UserIcon size={14} />
@@ -18,16 +29,7 @@ export function TopHud() {
       {!remoteOpen && (
         <div className="hud-actions">
           <button
-            className="btn-hud btn-icon"
-            type="button"
-            title={remoteLabel}
-            aria-label={remoteLabel}
-            onClick={onOpenRemote}
-          >
-            <GamepadIcon size={20} />
-          </button>
-          <button
-            className="btn-hud btn-icon"
+            className="btn-hud btn-icon btn-hud-plain"
             type="button"
             title={settingsLabel}
             aria-label={settingsLabel}

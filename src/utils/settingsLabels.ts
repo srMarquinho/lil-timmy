@@ -58,6 +58,16 @@ export interface SettingsLabels {
     noFaces: string;
     deleteFace: (name: string) => string;
   };
+  hardware: {
+    title: string;
+    hint: string;
+    connectTank: string;
+    tankConnected: string;
+    cameraOn: string;
+    cameraOff: string;
+    cameraOnTitle: string;
+    cameraOffTitle: string;
+  };
   screen: {
     title: string;
     alwaysOnLabel: string;
@@ -76,7 +86,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       voice: "Voice",
       brain: "Brain",
       faces: "Faces",
-      screen: "Screen",
+      hardware: "Hardware",
     },
     look: {
       title: "Personality & Look",
@@ -129,6 +139,16 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       noFaces: "No faces saved yet.",
       deleteFace: (name) => `Delete ${name}`,
     },
+    hardware: {
+      title: "Tank, Mic & Camera",
+      hint: "Pair the LEGO tank over Bluetooth and switch the microphone or front camera on and off.",
+      connectTank: "Connect Tank",
+      tankConnected: "Tank Connected",
+      cameraOn: "Camera On",
+      cameraOff: "Camera Off",
+      cameraOnTitle: "Camera is on for private face recognition — tap to turn off",
+      cameraOffTitle: "Camera is off — tap to turn on",
+    },
     screen: {
       title: "Screen & Battery",
       alwaysOnLabel: "Keep Screen Awake",
@@ -146,7 +166,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       voice: "Voz",
       brain: "Cérebro",
       faces: "Rostos",
-      screen: "Tela",
+      hardware: "Hardware",
     },
     look: {
       title: "Personalidade e Visual",
@@ -199,6 +219,16 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       saveFace: "Salvar Rosto",
       noFaces: "Nenhum rosto salvo ainda.",
       deleteFace: (name) => `Remover ${name}`,
+    },
+    hardware: {
+      title: "Tanque, Microfone e Câmera",
+      hint: "Conecte o tanque LEGO por Bluetooth e ligue ou desligue o microfone e a câmera frontal.",
+      connectTank: "Conectar Tanque",
+      tankConnected: "Tanque Conectado",
+      cameraOn: "Câmera Ligada",
+      cameraOff: "Câmera Desligada",
+      cameraOnTitle: "Câmera ligada para reconhecer rostos — toque para desligar",
+      cameraOffTitle: "Câmera desligada — toque para ligar",
     },
     screen: {
       title: "Tela e Bateria",

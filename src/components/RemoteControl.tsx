@@ -5,13 +5,10 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   ArrowUpIcon,
-  BluetoothIcon,
   CloseIcon,
   DatabaseIcon,
   DonutIcon,
   LaughIcon,
-  MicIcon,
-  MicOffIcon,
   MusicIcon,
   ShieldAlertIcon,
   ShuffleIcon,
@@ -35,10 +32,6 @@ export function RemoteControl() {
     openTray,
     labels,
     voiceBadge,
-    isListening,
-    mic,
-    bleConnected,
-    bleButtonLabel,
     activeDirection,
     activeDirectionLabel,
     knobOffset,
@@ -46,8 +39,6 @@ export function RemoteControl() {
     expressionItems,
     voiceItems,
     onClose,
-    onToggleBle,
-    onToggleMic,
     onEnterStandby,
     onSimEdge,
     onQuickChip,
@@ -79,24 +70,6 @@ export function RemoteControl() {
             {createElement(VOICE_BADGE_ICONS[voiceBadge.kind], { size: 14 })}
             {voiceBadge.label}
           </span>
-          <button
-            className={`btn-hud ${bleConnected ? "connected" : ""}`}
-            type="button"
-            onClick={onToggleBle}
-          >
-            <BluetoothIcon size={16} />
-            <span>{bleButtonLabel}</span>
-          </button>
-          <button
-            className={`btn-hud ${isListening ? "active" : ""}`}
-            type="button"
-            title={mic.title}
-            aria-pressed={isListening}
-            onClick={onToggleMic}
-          >
-            {isListening ? <MicIcon size={16} /> : <MicOffIcon size={16} />}
-            <span>{mic.label}</span>
-          </button>
           <button
             className="btn-hud"
             type="button"

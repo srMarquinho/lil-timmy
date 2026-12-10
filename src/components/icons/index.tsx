@@ -295,3 +295,22 @@ export function ClockIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function CameraIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </IconBase>
+  );
+}
+
+export function CameraOffIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
+      <circle cx="12" cy="13" r="3.5" />
+      <line x1="3" y1="3" x2="21" y2="21" />
+    </IconBase>
+  );
+}

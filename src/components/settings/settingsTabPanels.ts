@@ -6,6 +6,7 @@ import { AiBrainCard } from "./AiBrainCard.tsx";
 import { AiVoiceCard } from "./AiVoiceCard.tsx";
 import { BrowserVoiceCard } from "./BrowserVoiceCard.tsx";
 import { FamilyFacesCard } from "./FamilyFacesCard.tsx";
+import { HardwareCard } from "./HardwareCard.tsx";
 import { PersonalityCard } from "./PersonalityCard.tsx";
 import { ScreenPowerCard } from "./ScreenPowerCard.tsx";
 
@@ -14,5 +15,5 @@ export const SETTINGS_TAB_PANELS: Record<SettingsTabId, readonly ComponentType[]
   voice: [AiVoiceCard, BrowserVoiceCard],
   brain: [AiBrainCard],
   faces: [FamilyFacesCard],
-  screen: [ScreenPowerCard],
+  hardware: [HardwareCard, ScreenPowerCard],
 };

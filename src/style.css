@@ -139,6 +139,18 @@ body,
   justify-content: center;
 }
 
+/* Frameless HUD icon button (no circle border or background) */
+.btn-hud-plain {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  backdrop-filter: none;
+}
+
+.btn-hud-plain:active {
+  transform: scale(0.92);
+}
+
 .ui-icon {
   flex-shrink: 0;
   display: inline-block;

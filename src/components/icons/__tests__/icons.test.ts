@@ -26,4 +26,12 @@ describe("monochrome SVG icons", () => {
     expect(onHtml).not.toContain('x1="3" y1="3" x2="21" y2="21"');
     expect(offHtml).toContain('x1="3" y1="3" x2="21" y2="21"');
   });
+
+  it("renders a slash line on CameraOffIcon but not on CameraIcon", () => {
+    const onHtml = renderToStaticMarkup(Icons.CameraIcon({}));
+    const offHtml = renderToStaticMarkup(Icons.CameraOffIcon({}));
+
+    expect(onHtml).not.toContain('x1="3" y1="3" x2="21" y2="21"');
+    expect(offHtml).toContain('x1="3" y1="3" x2="21" y2="21"');
+  });
 });

@@ -4,9 +4,9 @@ import type { ComponentType } from "react";
 import type { SettingsTabId } from "../../utils/settingsTabs.ts";
 import {
   BrainIcon,
-  ClockIcon,
   EyeIcon,
   RobotIcon,
+  SlidersIcon,
   VolumeIcon,
   type IconProps,
 } from "../icons/index.tsx";
@@ -16,5 +16,5 @@ export const SETTINGS_TAB_ICONS: Record<SettingsTabId, ComponentType<IconProps>>
   voice: VolumeIcon,
   brain: BrainIcon,
   faces: EyeIcon,
-  screen: ClockIcon,
+  hardware: SlidersIcon,
 };

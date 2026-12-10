@@ -1,0 +1,65 @@
+import {
+  BluetoothIcon,
+  CameraIcon,
+  CameraOffIcon,
+  MicIcon,
+  MicOffIcon,
+  SlidersIcon,
+} from "../icons/index.tsx";
+import { usePresenter } from "./HardwareCard.presenter.ts";
+
+export function HardwareCard() {
+  const {
+    labels,
+    bleConnected,
+    bleButtonLabel,
+    isListening,
+    mic,
+    cameraActive,
+    camera,
+    onToggleBle,
+    onToggleMic,
+    onToggleCamera,
+  } = usePresenter();
+
+  return (
+    <section className="card">
+      <h3 className="with-icon">
+        <SlidersIcon size={16} />
+        {labels.title}
+      </h3>
+      <p className="hint">{labels.hint}</p>
+      <div className="btn-row">
+        <button
+          className={`btn-hud ${bleConnected ? "connected" : ""}`}
+          type="button"
+          aria-pressed={bleConnected}
+          onClick={onToggleBle}
+        >
+          <BluetoothIcon size={16} />
+          <span>{bleButtonLabel}</span>
+        </button>
+        <button
+          className={`btn-hud ${isListening ? "active" : ""}`}
+          type="button"
+          title={mic.title}
+          aria-pressed={isListening}
+          onClick={onToggleMic}
+        >
+          {isListening ? <MicIcon size={16} /> : <MicOffIcon size={16} />}
+          <span>{mic.label}</span>
+        </button>
+        <button
+          className={`btn-hud ${cameraActive ? "active" : ""}`}
+          type="button"
+          title={camera.title}
+          aria-pressed={cameraActive}
+          onClick={onToggleCamera}
+        >
+          {cameraActive ? <CameraIcon size={16} /> : <CameraOffIcon size={16} />}
+          <span>{camera.label}</span>
+        </button>
+      </div>
+    </section>
+  );
+}

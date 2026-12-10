@@ -119,16 +119,16 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 
 ### 10. 🎮 See-Through Gaming Remote Control & ⚙️ Settings Sheet
 Playing and driving are separated from robot setup — just like picking up a gaming controller:
-- **🎮 Gaming Remote Control** (top-right gamepad button, press **Escape** or **✕** to close): A **see-through overlay** around Lil Timmy's live face so you can watch him react while you play!
-  - **Top shoulder bar:** Live Voice Engine badge, **Connect/Disconnect Tank** (Bluetooth LE), **Mic** toggle, **Standby** (doughnut mode), and **Edge** table-edge safety test.
+- **🎮 Gaming Remote Control** (top-left gamepad button, press **Escape** or **✕** to close): A **see-through overlay** around Lil Timmy's live face so you can watch him react while you play!
+  - **Top shoulder bar:** Live Voice Engine badge, **Standby** (doughnut mode), and **Edge** table-edge safety test.
   - **Left thumb — Virtual Joystick:** Hold and drag in any direction (`Forward`, `Back`, `Left`, `Right`) with a centre dead-zone; repeats commands while held and immediately sends `STOP` when you lift your thumb.
   - **Right thumb — 4 Action Squares:** Quick squared buttons for **Dance**, **Joke**, the **100 Faces tray**, and the **22 Voices tray** (each with **Random**).
 - **⚙️ Settings Sheet** (top-right gear button, press **Escape** or **✕** to close): Full-screen bilingual setup sheet organised into **5 landscape-friendly tabs**:
+  - **Hardware** *(default)*: Two-column view with **Tank, Mic & Camera** (**Connect/Disconnect Tank** over Bluetooth LE, **Mic On/Off**, and **Camera On/Off**) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
   - **Look:** Robot Name, Owner Name, Eye Colour picker, Face Style selector, and an `English` / `Português (BR)` segmented language switcher.
   - **Voice:** Two-column view with **AI Character Voices** (enable/disable Gemini AI TTS, AI Pitch Boost slider, Retry AI Voice button, Saved Voice Audio Cache summary + Clear Cache) beside **Browser Fallback Voice** (per-language System Voice picker, Browser Pitch Boost slider, and Test Browser Voice button).
-  - **Brain:** Private Gemini API Key input (stored only in `localStorage`) + Clear Key button.
   - **Faces:** Side-by-side live camera preview + Start/Stop Camera on the left, and face enrolment + saved family list on the right.
-  - **Screen:** **Keep Screen Awake** inactivity timeout picker (`Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
+  - **Brain:** Private Gemini API Key input (stored only in `localStorage`) + Clear Key button.
 
 ---
 
