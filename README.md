@@ -139,7 +139,7 @@ Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (pl
 - **🧒 🎮 Gaming Remote Control** (top-left gamepad button, press **Escape** or **✕** to close): A **see-through overlay** around Lil Timmy's live face for all fun play controls!
   - **Top shoulder bar:** **✕** close.
   - **Left thumb — Virtual Joystick:** Hold and drag in any direction (`Forward`, `Back`, `Left`, `Right`) with a centre dead-zone; repeats commands while held and immediately sends `STOP` when you lift your thumb.
-  - **Right thumb — Action Pad:** **Dance**, **Joke**, **Faces**, **Voices**, and **Standby** (quiet doughnut mode).
+  - **Right thumb — Action Pad:** **Dance**, **Joke**, **Faces**, **Voices**, **Standby** (quiet doughnut mode), and **Chat** (speech bubble button to type messages or commands instead of using voice).
   - **Big Scrollable Picker Modal (Faces & Voices):** Tapping **Faces** or **Voices** opens a large, landscape-friendly scrollable grid/table that **stays open while you tap items** so you can try different looks and voices back-to-back until you tap **✕** (or click the backdrop / press **Escape**):
     - **Faces modal:** **Random** (picks a random face style, vibrant eye colour, and expression) and **Reset** (returns face style, eye colour, and expression to defaults) buttons in the header, live **7 Face Style snapshot cards** (showing a real preview of each face in your chosen eye colour) + **Eye Colour** picker, and a scrollable grid of all **100 expressions**.
     - **Voices modal:** **Random** and **Reset** (back to `normal` voice) buttons in the header and a scrollable grid of all **22 character voices**.
@@ -189,7 +189,7 @@ flowchart LR
   - **`E`** — Test table-edge safety (`CLIFF` simulation)
   - **`W`** — Test wall-bump safety (`BUMP` simulation)
   - **`L`** — Switch language (`EN` ↔ `PT-BR`)
-- **Talk hands-free:** Say `"Hey Lil Timmy ..."` / `"Ei Lil Timmy ..."` (or tap the Mic toggle in the **`🎮` Remote Control**).
+- **Talk hands-free or type:** Say `"Hey Lil Timmy ..."` / `"Ei Lil Timmy ..."` (or open **`🎮` Remote Control** and tap the **Chat** speech bubble button to type a message or command instead of using voice).
 - **Drive & play:** Tap **`🎮`** in the top-right corner for the see-through Gaming Remote (virtual hold-to-drive joystick, Dance, Joke, 100 faces, 22 voices, Bluetooth pairing & table-edge test).
 - **Customise setup:** Tap **`⚙️`** in the top-right corner for Hardware, Profile, Familiar Faces, Brain, and Voice settings.
 

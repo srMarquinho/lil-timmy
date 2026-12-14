@@ -1,8 +1,10 @@
+import type { ChangeEvent, FormEvent, MouseEvent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_CONFIG } from "../../robot/config.ts";
 import { useRobotStore } from "../../store/useRobotStore.ts";
 import { EYE_COLOUR_PALETTE } from "../../utils/eyeColours.ts";
+import { REMOTE_LABELS } from "../../utils/remoteLabels.ts";
 import { FaceStylePickerSection } from "../remote/FaceStylePickerSection.tsx";
 import { PickerTileGrid } from "../remote/PickerTileGrid.tsx";
 import { RemoteActions } from "../remote/RemoteActions.tsx";
@@ -10,6 +12,11 @@ import { usePresenter as useRemoteActionsPresenter } from "../remote/RemoteActio
 import { RemoteJoystick } from "../remote/RemoteJoystick.tsx";
 import { RemotePickerHeader } from "../remote/RemotePickerHeader.tsx";
 import { RemoteTopBar } from "../remote/RemoteTopBar.tsx";
+import { RemoteTypeModal } from "../remote/RemoteTypeModal.tsx";
+import {
+  submitTypedMessage,
+  usePresenter as useRemoteTypeModalPresenter,
+} from "../remote/RemoteTypeModal.presenter.ts";
 import { RemoteControl } from "../RemoteControl.tsx";
 import { usePresenter as usePickerPresenter, type RemotePickerKind } from "../RemotePickerModal.presenter.ts";
 import { RemotePickerModal } from "../RemotePickerModal.tsx";
@@ -44,9 +51,14 @@ describe("RemoteControl", () => {
     expect(html).toContain("joystick-knob");
   });
 
-  it("renders Dance, Joke, Faces, Voices, and Standby in RemoteActions and marks the active picker", () => {
+  it("renders Dance, Joke, Faces, Voices, Standby, and Chat in RemoteActions and marks the active button", () => {
     const html = renderToStaticMarkup(
-      <RemoteActions openPicker="faces" onOpenPicker={() => {}} />
+      <RemoteActions
+        openPicker="faces"
+        typeOpen={false}
+        onOpenPicker={() => {}}
+        onOpenType={() => {}}
+      />
     );
 
     expect(html).toContain("Dance");
@@ -54,24 +66,45 @@ describe("RemoteControl", () => {
     expect(html).toContain("Faces");
     expect(html).toContain("Voices");
     expect(html).toContain("Standby");
-    expect(html).toContain('class="remote-action-btn remote-action-btn-wide"');
+    expect(html).toContain("Chat");
     expect(html).toContain('class="remote-action-btn chip-active"');
     expect(html).toContain('aria-expanded="true"');
   });
 
-  it("wires the Standby button in RemoteActions to enterStandby in the store", () => {
-    let captured: (() => void) | null = null;
+  it("marks the Type button active when the typing modal is open", () => {
+    const html = renderToStaticMarkup(
+      <RemoteActions
+        openPicker={null}
+        typeOpen
+        onOpenPicker={() => {}}
+        onOpenType={() => {}}
+      />
+    );
+
+    expect(html).toContain('title="Type a message instead of using voice"');
+    expect(html).toContain('class="remote-action-btn chip-active"');
+    expect(html).toContain('aria-expanded="true"');
+  });
+
+  it("wires the Standby and Type buttons in RemoteActions", () => {
+    const openType = vi.fn();
+    let capturedStandby: (() => void) | null = null;
+    let capturedOpenType: (() => void) | null = null;
     function Probe() {
-      const { onEnterStandby } = useRemoteActionsPresenter({
+      const { onEnterStandby, onOpenType } = useRemoteActionsPresenter({
         openPicker: null,
+        typeOpen: false,
         onOpenPicker: () => {},
+        onOpenType: openType,
       });
-      captured = onEnterStandby;
+      capturedStandby = onEnterStandby;
+      capturedOpenType = onOpenType;
       return null;
     }
     renderToStaticMarkup(<Probe />);
 
-    expect(captured).toBe(useRobotStore.getState().enterStandby);
+    expect(capturedStandby).toBe(useRobotStore.getState().enterStandby);
+    expect(capturedOpenType).toBe(openType);
   });
 });
 
@@ -224,5 +257,83 @@ describe("RemotePickerModal", () => {
       expect(state.settings.faceStyle).toBe("anime");
       expect(state.settings.eyeColor).toBe("#ff8800");
     });
+  });
+});
+
+describe("RemoteTypeModal", () => {
+  afterEach(() => {
+    useRobotStore.setState((s) => ({ settings: { ...s.settings, language: "en" } }));
+    vi.restoreAllMocks();
+  });
+
+  it("renders nothing when closed", () => {
+    const html = renderToStaticMarkup(<RemoteTypeModal open={false} onClose={() => {}} />);
+    expect(html).toBe("");
+  });
+
+  it("renders English chat modal with input and disabled Send button when empty", () => {
+    useRobotStore.setState((s) => ({ settings: { ...s.settings, language: "en" } }));
+    const html = renderToStaticMarkup(<RemoteTypeModal open onClose={() => {}} />);
+
+    expect(html).toContain("Chat");
+    expect(html).toContain('placeholder="Type a message or command…"');
+    expect(html).toContain("Send");
+    expect(html).toContain("disabled");
+  });
+
+  it("provides Brazilian Portuguese labels for the Chat button and typing modal", () => {
+    expect(REMOTE_LABELS.pt.typeButtonLabel).toBe("Chat");
+    expect(REMOTE_LABELS.pt.typeModalTitle).toBe("Chat");
+    expect(REMOTE_LABELS.pt.typeInputPlaceholder).toBe("Digite uma mensagem ou comando…");
+    expect(REMOTE_LABELS.pt.typeSendLabel).toBe("Enviar");
+  });
+
+  it("trims and submits typed text then closes, and ignores blank messages", () => {
+    const onClose = vi.fn();
+    const submitSpy = vi.fn().mockResolvedValue(undefined);
+
+    expect(submitTypedMessage("   ", submitSpy, onClose)).toBe(false);
+    expect(submitSpy).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    expect(submitTypedMessage("  tell me a joke  ", submitSpy, onClose)).toBe(true);
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(submitSpy).toHaveBeenCalledWith("tell me a joke");
+  });
+
+  it("ignores blank form submit and closes when clicking the backdrop", () => {
+    const onClose = vi.fn();
+    const submitSpy = vi.spyOn(useRobotStore.getState(), "submitText").mockResolvedValue(undefined);
+
+    let capturedSubmit: ((ev: FormEvent<HTMLFormElement>) => void) | null = null;
+    let capturedBackdrop: ((ev: MouseEvent<HTMLDivElement>) => void) | null = null;
+    let capturedChange: ((ev: ChangeEvent<HTMLInputElement>) => void) | null = null;
+
+    function Probe() {
+      const { onSubmit, onBackdropClick, onChange } = useRemoteTypeModalPresenter({
+        open: true,
+        onClose,
+      });
+      capturedSubmit = onSubmit;
+      capturedBackdrop = onBackdropClick;
+      capturedChange = onChange;
+      return null;
+    }
+
+    renderToStaticMarkup(<Probe />);
+    expect(capturedChange).not.toBeNull();
+
+    const preventDefault = vi.fn();
+    capturedSubmit!({ preventDefault } as unknown as FormEvent<HTMLFormElement>);
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(submitSpy).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    const backdropNode = {} as HTMLDivElement;
+    capturedBackdrop!({
+      target: backdropNode,
+      currentTarget: backdropNode,
+    } as unknown as MouseEvent<HTMLDivElement>);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

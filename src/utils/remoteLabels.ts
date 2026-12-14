@@ -9,6 +9,13 @@ export interface RemoteLabels {
   closePicker: string;
   standbyButtonLabel: string;
   standbyButtonTitle: string;
+  typeButtonLabel: string;
+  typeButtonTitle: string;
+  typeModalTitle: string;
+  typeInputPlaceholder: string;
+  typeInputAria: string;
+  typeSendLabel: string;
+  typeCloseLabel: string;
   dance: string;
   joke: string;
   faces: string;
@@ -33,6 +40,13 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     closePicker: "Close Picker",
     standbyButtonLabel: "Standby",
     standbyButtonTitle: "Test standby mode (quietly munching doughnuts)",
+    typeButtonLabel: "Chat",
+    typeButtonTitle: "Type a message instead of using voice",
+    typeModalTitle: "Chat",
+    typeInputPlaceholder: "Type a message or command…",
+    typeInputAria: "Message to send to the robot",
+    typeSendLabel: "Send",
+    typeCloseLabel: "Close typing box",
     dance: "Dance",
     joke: "Joke",
     faces: "Faces",
@@ -55,6 +69,13 @@ export const REMOTE_LABELS: Record<Language, RemoteLabels> = {
     closePicker: "Fechar Seletor",
     standbyButtonLabel: "Espera",
     standbyButtonTitle: "Testar modo de espera (comendo rosquinhas em silêncio)",
+    typeButtonLabel: "Chat",
+    typeButtonTitle: "Digitar uma mensagem em vez de usar a voz",
+    typeModalTitle: "Chat",
+    typeInputPlaceholder: "Digite uma mensagem ou comando…",
+    typeInputAria: "Mensagem para enviar ao robô",
+    typeSendLabel: "Enviar",
+    typeCloseLabel: "Fechar caixa de texto",
     dance: "Dançar",
     joke: "Piada",
     faces: "Caras",
