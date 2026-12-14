@@ -1,4 +1,4 @@
-# 🧰 Parts list (~£68.18 parts + ~£6 UK postage)
+# 🧰 Parts list (~£65.10 parts + ~£6 UK postage)
 
 Because you already have a **Google Pixel 4**, **standard LEGO bricks**, and an **Anycubic Kobra 1**,
 your Pixel 4 handles the screen, camera, mic, speaker, battery, and AI brain!
@@ -17,7 +17,7 @@ Below is our UK shopping basket — **The Pi Hut** + **eBay UK** with genuine sm
 | **Mini Breadboard (White)** | 1× | Connects power, driver & sensors without soldering | £1.50 | [The Pi Hut](https://thepihut.com/products/mini-breadboard-white) |
 | **Jumper Wires (30-pack F/M)** | 1× | Plugs ESP32, DRV8833 & sensors together | £3.50 | [The Pi Hut](https://thepihut.com/products/jumper-wires-7-8-f-m-high-quality-30-pack) |
 
-## Basket 2 — eBay UK (£26.21 + ~£2.94 UK postage)
+## Basket 2 — eBay UK (£26.21 + ~£2.94 UK postage) — ✅ Ordered
 
 | Part | Qty | Notes | Price | Verified Link |
 |---|---|---|---|---|
@@ -26,13 +26,13 @@ Below is our UK shopping basket — **The Pi Hut** + **eBay UK** with genuine sm
 | **ESP32 NodeMCU WROOM-32 (30-pin)** | 1× | The robot's Bluetooth LE "spinal cord" *(free UK delivery)* | £5.49 | [eBay UK](https://www.ebay.co.uk/itm/205601892851) |
 | **TB6612FNG Dual Motor Driver (2-pack)** | 1 pack | Tiny "traffic cop" board for both Geekservos *(upgraded substitute from `diybits` for DRV8833 — includes 1 spare, free UK delivery)* | £4.49 | [eBay UK](https://www.ebay.co.uk/itm/336107821989) |
 
-## Basket 3 — eBay UK LEGO Technic Tank Frame & Deck (£17.67, Free UK delivery)
+## Basket 3 — eBay UK LEGO Technic Tank Frame & Deck (£14.59, Free UK delivery) — ✅ Ordered
 Because standard LEGO bricks don't have Technic pin/axle holes, these **5 essential LEGO packs** connect your **Red Geekservos**, **`57519` sprockets**, **Pixel 4 head**, and **colourful lift-off LEGO roof** onto one sturdy **`16×16` Medium Azure LEGO plate (`91405`)** deck (the `1×16` Technic bricks form the side rails under a 1-brick spacer layer, the `59443` axle joiners + `3706` `6L` axles pass cleanly through **Hole 2** to the sprockets, and **👨 Dad** hot-glues the Red Geekservos in place *while the axles sit freely in Hole 2* for exact 0.0 mm alignment!).
 
 | Part | Part ID | Qty | Notes | Price | Verified Link |
 |---|---|---|---|---|---|
 | **LEGO Plate `16×16` (128 × 128 mm)** | `91405` | 1× | Solid main tank deck — `1×16` Technic side rails snap underneath and electronics + Pixel 4 head sit on top *(Used, Medium Azure — £4.49, free UK P&P)* | £4.49 | [eBay UK](https://www.ebay.co.uk/itm/125520492476) |
-| **Technic Brick `1×16` with Holes** | `3703` | 4× | Left & right side rails (+ 2 spares for front/rear bumpers!) — normal LEGO studs on top, Technic holes on the side *(Light Bluish Gray, 4-pack, NEW)* | £5.75 | [eBay UK (`the_one_stop_brick_shop`)](https://www.ebay.co.uk/itm/237188660149) |
+| **Technic Brick `1×16` with Holes** | `3703` | 2× | Left & right side rails — normal LEGO studs on top, Technic holes on the side *(Dark Bluish Grey, 2-pack, Used, free UK P&P)* | £2.67 | [eBay UK](https://www.ebay.co.uk/itm/188475030456) |
 | **Technic Axle Extension Connector `2L`** | `59443` | 4× | Slides onto the Red Geekservo shaft (stays inside the rail) to join it cleanly to the `6L` axle *(Brown, Pack of 4, NEW)* | £2.25 | [eBay UK (`legs11o`)](https://www.ebay.co.uk/itm/276414424881) |
 | **Technic Cross Axle `6L` (48 mm)** | `3706` | 4× | Spinning shafts for the front idler sprockets (Hole 14) + rear motor extensions (Hole 2) *(Black, Pack of 4)* | £2.59 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/406589092089) |
 | **Technic Cross Axle Bushes** | `3713` | 10× | Wheel stoppers so sprockets stay put on the axles *(Light Bluish Grey, Pack of 10)* | £2.59 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/406413733250) |

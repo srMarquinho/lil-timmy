@@ -243,20 +243,20 @@ Each mission ends with something that **works and is fun**. Full checklist: [doc
 | 2 | Play with voices (`EN` + `PT-BR`) & invent a custom voice | 📱 / 💻 |
 | 3 | Add a kid-safe AI brain (free Gemini key or offline buddy) | 📱 + optional key |
 | 4 | Teach it to recognise family faces (front camera) | 📱 |
-| 5 | Build the LEGO Technic tank, `16×16` deck + LEGO roof & 3D-print the Pixel 4 helmet | 🧱 LEGO treads (`57518`/`57519`) + Technic frame & `16×16` plate (~£34) + 🖨️ Kobra 1 |
+| 5 | Build the LEGO Technic tank, `16×16` deck + LEGO roof & 3D-print the Pixel 4 helmet | 🧱 LEGO treads (`57518`/`57519`) + Technic frame & `16×16` plate (~£31) + 🖨️ Kobra 1 |
 | 6 | Flash the ESP32 sketch, wire Geekservos + 3.3 V table-edge sensors | ⚡ ~£34 electronics (The Pi Hut + eBay UK) |
 | 7 | Pair Pixel 4 ↔ ESP32 over Bluetooth & give voice orders | 🤝 full robot! |
 | 8 | Optional extra body petting spots & waving LEGO arms | 🚀 upgrades |
 
 ---
 
-## 🧰 Parts (~£68.18 + ~£6 UK postage) & 3D-Printed Hardware
+## 🧰 Parts (~£65.10 + ~£6 UK postage) & 3D-Printed Hardware
 
 You already have the expensive stuff (**Google Pixel 4**, **basic LEGO bricks**, **Anycubic Kobra 1**)!
 Full verified UK shopping basket with links: [docs/parts-list.md](docs/parts-list.md) · Wiring: [docs/wiring.md](docs/wiring.md) · 3D models: [hardware/3d-models/README.md](hardware/3d-models/README.md).
 
 - **LEGO Technic `57518` smooth tank tracks (×54) + `57519` large sprockets (×4)** (£16.23 on eBay UK)
-- **LEGO Technic tank frame + `16×16` LEGO plate (`91405`) deck** (£17.67 on eBay UK, free UK delivery)
+- **LEGO Technic tank frame + `16×16` LEGO plate (`91405`) deck** (£14.59 on eBay UK, free UK delivery)
 - **ESP32 NodeMCU WROOM-32 (30-pin)** (£5.49 on eBay UK)
 - **2× Red 2-pin Geekservos + 2× TB6612FNG drivers** (£12.00 on The Pi Hut + £4.49 on eBay UK)
 - **3× `TCRT5000` IR reflective cliff sensors** so it won't fall off tables (£6.00 on The Pi Hut)
