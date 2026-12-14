@@ -1,4 +1,5 @@
 // Landscape Google Pixel 4 LEGO Helmet / Cradle for Anycubic Kobra 1!
+// Snaps straight onto the studs of the 16x16 LEGO plate (91405) — zero Technic pins needed!
 // Pixel 4 size: 147.1 mm x 68.8 mm x 8.2 mm.
 // If you keep a protective case on the Pixel 4, measure it and set case_extra below!
 // Print BACK FLAT ON THE BED — no supports needed!
@@ -79,9 +80,25 @@ union() {
         }
     }
 
-    // Two LEGO Technic mounting beams on the bottom to snap onto the tank chassis
-    for (sx = [-1, 1]) {
-        translate([sx * 32 - 1.5 * LEGO_PITCH, -outer_w / 2 - LEGO_BEAM_W + 1, outer_d / 2 - LEGO_BEAM_W / 2])
-            technic_beam(holes = 4, thick = LEGO_BEAM_W);
-    }
+    // Direct LEGO-stud base (12 x 2 studs = 96 x 16 mm, flush with Z = 0 for flat support-free printing!)
+    // Snaps straight onto the front two rows of studs on the 16x16 LEGO plate (91405) — no 2780 pins needed!
+    base_nx = 12;
+    base_nz = 2;
+    base_w  = base_nx * LEGO_PITCH;
+    base_d  = base_nz * LEGO_PITCH;
+    base_h  = 6.4; // 2 LEGO plates tall for sturdy stud grip
+
+    translate([0, -outer_w / 2 - base_h / 2 + 1.0, base_d / 2])
+        difference() {
+            cube([base_w, base_h, base_d], center = true);
+            for (ix = [0 : base_nx - 1], iz = [0 : base_nz - 1]) {
+                translate([
+                    (ix - (base_nx - 1) / 2) * LEGO_PITCH,
+                    -base_h / 2 - 0.1,
+                    (iz - (base_nz - 1) / 2) * LEGO_PITCH
+                ])
+                    rotate([-90, 0, 0])
+                        cylinder(h = LEGO_STUD_H + 0.5, d = LEGO_STUD_D + FIT_TOL);
+            }
+        }
 }

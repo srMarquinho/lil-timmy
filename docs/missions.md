@@ -68,16 +68,17 @@ Each mission ends with something that works! Tick the boxes as you go.
 
 ---
 
-## Mission 5 — Build the LEGO Technic Tank, LEGO Roof & 3D-Printed Head 🧱🖨️
-**Goal:** Build a sturdy **100% LEGO Technic tank body** with a **colourful lift-off LEGO roof** covering the electronics, topped by a **3D-printed Pixel 4 helmet**! *(You can always upgrade to the full 3D-printed chassis later in Mission 8.)*
+## Mission 5 — Build the LEGO `16×16` "Sandwich Tank" & Pixel 4 Head 🧱🖨️
+**Goal:** Build a rock-solid **100% LEGO Sandwich Tank** around the **`16×16` Medium Azure plate (`91405`, 128 × 128 mm)** — tracks and Red Geekservos tucked underneath, electronics under a colourful lift-off LEGO roof on top, and the Pixel 4 face up front!
 
-- [ ] 🧒 Build the **LEGO Technic tank frame** using the `1×16` Technic bricks (`3703`), `1×4` cross-braces (`3701`), black pins (`2780`), `6L` cross axles (`3706`), and bushes (`3713`) — clip in the **2× Red Geekservos**, slide on the **4× `57519` sprockets**, and wrap the **`57518` tank treads**!
-- [ ] 🖨️ Measure the Pixel 4 (with or without case!), check `case_extra` and pick `ears = "cat"`, `"antennas"`, or `"none"` in [`pixel4_lego_helmet.scad`](../hardware/3d-models/pixel4_lego_helmet.scad), then print the helmet on the **Anycubic Kobra 1** (0.20 mm layers, 3 walls, 20% gyroid, back flat on the bed, no supports).
-- [ ] 🧒 Snap the **3D-printed Pixel 4 helmet** onto the front of the LEGO Technic frame with black Technic pins (`2780`).
-- [ ] 🧒 Build the **colourful lift-off LEGO roof** over the back deck (using your standard LEGO bricks, plates & tiles) to neatly hide the mini breadboard, ESP32, jumper wires, and 4× AA battery pack — leaving a small back slot for the USB cable!
-- [ ] 🤝 Attach the **3× `TCRT5000` IR cliff sensors** face-down on the front `1×9` Technic arms (`40490`) and rear cross-bar using cable ties so their IR LEDs point straight down **5–10 mm** above the table.
+- [ ] 🧒 **Undercarriage frame:** Flip the **`16×16` plate (`91405`)** upside down. Snap a **1-brick-tall row** of standard LEGO bricks from home along the left and right edges (gives headroom for the motors!), then snap **2× `3703` (`1×16` Technic bricks)** right onto those brick rows. *(Use the other 2× `3703` bricks on top as front/rear bumpers or double-stack the rails!)*
+- [ ] 🤝 **Rear drive motors & sprockets (zero-binding trick!):** Slide a **Brown `59443` `2L` joiner** onto each flat **Red Geekservo's** white shaft and push a **Black `3706` `6L` axle** out through **Hole 2** of the `1×16` side rail *first* so the axle sits dead-centre and spins freely! While holding each motor in that exact spot (add a thin LEGO shim if there's a small gap), **👨 Dad** secures the flat sides of both Geekservos to the underside of the `16×16` plate with **hot glue** *(grown-up job — glue gun is hot!)*. Once cool, slide on the rear **`57519` sprockets** and lock them with **Light Bluish Grey `3713` bushes**.
+- [ ] 🧒 **Front idlers & tank treads:** Count **12 holes forward (Hole 14, 96 mm)** and mount the front **`57519` sprockets** on the other **2× `3706` `6L` axles** with a **`3713` bush** on both the inside and outside of each wheel. Click **25× `57518` track links** per side (50 used, 4 spares!) and wrap them over the sprockets.
+- [ ] 🧒 **Pixel 4 Head (front 4 studs):** Either build a **100% LEGO tilted phone cradle** directly onto the front studs of the `16×16` plate, **or** 3D-print [`pixel4_lego_helmet.scad`](../hardware/3d-models/pixel4_lego_helmet.scad) on the **Anycubic Kobra 1** (measure `case_extra`, pick `ears = "cat"`, `"antennas"`, or `"none"`, 0.20 mm layers, 3 walls, 20% gyroid, back flat on bed, no supports) — its `12×2` stud base snaps straight onto the `16×16` plate with **zero Technic pins**!
+- [ ] 🧒 **Engine bay & colourful lift-off roof (back 12 studs):** Place the **4× AA battery pack** in the back-centre inside a 1-brick LEGO fence (counterbalances the Pixel 4!), tuck the **mini breadboard + motor driver** and **ESP32** (USB facing out the back) beside it, and build a **colourful lift-off LEGO roof** over the electronics.
+- [ ] 🤝 **Cliff sensors (5–10 mm off table):** Hang **3× 2-brick-tall LEGO "legs"** under the `16×16` plate (front-left, front-right, and back-centre between the motors) and zip-tie/rubber-band the **3× `TCRT5000` IR cliff sensors** face-down so their IR LEDs hover **5–10 mm** above the table.
 
-**Done when:** the Pixel 4 sits snugly sideways in its 3D-printed helmet on top of the LEGO tank, and the colourful LEGO roof lifts off cleanly to reach the electronics!
+**Done when:** the Pixel 4 sits snugly sideways on the front of the `16×16` LEGO Sandwich Tank, the treads roll smoothly, and the colourful LEGO roof lifts off cleanly to reach the electronics!
 
 ---
 
@@ -109,7 +110,6 @@ Each mission ends with something that works! Tick the boxes as you go.
 Pick whatever sounds most fun next:
 
 - [ ] 👨 Wire 2× TTP223 touch sensors (3.3 V) tucked right under a flat tile on the LEGO roof (`GPIO 26` & `27`) for secret petting spots!
-- [ ] 🖨️ **Full 3D-Printed Chassis Upgrade:** Print [`tank_chassis.scad`](../hardware/3d-models/tank_chassis.scad) (`fit_test` first, then `all`) on the Anycubic Kobra 1 whenever you want a sleek one-piece 3D-printed tub!
 - [ ] 🤝 Add a **Grey 270° Geekservo** on an unused GPIO pin for waving LEGO Technic arms!
 - [ ] 🧒 Invent a brand-new bilingual voice trick in `src/robot/commands.ts` + `src/robot/i18n.ts`
 - [ ] 🧒 Teach the robot a "Simon Says" / "O Mestre Mandou" game

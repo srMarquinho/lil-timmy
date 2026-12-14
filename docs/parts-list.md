@@ -1,9 +1,9 @@
-# 🧰 Parts list (~£71.20 parts + ~£6 UK postage)
+# 🧰 Parts list (~£68.18 parts + ~£6 UK postage)
 
 Because you already have a **Google Pixel 4**, **standard LEGO bricks**, and an **Anycubic Kobra 1**,
 your Pixel 4 handles the screen, camera, mic, speaker, battery, and AI brain!
 
-> **Our chosen v1 build plan:** **100% LEGO Technic Tank Body + Colourful Lift-Off LEGO Roof** (covering the ESP32, breadboard & 4× AA pack) + **3D-Printed Pixel 4 Helmet** ([`pixel4_lego_helmet.scad`](../hardware/3d-models/pixel4_lego_helmet.scad)) — with an optional future upgrade to the full 3D-printed chassis!
+> **Our chosen build plan:** **100% LEGO "Sandwich Tank"** built on a **`16×16` LEGO Plate (`91405`)** deck (tracks & Red Geekservos underneath, ESP32/breadboard/4× AA under a colourful lift-off LEGO roof on top) + **3D-Printed Pixel 4 Head** ([`pixel4_lego_helmet.scad`](../hardware/3d-models/pixel4_lego_helmet.scad), or a 100% LEGO phone cradle!).
 
 Below is our UK shopping basket — **The Pi Hut** + **eBay UK** with genuine smooth LEGO tank treads (`57518` + `57519`) and LEGO Technic frame parts.
 
@@ -26,28 +26,25 @@ Below is our UK shopping basket — **The Pi Hut** + **eBay UK** with genuine sm
 | **ESP32 NodeMCU WROOM-32 (30-pin)** | 1× | The robot's Bluetooth LE "spinal cord" *(free UK delivery)* | £5.49 | [eBay UK](https://www.ebay.co.uk/itm/205601892851) |
 | **TB6612FNG Dual Motor Driver (2-pack)** | 1 pack | Tiny "traffic cop" board for both Geekservos *(upgraded substitute from `diybits` for DRV8833 — includes 1 spare, free UK delivery)* | £4.49 | [eBay UK](https://www.ebay.co.uk/itm/336107821989) |
 
-## Basket 3 — eBay UK LEGO Technic Tank Frame (£20.69, Free UK delivery)
-Because standard LEGO bricks don't have Technic pin/axle holes, these **7 essential Technic packs** connect your **Red Geekservos**, **`57519` sprockets**, **3D-printed Pixel 4 helmet**, and **standard LEGO plates & roof** together cleanly (the `4274` pins with studs snap your normal LEGO plate straight onto the flat Red Geekservos, and the `59443` axle joiners + `3705` `4L` axles extend the motor shafts cleanly out to the sprockets!).
+## Basket 3 — eBay UK LEGO Technic Tank Frame & Deck (£17.67, Free UK delivery)
+Because standard LEGO bricks don't have Technic pin/axle holes, these **5 essential LEGO packs** connect your **Red Geekservos**, **`57519` sprockets**, **Pixel 4 head**, and **colourful lift-off LEGO roof** onto one sturdy **`16×16` Medium Azure LEGO plate (`91405`)** deck (the `1×16` Technic bricks form the side rails under a 1-brick spacer layer, the `59443` axle joiners + `3706` `6L` axles pass cleanly through **Hole 2** to the sprockets, and **👨 Dad** hot-glues the Red Geekservos in place *while the axles sit freely in Hole 2* for exact 0.0 mm alignment!).
 
 | Part | Part ID | Qty | Notes | Price | Verified Link |
 |---|---|---|---|---|---|
-| **Technic Brick `1×16` with Holes** | `3703` | 4× | Left & right side rails — normal LEGO studs on top, Technic holes on the side *(Light Bluish Gray, 4-pack, NEW)* | £5.75 | [eBay UK (`the_one_stop_brick_shop`)](https://www.ebay.co.uk/itm/237188660149) |
-| **Technic ½ Pin with Stud** | `4274` | 10× | Pin end clicks into the Red Geekservos' upward ear holes; LEGO stud end snaps straight into your normal LEGO plate! *(Blue, Pack of 10)* | £2.59 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/406398352063) |
-| **Technic Axle Extension Connector `2L`** | `59443` | 4× | Slides onto the Red Geekservo shaft to extend it cleanly out to the sprocket *(Brown, Pack of 4, NEW)* | £2.25 | [eBay UK (`legs11o`)](https://www.ebay.co.uk/itm/276414424881) |
-| **Technic Cross Axle `4L` (32 mm)** | `3705` | 20× | Neat shaft extensions from the `59443` joiner through the `1×16` rail to the sprocket *(Black, Pack of 20)* | £2.23 | [eBay UK (`Kat's Lego Emporium`)](https://www.ebay.co.uk/itm/326803160667) |
-| **Technic Cross Axle `6L` (48 mm)** | `3706` | 4× | Longer spinning shafts for the front idler sprockets *(Black, Pack of 4)* | £2.59 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/406589092089) |
-| **Technic Black Friction Pins** | `2780` | 20× | Clips the 3D-printed helmet & Technic beams tightly onto the frame | £2.69 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/403052142057) |
+| **LEGO Plate `16×16` (128 × 128 mm)** | `91405` | 1× | Solid main tank deck — `1×16` Technic side rails snap underneath and electronics + Pixel 4 head sit on top *(Used, Medium Azure — £4.49, free UK P&P)* | £4.49 | [eBay UK](https://www.ebay.co.uk/itm/125520492476) |
+| **Technic Brick `1×16` with Holes** | `3703` | 4× | Left & right side rails (+ 2 spares for front/rear bumpers!) — normal LEGO studs on top, Technic holes on the side *(Light Bluish Gray, 4-pack, NEW)* | £5.75 | [eBay UK (`the_one_stop_brick_shop`)](https://www.ebay.co.uk/itm/237188660149) |
+| **Technic Axle Extension Connector `2L`** | `59443` | 4× | Slides onto the Red Geekservo shaft (stays inside the rail) to join it cleanly to the `6L` axle *(Brown, Pack of 4, NEW)* | £2.25 | [eBay UK (`legs11o`)](https://www.ebay.co.uk/itm/276414424881) |
+| **Technic Cross Axle `6L` (48 mm)** | `3706` | 4× | Spinning shafts for the front idler sprockets (Hole 14) + rear motor extensions (Hole 2) *(Black, Pack of 4)* | £2.59 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/406589092089) |
 | **Technic Cross Axle Bushes** | `3713` | 10× | Wheel stoppers so sprockets stay put on the axles *(Light Bluish Grey, Pack of 10)* | £2.59 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/406413733250) |
 
 ## Optional extras (Mission 8 / nice-to-have)
 - **Small USB power bank** *(reuse one you already have!)* — keeps ESP32 power super clean & separate from motor spikes
 - **2× `TTP223` capacitive touch modules** (~£2) — extra petting spots tucked right under a flat LEGO roof tile (head already uses the Pixel 4 screen!)
-- **Future 3D-printed body upgrade** — print `tank_chassis.scad` on the Anycubic Kobra 1 later if you want a sleek one-piece tub!
 
 > ⚠️ **Safety reminders:** Always unplug power before rewiring, power IR/touch sensors from **3.3 V**, and use **4× AA** (or NiMH) batteries for motors — never bare LiPo cells.
 
 ## Things you already have 🎉
 - **Google Pixel 4** (screen + camera + mic + speaker + touchscreen + battery!)
-- **Standard LEGO bricks** (for the deck, colourful armour, and lift-off electronics roof!)
-- **Anycubic Kobra 1** + PLA filament (for the 3D-printed **Pixel 4 LEGO helmet** now, plus optional full body upgrade later!)
+- **Standard LEGO bricks & plates** (for the 1-brick undercarriage spacer, cliff-sensor legs, Pixel 4 cradle/backstop, and colourful lift-off electronics roof!)
+- **Anycubic Kobra 1** + PLA filament (for the optional 3D-printed **Pixel 4 LEGO head**!)
 - Ruler or callipers (to measure the Pixel 4 if keeping a phone case on)

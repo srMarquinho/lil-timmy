@@ -24,7 +24,7 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 | 👀 **Private On-Device Face Recognition** | Recognises enrolled family members via the front camera (100% private in browser `localStorage`), greets them by name, and answers `"Who am I?"` | [`src/robot/vision.ts`](src/robot/vision.ts) |
 | 🚗 **LEGO Tank Movement over BLE** | Wireless Bluetooth LE driving (`FWD`, `BACK`, `LEFT`, `RIGHT`, `SPIN`, `DANCE`, `STOP`) for Red 2-pin Geekservos + DRV8833 or 3-pin 360° Geekservos, plus built-in **Simulation Mode** | [`src/robot/ble.ts`](src/robot/ble.ts), [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
 | 🛑 **100 Hz Table-Edge Cliff Safety** | 3× downward 3.3 V IR sensors on the ESP32 slam the brakes within 10 ms so Lil Timmy never falls off a table | [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
-| 🖨️ **3D-Printable LEGO Parts** | OpenSCAD models for the tank chassis (+ 15-min `fit_test`), Pixel 4 helmet, ESP32/DRV8833 plate, and cliff-sensor mounts tuned for an Anycubic Kobra 1 | [`hardware/3d-models/`](hardware/3d-models/) |
+| 🖨️ **3D-Printable Pixel 4 LEGO Head** | OpenSCAD `pixel4_lego_helmet.scad` (with `12×2` LEGO-stud base, optional cat ears or antennas) tuned for an Anycubic Kobra 1 | [`hardware/3d-models/`](hardware/3d-models/) |
 
 **The best part:** Everything on the Pixel 4 (face, voices, AI brain, face recognition, doughnut standby, and simulated body controls) runs right now on your **laptop** or **Pixel 4** — no electronics or soldering needed to start!
 
@@ -243,24 +243,25 @@ Each mission ends with something that **works and is fun**. Full checklist: [doc
 | 2 | Play with voices (`EN` + `PT-BR`) & invent a custom voice | 📱 / 💻 |
 | 3 | Add a kid-safe AI brain (free Gemini key or offline buddy) | 📱 + optional key |
 | 4 | Teach it to recognise family faces (front camera) | 📱 |
-| 5 | Build the LEGO Technic tank + LEGO roof & 3D-print the Pixel 4 helmet | 🧱 LEGO treads (`57518`/`57519`) + Technic frame (~£38) + 🖨️ Kobra 1 |
+| 5 | Build the LEGO Technic tank, `16×16` deck + LEGO roof & 3D-print the Pixel 4 helmet | 🧱 LEGO treads (`57518`/`57519`) + Technic frame & `16×16` plate (~£34) + 🖨️ Kobra 1 |
 | 6 | Flash the ESP32 sketch, wire Geekservos + 3.3 V table-edge sensors | ⚡ ~£34 electronics (The Pi Hut + eBay UK) |
 | 7 | Pair Pixel 4 ↔ ESP32 over Bluetooth & give voice orders | 🤝 full robot! |
 | 8 | Optional extra body petting spots & waving LEGO arms | 🚀 upgrades |
 
 ---
 
-## 🧰 Parts (~£50.51 + ~£6 UK postage) & 3D-Printed Hardware
+## 🧰 Parts (~£68.18 + ~£6 UK postage) & 3D-Printed Hardware
 
 You already have the expensive stuff (**Google Pixel 4**, **basic LEGO bricks**, **Anycubic Kobra 1**)!
 Full verified UK shopping basket with links: [docs/parts-list.md](docs/parts-list.md) · Wiring: [docs/wiring.md](docs/wiring.md) · 3D models: [hardware/3d-models/README.md](hardware/3d-models/README.md).
 
 - **LEGO Technic `57518` smooth tank tracks (×54) + `57519` large sprockets (×4)** (£16.23 on eBay UK)
+- **LEGO Technic tank frame + `16×16` LEGO plate (`91405`) deck** (£17.67 on eBay UK, free UK delivery)
 - **ESP32 NodeMCU WROOM-32 (30-pin)** (£5.49 on eBay UK)
 - **2× Red 2-pin Geekservos + 2× TB6612FNG drivers** (£12.00 on The Pi Hut + £4.49 on eBay UK)
 - **3× `TCRT5000` IR reflective cliff sensors** so it won't fall off tables (£6.00 on The Pi Hut)
 - **4× AA battery holder with switch + mini breadboard + F/M jumper wires** (£6.30 on The Pi Hut)
-- **3D-printed OpenSCAD parts** (PLA, 0.20 mm layers, 3 walls, 20% gyroid, no supports): `tank_chassis.scad` (start with the 15-min `fit_test`, then `all` — includes 3 built-in under-chassis IR cliff-sensor bays!), `pixel4_lego_helmet.scad`, `esp32_lego_plate.scad`, and optional `cliff_sensor_lego_mount.scad` (using shared `lego.scad`)
+- **3D-printed Pixel 4 Head (optional)** (PLA, 0.20 mm layers, 3 walls, 20% gyroid, back flat on bed, no supports): [`pixel4_lego_helmet.scad`](hardware/3d-models/pixel4_lego_helmet.scad) (snaps straight onto the `16×16` plate's studs using shared `lego.scad` — or build a 100% LEGO phone cradle!)
 
 ---
 
