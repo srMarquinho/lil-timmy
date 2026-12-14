@@ -1,4 +1,4 @@
-# 🧰 Parts list (~£65.10 parts + ~£6 UK postage)
+# 🧰 Parts list (~£69.09 parts + ~£6 UK postage)
 
 Because you already have a **Google Pixel 4**, **standard LEGO bricks**, and an **Anycubic Kobra 1**,
 your Pixel 4 handles the screen, camera, mic, speaker, battery, and AI brain!
@@ -17,7 +17,7 @@ Below is our UK shopping basket — **The Pi Hut** + **eBay UK** with genuine sm
 | **Mini Breadboard (White)** | 1× | Connects power, driver & sensors without soldering | £1.50 | [The Pi Hut](https://thepihut.com/products/mini-breadboard-white) |
 | **Jumper Wires (30-pack F/M)** | 1× | Plugs ESP32, DRV8833 & sensors together | £3.50 | [The Pi Hut](https://thepihut.com/products/jumper-wires-7-8-f-m-high-quality-30-pack) |
 
-## Basket 2 — eBay UK (£26.21 + ~£2.94 UK postage) — ✅ Ordered
+## Basket 2 — eBay UK (£30.20 + ~£2.94 UK postage) — ✅ Ordered
 
 | Part | Qty | Notes | Price | Verified Link |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@ Below is our UK shopping basket — **The Pi Hut** + **eBay UK** with genuine sm
 | **LEGO Technic `57519` Large Sprocket Wheels (×4)** | 1 pack | Genuine LEGO sprocket wheels matching `57518` treads *(2 driven + 2 idler)* | £5.44 | [eBay UK](https://www.ebay.co.uk/itm/227652873495) |
 | **ESP32 NodeMCU WROOM-32 (30-pin)** | 1× | The robot's Bluetooth LE "spinal cord" *(free UK delivery)* | £5.49 | [eBay UK](https://www.ebay.co.uk/itm/205601892851) |
 | **TB6612FNG Dual Motor Driver (2-pack)** | 1 pack | Tiny "traffic cop" board for both Geekservos *(upgraded substitute from `diybits` for DRV8833 — includes 1 spare, free UK delivery)* | £4.49 | [eBay UK](https://www.ebay.co.uk/itm/336107821989) |
+| **Front Ultrasonic Wall Sensor (3.3 V–5.5 V `HC-SR04` / `RCWL-9610A`)** | 1× | Bat-style sonar so Lil Timmy brakes 15 cm before walls *(3.3 V-safe Echo logic, 4-pin `VCC/TRIG/ECHO/GND`, from `eltech-online`, free UK delivery)* | £3.99 | [eBay UK (`eltech-online`)](https://www.ebay.co.uk/itm/237033148251?var=537438712787) |
 
 ## Basket 3 — eBay UK LEGO Technic Tank Frame & Deck (£14.59, Free UK delivery) — ✅ Ordered
 Because standard LEGO bricks don't have Technic pin/axle holes, these **5 essential LEGO packs** connect your **Red Geekservos**, **`57519` sprockets**, **Pixel 4 head**, and **colourful lift-off LEGO roof** onto one sturdy **`16×16` Medium Azure LEGO plate (`91405`)** deck (the `1×16` Technic bricks form the side rails under a 1-brick spacer layer, the `59443` axle joiners + `3706` `6L` axles pass cleanly through **Hole 2** to the sprockets, and **👨 Dad** hot-glues the Red Geekservos in place *while the axles sit freely in Hole 2* for exact 0.0 mm alignment!).
@@ -38,7 +39,6 @@ Because standard LEGO bricks don't have Technic pin/axle holes, these **5 essent
 | **Technic Cross Axle Bushes** | `3713` | 10× | Wheel stoppers so sprockets stay put on the axles *(Light Bluish Grey, Pack of 10)* | £2.59 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/406413733250) |
 
 ## Optional extras (Mission 8 / nice-to-have)
-- **Front Ultrasonic Wall Sensor (`HC-SR04P` or `RCWL-1601`, 3.3 V version)** (~£3 on The Pi Hut / eBay UK) — bat-style sonar so Lil Timmy stops ~15 cm before walls, chairs, and toys *(make sure it supports **3.3 V**, not 5 V-only `HC-SR04`!)*
 - **Small USB power bank** *(reuse one you already have!)* — keeps ESP32 power super clean & separate from motor spikes
 - **2× `TTP223` capacitive touch modules** (~£2) — extra petting spots tucked right under a flat LEGO roof tile (head already uses the Pixel 4 screen!)
 
