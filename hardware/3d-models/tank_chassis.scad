@@ -18,37 +18,42 @@ include <lego.scad>;
 part = "all";
 
 // --- Tunable dimensions (mm) ---
-chassis_w   = 104.0;   // Outer width between left & right tracks (13 LEGO studs; total w/ tracks ~152 mm)
+chassis_w   = 112.0;   // Outer width between left & right tracks (14 LEGO studs; total w/ tracks ~160 mm)
 chassis_l   = 144.0;   // Outer length (18 LEGO studs — flush with front/rear of 57518 treads!)
-base_t      = 3.2;     // Floor thickness (1 LEGO plate — hovers ~9-10 mm above the table!)
+base_t      = 3.2;     // Floor thickness (1 LEGO plate — hovers ~11 mm above the table!)
 wall_t      = 6.0;     // Side wall thickness
-wall_h      = 26.0;    // Side wall height (clears 21.5 mm Geekservos + 4xAA pack)
+wall_h      = 28.0;    // Side wall height (clears 19 mm 4xAA battery box + switch + 3.2 mm roof bridge!)
 
-// Geekservo Red 2-pin body (~40 x 16 x 21.5 mm)
-gs_l        = 40.0 + FIT_TOL * 2;
-gs_w        = 16.0 + FIT_TOL * 2;
-gs_pocket_t = 2.4;     // Inner retaining rib wall thickness
+// Real Red 2-pin Geekservo (SKU 104138: 40 x 16 x 34.4 mm total, lying FLAT on its wide side!)
+// Lying on its wide side: length along Y = 40 mm, depth along X (base to flat shaft face) = ~25 mm,
+// vertical thickness along Z = 16 mm (wire-free side down on a 2 mm riser pad; wire exits UP cleanly!).
+gs_l        = 40.0 + FIT_TOL * 2;  // 40.4 mm front-to-back (ear to ear)
+gs_depth    = 26.0 + FIT_TOL * 2;  // 26.4 mm sideways depth (2x3 base to flat top face behind shaft)
+gs_h        = 16.0;                // 16.0 mm vertical thickness when lying flat on its wide side
+gs_riser_h  = 2.0;                 // 2.0 mm floor pad lifts axle to ideal cliff-sensor height (~7-8 mm)
+gs_wall_rem = 2.0;                 // Recessed side-wall thickness at motor so ~7.4 mm of white cross-axle grips sprocket!
+gs_pocket_t = 2.4;                 // Inner retaining rib wall thickness
 
-// Sprocket & tread geometry (LEGO 57518 links + 57519 sprockets)
-// Symmetric 96 mm wheelbase leaves clean 24 mm front & rear overhangs for hidden cliff sensors.
-wheelbase    = 96.0;   // 12 LEGO studs centre-to-centre (~25-26 links per side from a 54-link pack!)
-rear_axle_y  = -wheelbase / 2;   // -48 mm
-front_axle_y =  wheelbase / 2;   // +48 mm
-gs_rear_y    = rear_axle_y - 10.0; // Rear Geekservo shaft sits ~10 mm forward of rear edge
-axle_z       = base_t + 11.0; // Matches Geekservo shaft height above chassis floor (~14.2 mm)
+// Sprocket & tread geometry (LEGO 57518 links: 12.6 mm pitch + 57519 sprockets: Ø40.4 mm, 14.6 mm wide)
+// Symmetric 96 mm wheelbase fits 25 links per side snugly (50 of 54 links, 4 spares) with 24 mm overhangs.
+wheelbase    = 96.0;   // 12 LEGO studs centre-to-centre (25 links/side from a 54-link pack!)
+rear_axle_y  = -wheelbase / 2;     // -48 mm
+front_axle_y =  wheelbase / 2;     // +48 mm
+gs_rear_y    = rear_axle_y - 12.0; // Real Red Geekservo shaft sits ~12 mm from its closer ear edge
+axle_z       = base_t + gs_riser_h + gs_h / 2; // 3.2 + 2.0 + 8.0 = 13.2 mm (dead centre of sideways motor!)
 
 // Under-chassis TCRT5000 IR cliff sensor bays (3x: front-left, front-right, rear-centre)
-// Mounted face-down inside the chassis floor looking through 12 x 12 mm windows (~6-9 mm above table!)
-cliff_pcb_l = 32.0 + FIT_TOL * 2;
+// Fits BOTH Pi Hut's 35 x 10 mm PCB and generic 32 x 14 mm PCBs, looking through 12 x 12 mm windows (~7-8 mm above table!)
+cliff_pcb_l = 36.0 + FIT_TOL * 2;
 cliff_pcb_w = 15.0 + FIT_TOL * 2;
 cliff_rib_h = 4.0;
 cliff_rib_t = 2.0;
 cliff_win   = 12.0;    // Open floor window for the two IR LEDs
-cliff_fy    = 58.5;    // Front sensor Y centre (10.5 mm ahead of front axle — sees edge before tracks!)
+cliff_fy    = 60.0;    // Front sensor Y centre (12 mm ahead of front axle — also gives 67.5 mm bay for 64 mm 4xAA box!)
 cliff_ry    = -58.5;   // Rear sensor Y centre (10.5 mm behind rear axle)
 
 // Removable basic-LEGO-stud top deck (bridges over the 4xAA battery bay)
-bridge_nx   = 11;      // 11 studs wide (88 mm)
+bridge_nx   = 12;      // 12 studs wide (96 mm — drops cleanly inside 100 mm inner width!)
 bridge_ny   = 8;       // 8 studs deep (64 mm)
 bridge_w    = bridge_nx * LEGO_PITCH;
 bridge_d    = bridge_ny * LEGO_PITCH;
@@ -56,7 +61,7 @@ bridge_t    = 3.2;
 
 // Front idler axle pin (prints upright on its flat flange — zero supports!)
 idler_shaft_d = 4.65 - FIT_TOL * 0.25; // Smooth round shaft so 57519 sprocket spins freely
-idler_shaft_l = wall_t + 16.5;         // Passes through side wall + 13.6 mm sprocket hub + collar
+idler_shaft_l = wall_t + 18.5;         // Passes through 6 mm wall + 14.6 mm 57519 sprocket hub + 3.2 mm collar!
 
 module rounded_rect(w, l, r = 4) {
     offset(r = r) offset(r = -r)
@@ -85,23 +90,36 @@ module tank_chassis() {
                     cube([chassis_w - 8, wall_t, 12.0], center = true);
             }
 
-            // Inner Geekservo drop-in pocket ribs (left & right rear)
+            // Inner Geekservo drop-in pocket ribs + 2 mm riser pad (left & right rear, motor lying flat on its side!)
             for (sx = [-1, 1]) {
-                // Inner wall beside Geekservo
-                translate([
-                    sx * (chassis_w / 2 - wall_t - gs_w - gs_pocket_t / 2),
-                    gs_rear_y + gs_l / 2,
-                    base_t + 10.0
-                ])
-                    cube([gs_pocket_t, gs_l + gs_pocket_t, 20.0], center = true);
+                gs_x_outer = chassis_w / 2 - gs_wall_rem;
+                gs_x_inner = gs_x_outer - gs_depth;
 
-                // Front stop rib of Geekservo pocket
+                // 2 mm riser pad under the sideways motor so shaft hits axle_z = 13.2 mm
                 translate([
-                    sx * (chassis_w / 2 - wall_t - gs_w / 2),
-                    gs_rear_y + gs_l + gs_pocket_t / 2,
-                    base_t + 10.0
+                    sx * (gs_x_inner + gs_depth / 2),
+                    gs_rear_y + gs_l / 2,
+                    base_t + gs_riser_h / 2
                 ])
-                    cube([gs_w + gs_pocket_t, gs_pocket_t, 20.0], center = true);
+                    cube([gs_depth, gs_l, gs_riser_h], center = true);
+
+                // Inner wall beside Geekservo's 2x3 LEGO base
+                translate([
+                    sx * (gs_x_inner - gs_pocket_t / 2),
+                    gs_rear_y + gs_l / 2,
+                    base_t + gs_riser_h + gs_h / 2
+                ])
+                    cube([gs_pocket_t, gs_l + gs_pocket_t * 2, gs_h], center = true);
+
+                // Front & rear stop ribs hugging both Geekservo mounting ears
+                for (end_y = [gs_rear_y - gs_pocket_t / 2, gs_rear_y + gs_l + gs_pocket_t / 2]) {
+                    translate([
+                        sx * (gs_x_inner + gs_depth / 2),
+                        end_y,
+                        base_t + gs_riser_h + gs_h / 2
+                    ])
+                        cube([gs_depth + gs_pocket_t, gs_pocket_t, gs_h], center = true);
+                }
             }
 
             // Low retaining ribs for the 3 under-chassis TCRT5000 IR cliff sensors
@@ -120,28 +138,39 @@ module tank_chassis() {
                     cube([cliff_rib_t, cliff_pcb_w + cliff_rib_t * 2, cliff_rib_h], center = true);
             }
 
-            // Internal ledge tabs that support the removable LEGO-stud roof bridge
+            // Internal ledge tabs that support the removable LEGO-stud roof bridge (cleanly between motor & front cliff bays)
             for (sx = [-1, 1]) {
-                translate([sx * (inner_w / 2 - 2.5), 10, wall_h - bridge_t - 2.5])
+                translate([sx * (inner_w / 2 - 2.5), 15, wall_h - bridge_t - 2.5])
                     cube([5.0, bridge_d, 5.0], center = true);
             }
 
-            // Top LEGO studs on the front & rear side-wall corners for basic LEGO bricks!
+            // Top LEGO studs on the front & rear side-wall corners (exact 13-stud = 104 mm centre-to-centre grid!)
             for (sx = [-1, 1]) {
-                for (iy = [-8, -7, 7, 8]) {
-                    translate([sx * (chassis_w / 2 - wall_t / 2), iy * LEGO_PITCH, wall_h])
+                for (iy = [-8, 7, 8]) {
+                    translate([sx * 52.0, iy * LEGO_PITCH, wall_h])
                         lego_stud();
                 }
             }
         }
 
-        // Open U-slots in the rear side walls so Geekservo shafts drop straight in (no supports!)
+        // Recessed inner side-wall pocket at each Geekservo (thins wall from 6.0 -> 2.5 mm so the white shaft reaches the sprocket!)
+        for (sx = [-1, 1]) {
+            recess_d = wall_t - gs_wall_rem;
+            translate([
+                sx * (chassis_w / 2 - gs_wall_rem - recess_d / 2),
+                gs_rear_y + gs_l / 2,
+                base_t + gs_riser_h + (wall_h - base_t - gs_riser_h) / 2 + 1.0
+            ])
+                cube([recess_d + 0.2, gs_l, wall_h - base_t - gs_riser_h + 2.0], center = true);
+        }
+
+        // Open U-slots in the rear side walls so the Geekservo boss + white cross-axle drop straight in (no supports!)
         for (sx = [-1, 1]) {
             translate([sx * (chassis_w / 2 - wall_t / 2), rear_axle_y, axle_z + 8.0])
-                cube([wall_t + 2.0, 12.0, 16.0], center = true);
+                cube([wall_t + 2.0, 14.0, 16.0], center = true);
             translate([sx * (chassis_w / 2 - wall_t / 2), rear_axle_y, axle_z])
                 rotate([0, 90, 0])
-                    cylinder(h = wall_t + 2.0, d = 12.0, center = true);
+                    cylinder(h = wall_t + 2.0, d = 14.0, center = true);
         }
 
         // Front idler axle holes (left & right) at exact wheelbase ahead of Geekservo shafts
@@ -177,8 +206,8 @@ module tank_chassis() {
 
         // Zip-tie slots in the floor for Geekservos (rear left/right) and 4xAA battery box (centre)
         for (sx = [-1, 1], dy = [12, 28]) {
-            translate([sx * (chassis_w / 2 - wall_t - gs_w / 2), gs_rear_y + dy, base_t / 2])
-                cube([6.0, 3.5, base_t + 1.0], center = true);
+            translate([sx * (chassis_w / 2 - gs_wall_rem - gs_depth / 2), gs_rear_y + dy, (base_t + gs_riser_h) / 2])
+                cube([6.0, 3.5, base_t + gs_riser_h + 1.0], center = true);
         }
         for (sx = [-1, 1], y = [-12, 24]) {
             translate([sx * 24, y, base_t / 2])
@@ -192,7 +221,7 @@ module tank_chassis() {
     }
 }
 
-// --- 2. Removable Basic-LEGO-Stud Roof Bridge (11 x 8 studs) ---
+// --- 2. Removable Basic-LEGO-Stud Roof Bridge (12 x 8 studs) ---
 // Sits flush on the internal chassis ledges over the 4xAA battery bay.
 // Prints completely flat on the bed (zero supports!) and lifts off to swap AA batteries.
 module stud_bridge() {

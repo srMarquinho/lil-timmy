@@ -243,7 +243,7 @@ Each mission ends with something that **works and is fun**. Full checklist: [doc
 | 2 | Play with voices (`EN` + `PT-BR`) & invent a custom voice | 📱 / 💻 |
 | 3 | Add a kid-safe AI brain (free Gemini key or offline buddy) | 📱 + optional key |
 | 4 | Teach it to recognise family faces (front camera) | 📱 |
-| 5 | Build the LEGO tank chassis & 3D-print the Pixel 4 helmet | 🧱 LEGO `57518` treads + `57519` sprockets (~£16) + 🖨️ Kobra 1 |
+| 5 | Build the LEGO Technic tank + LEGO roof & 3D-print the Pixel 4 helmet | 🧱 LEGO treads (`57518`/`57519`) + Technic frame (~£38) + 🖨️ Kobra 1 |
 | 6 | Flash the ESP32 sketch, wire Geekservos + 3.3 V table-edge sensors | ⚡ ~£34 electronics (The Pi Hut + eBay UK) |
 | 7 | Pair Pixel 4 ↔ ESP32 over Bluetooth & give voice orders | 🤝 full robot! |
 | 8 | Optional extra body petting spots & waving LEGO arms | 🚀 upgrades |

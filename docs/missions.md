@@ -68,19 +68,16 @@ Each mission ends with something that works! Tick the boxes as you go.
 
 ---
 
-## Mission 5 — 3D-print & build the LEGO Tank 🧱🖨️
-**Goal:** Print and assemble a sturdy, stable tank body that holds the Pixel 4 in landscape mode.
+## Mission 5 — Build the LEGO Technic Tank, LEGO Roof & 3D-Printed Head 🧱🖨️
+**Goal:** Build a sturdy **100% LEGO Technic tank body** with a **colourful lift-off LEGO roof** covering the electronics, topped by a **3D-printed Pixel 4 helmet**! *(You can always upgrade to the full 3D-printed chassis later in Mission 8.)*
 
-- [ ] 🖨️ **15-minute fit test first!** Print `tank_chassis.scad` with `part = "fit_test"` on the **Anycubic Kobra 1** (0.20 mm layers, 3 walls, 20% gyroid, no supports — see [`hardware/3d-models/README.md`](../hardware/3d-models/README.md)) and test a real LEGO brick & `57519` sprocket. Tweak `FIT_TOL` in `lego.scad` by `0.05 mm` if needed!
-- [ ] 🖨️ Measure the Pixel 4 (with or without case!), check `case_extra` in `pixel4_lego_helmet.scad`, and print the full set on the **Anycubic Kobra 1**:
-  - `tank_chassis.scad` (`part = "all"`) ×1 — main tank tub (with built-in under-chassis IR cliff-sensor bays!) + removable 11×8 LEGO-stud roof + 2× front idler pins & collars
-  - `pixel4_lego_helmet.scad` ×1 (choose `ears = "cat"`, `"antennas"`, or `"none"`!)
-  - `esp32_lego_plate.scad` ×1
-  - *(Optional)* `cliff_sensor_lego_mount.scad` ×3 if you prefer sticking-out front/rear bumper arms instead of the hidden under-chassis bays
-- [ ] 🧒 Drop the **2× Red Geekservos** into the rear chassis pockets, attach the **4× `57519` sprockets** + **`57518` tank treads**, and snap on the removable LEGO-stud roof!
-- [ ] 🤝 Tuck the **3× `TCRT5000` IR cliff sensors** face-down into the built-in front-left, front-right, and rear-centre floor bays underneath the chassis (so their LEDs look straight down through the floor windows, ~6–9 mm above the table)
+- [ ] 🧒 Build the **LEGO Technic tank frame** using the `1×16` Technic bricks (`3703`), `1×4` cross-braces (`3701`), black pins (`2780`), `6L` cross axles (`3706`), and bushes (`3713`) — clip in the **2× Red Geekservos**, slide on the **4× `57519` sprockets**, and wrap the **`57518` tank treads**!
+- [ ] 🖨️ Measure the Pixel 4 (with or without case!), check `case_extra` and pick `ears = "cat"`, `"antennas"`, or `"none"` in [`pixel4_lego_helmet.scad`](../hardware/3d-models/pixel4_lego_helmet.scad), then print the helmet on the **Anycubic Kobra 1** (0.20 mm layers, 3 walls, 20% gyroid, back flat on the bed, no supports).
+- [ ] 🧒 Snap the **3D-printed Pixel 4 helmet** onto the front of the LEGO Technic frame with black Technic pins (`2780`).
+- [ ] 🧒 Build the **colourful lift-off LEGO roof** over the back deck (using your standard LEGO bricks, plates & tiles) to neatly hide the mini breadboard, ESP32, jumper wires, and 4× AA battery pack — leaving a small back slot for the USB cable!
+- [ ] 🤝 Attach the **3× `TCRT5000` IR cliff sensors** face-down on the front `1×9` Technic arms (`40490`) and rear cross-bar using cable ties so their IR LEDs point straight down **5–10 mm** above the table.
 
-**Done when:** the Pixel 4 sits snugly sideways in its LEGO helmet on top of the tank chassis!
+**Done when:** the Pixel 4 sits snugly sideways in its 3D-printed helmet on top of the LEGO tank, and the colourful LEGO roof lifts off cleanly to reach the electronics!
 
 ---
 
@@ -111,7 +108,8 @@ Each mission ends with something that works! Tick the boxes as you go.
 ## Mission 8 — Extra body petting & Upgrades 🚀
 Pick whatever sounds most fun next:
 
-- [ ] 👨 Wire 2× TTP223 touch sensors (3.3 V) to the LEGO back/side (`GPIO 26` & `27`) for extra petting spots
+- [ ] 👨 Wire 2× TTP223 touch sensors (3.3 V) tucked right under a flat tile on the LEGO roof (`GPIO 26` & `27`) for secret petting spots!
+- [ ] 🖨️ **Full 3D-Printed Chassis Upgrade:** Print [`tank_chassis.scad`](../hardware/3d-models/tank_chassis.scad) (`fit_test` first, then `all`) on the Anycubic Kobra 1 whenever you want a sleek one-piece 3D-printed tub!
 - [ ] 🤝 Add a **Grey 270° Geekservo** on an unused GPIO pin for waving LEGO Technic arms!
 - [ ] 🧒 Invent a brand-new bilingual voice trick in `src/robot/commands.ts` + `src/robot/i18n.ts`
 - [ ] 🧒 Teach the robot a "Simon Says" / "O Mestre Mandou" game
