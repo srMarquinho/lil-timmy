@@ -611,6 +611,47 @@ describe("useRobotStore (Zustand shared store)", () => {
     }
   });
 
+  it("syncs SpeechRecognition language when switching EN/PT via settings or toggleLanguage", async () => {
+    const instances: { lang: string; stop: ReturnType<typeof vi.fn> }[] = [];
+    class MockSpeechRecognition {
+      continuous = false;
+      interimResults = false;
+      lang = "";
+      onresult = null;
+      onerror = null;
+      onend = null;
+      start = vi.fn();
+      stop = vi.fn();
+
+      constructor() {
+        instances.push(this);
+      }
+    }
+
+    const prevWindow = globalThis.window;
+    Object.defineProperty(globalThis, "window", {
+      value: { webkitSpeechRecognition: MockSpeechRecognition },
+      configurable: true,
+    });
+
+    try {
+      vi.resetModules();
+      const mod = await import("../useRobotStore.ts");
+      expect(instances[0]?.lang).toBe("en-GB");
+
+      mod.useRobotStore.getState().changeLanguage("pt");
+      expect(instances[0]?.lang).toBe("pt-BR");
+
+      mod.useRobotStore.getState().toggleLanguage();
+      expect(instances[0]?.lang).toBe("en-GB");
+    } finally {
+      Object.defineProperty(globalThis, "window", {
+        value: prevWindow,
+        configurable: true,
+      });
+    }
+  });
+
   it("enters quiet standby mode after 2.5 minutes without interaction and wakes on interaction", () => {
     vi.useFakeTimers();
 

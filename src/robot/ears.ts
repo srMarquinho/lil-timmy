@@ -36,9 +36,76 @@ function stripDiacriticsWithMap(text: string): { normalized: string; indexMap: n
   return { normalized, indexMap };
 }
 
-// Checks whether a spoken transcript includes "Hey {robotName}" (or PT-BR
-// equivalents "Ei {robotName}" / "Oi {robotName}") and returns whatever
-// command or question follows it.
+// Common speech-to-text spellings for short words in robot names (e.g. "Lil" -> "little").
+const WAKE_TOKEN_ALIASES: Record<string, readonly string[]> = {
+  lil: ["lil", "little", "lill", "lio"],
+  little: ["little", "lil", "lill"],
+  robo: ["robo", "robot"],
+  robot: ["robot", "robo"],
+};
+
+// Short prefixes that can be dropped when calling a multi-word robot name
+// (so "Hey Timmy" also wakes "Lil Timmy").
+const OPTIONAL_NAME_PREFIXES = new Set([
+  "lil",
+  "little",
+  "mr",
+  "ms",
+  "dr",
+  "dj",
+  "mc",
+  "sir",
+  "mini",
+  "tiny",
+  "baby",
+  "robot",
+  "robo",
+]);
+
+const WAKE_GREETING_PATTERN = "(?:hey|hay|hi|hello|ok|okay|ei|oi|ola|e\\s+ai)";
+
+function buildTokenPattern(token: string): string {
+  const lower = token.toLowerCase();
+  const aliases = WAKE_TOKEN_ALIASES[lower];
+  if (aliases) {
+    return `(?:${aliases.map((a) => `${escapeRegex(a)}'?`).join("|")})`;
+  }
+  return escapeRegex(token);
+}
+
+function collapseDoubles(word: string): string {
+  return word.toLowerCase().replace(/(.)\1+/g, "$1");
+}
+
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  const curr = new Array<number>(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i += 1) {
+    curr[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= b.length; j += 1) prev[j] = curr[j];
+  }
+  return prev[b.length];
+}
+
+function isCloseNameMatch(heard: string, target: string): boolean {
+  const cleanHeard = collapseDoubles(heard.replace(/[^\p{L}\p{N}]/gu, ""));
+  const cleanTarget = collapseDoubles(target.replace(/[^\p{L}\p{N}]/gu, ""));
+  if (!cleanHeard || !cleanTarget) return false;
+  if (cleanHeard === cleanTarget) return true;
+  if (cleanTarget.length < 4) return false;
+  return levenshtein(cleanHeard, cleanTarget) <= 1;
+}
+
+// Checks whether a spoken transcript includes "Hey {robotName}" (or EN/PT-BR
+// equivalents like "Hi / OK / Ei / Oi / Olá / E aí {robotName}"), forgiving
+// common speech-to-text quirks like "little Timmy" or "Lil Timi".
 export function extractWakeCommand(rawText: string, robotName: string): WakeWordMatch {
   const trimmed = rawText.trim();
   const cleanName = robotName.trim() || "Lil Timmy";
@@ -49,27 +116,71 @@ export function extractWakeCommand(rawText: string, robotName: string): WakeWord
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .split(/\s+/)
-    .filter(Boolean)
-    .map(escapeRegex);
+    .filter(Boolean);
 
   if (nameTokens.length === 0) return { matched: false, command: "" };
 
-  const namePattern = nameTokens.join("[\\s'.-]+");
+  const hasOptionalPrefix =
+    nameTokens.length >= 2 && OPTIONAL_NAME_PREFIXES.has(nameTokens[0].toLowerCase());
+  const tokenPatterns = nameTokens.map(buildTokenPattern);
+  const namePattern = hasOptionalPrefix
+    ? `(?:${tokenPatterns[0]}[\\s'.-]*)?${tokenPatterns.slice(1).join("[\\s'.-]*")}`
+    : tokenPatterns.join("[\\s'.-]*");
+
   const wakeRe = new RegExp(
-    `(?:^|[^\\p{L}\\p{N}])(?:hey|hay|ei|oi)\\s*[,.!?;:—–-]*\\s*${namePattern}(?=$|[^\\p{L}\\p{N}])`,
+    `(?:^|[^\\p{L}\\p{N}])${WAKE_GREETING_PATTERN}\\s*[,.!?;:—–-]*\\s*${namePattern}(?=$|[^\\p{L}\\p{N}])`,
     "iu"
   );
 
   const match = wakeRe.exec(normalized);
-  if (!match) return { matched: false, command: "" };
+  if (match) {
+    const origEnd = indexMap[match.index + match[0].length] ?? trimmed.length;
+    const afterWake = trimmed
+      .slice(origEnd)
+      .replace(/^[\s,.!?;:—–-]+/, "")
+      .trim();
+    return { matched: true, command: afterWake };
+  }
 
-  const origEnd = indexMap[match.index + match[0].length] ?? trimmed.length;
-  const afterWake = trimmed
-    .slice(origEnd)
-    .replace(/^[\s,.!?;:—–-]+/, "")
-    .trim();
+  // Fallback: if a wake greeting was spoken, allow a 1-letter phonetic slip on the robot's name
+  // (e.g. "Hey Lil Timi" for "Lil Timmy") without matching unrelated names like "Hey Buddy".
+  const greetingRe = new RegExp(
+    `(?:^|[^\\p{L}\\p{N}])${WAKE_GREETING_PATTERN}(?=$|[^\\p{L}\\p{N}])`,
+    "giu"
+  );
+  const targetVariants = [nameTokens.join("")];
+  if (hasOptionalPrefix) {
+    targetVariants.push(nameTokens.slice(1).join(""));
+  }
 
-  return { matched: true, command: afterWake };
+  for (const greet of normalized.matchAll(greetingRe)) {
+    const afterGreetIdx = (greet.index ?? 0) + greet[0].length;
+    const rest = normalized.slice(afterGreetIdx);
+    const words = [...rest.matchAll(/[\p{L}\p{N}']+/gu)];
+    const candidateCounts = hasOptionalPrefix
+      ? [nameTokens.length, nameTokens.length - 1]
+      : [nameTokens.length];
+
+    for (const count of candidateCounts) {
+      if (count <= 0 || words.length < count) continue;
+      const lastWord = words[count - 1];
+      const sliceEnd = afterGreetIdx + (lastWord.index ?? 0) + lastWord[0].length;
+      const candidateText = words
+        .slice(0, count)
+        .map((w) => w[0])
+        .join("");
+      if (targetVariants.some((target) => isCloseNameMatch(candidateText, target))) {
+        const origEnd = indexMap[sliceEnd] ?? trimmed.length;
+        const afterWake = trimmed
+          .slice(origEnd)
+          .replace(/^[\s,.!?;:—–-]+/, "")
+          .trim();
+        return { matched: true, command: afterWake };
+      }
+    }
+  }
+
+  return { matched: false, command: "" };
 }
 
 interface SpeechRecognitionResultItem {

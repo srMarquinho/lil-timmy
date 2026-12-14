@@ -223,6 +223,48 @@ describe("extractWakeCommand (Hey {robotName} wake word)", () => {
     });
   });
 
+  it("matches common speech-to-text variations of 'Hey, Lil Timmy' in EN and PT-BR", () => {
+    // Google Speech Recognition often expands "Lil" to "little", merges words, or drops "Lil"
+    expect(extractWakeCommand("Hey little Timmy, tell me a joke", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "tell me a joke",
+    });
+    expect(extractWakeCommand("Hey Lil' Timmy, dance", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "dance",
+    });
+    expect(extractWakeCommand("Hey Liltimmy, spin around", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "spin around",
+    });
+    expect(extractWakeCommand("Hey Timmy, jump", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "jump",
+    });
+    // Common greeting wake words and slight phonetic mishearings
+    expect(extractWakeCommand("Hi Lil Timmy, tell me a joke", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "tell me a joke",
+    });
+    expect(extractWakeCommand("OK Lil Timmy", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "",
+    });
+    expect(extractWakeCommand("Hey Lil Timi, dance", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "dance",
+    });
+    // Brazilian Portuguese greetings
+    expect(extractWakeCommand("E aí Lil Timmy, conta uma piada", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "conta uma piada",
+    });
+    expect(extractWakeCommand("Olá Little Timmy!", "Lil Timmy")).toEqual({
+      matched: true,
+      command: "",
+    });
+  });
+
   it("ignores background speech that does not address the robot with the wake phrase", () => {
     expect(extractWakeCommand("tell me a joke", "Naruto")).toEqual({
       matched: false,
@@ -233,6 +275,10 @@ describe("extractWakeCommand (Hey {robotName} wake word)", () => {
       command: "",
     });
     expect(extractWakeCommand("Hey Buddy, pass the salt", "Naruto")).toEqual({
+      matched: false,
+      command: "",
+    });
+    expect(extractWakeCommand("Hey Buddy, pass the salt", "Lil Timmy")).toEqual({
       matched: false,
       command: "",
     });
