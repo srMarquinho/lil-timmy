@@ -43,6 +43,17 @@ export function ShieldAlertIcon(props: IconProps) {
   );
 }
 
+export function SonarIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <line x1="19" y1="4" x2="19" y2="20" />
+      <path d="M14 7.5a6.5 6.5 0 0 1 0 9" />
+      <path d="M10 10a3 3 0 0 1 0 4" />
+      <circle cx="5.5" cy="12" r="1.5" />
+    </IconBase>
+  );
+}
+
 export function SettingsIcon(props: IconProps) {
   return (
     <IconBase {...props}>

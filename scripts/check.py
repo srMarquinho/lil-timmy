@@ -114,6 +114,7 @@ def check_ble_parity_and_ino() -> None:
         assert ts_val == ino_val, f"Mismatch for {key}: TS={ts_val} vs INO={ino_val}"
 
     assert "CLIFF_ACTIVE_HIGH" in ino, "Missing CLIFF_ACTIVE_HIGH safety toggle in .ino"
+    assert "WALL_STOP_CM" in ino, "Missing WALL_STOP_CM bump-prevention threshold in .ino"
     assert ino.count("{") == ino.count("}"), "Unbalanced curly braces in robot_body.ino!"
     print("OK  BLE UUID parity & ESP32 Arduino sketch brace check passed")
 

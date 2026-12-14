@@ -6,6 +6,7 @@ export type RobotCommand =
   | { action: "help"; arg: "" }
   | { action: "who_am_i"; arg: "" }
   | { action: "sim_cliff"; arg: "" }
+  | { action: "sim_bump"; arg: "" }
   | { action: "list_voices"; arg: "" }
   | { action: "voice"; arg: string }
   | { action: "face"; arg: Expression }

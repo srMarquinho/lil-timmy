@@ -9,6 +9,8 @@ describe("Bilingual command parser (EN + PT-BR)", () => {
     expect(parseCommand("make an annoyed face")).toEqual({ action: "face", arg: "annoyed" });
     expect(parseCommand("use your chipmunk voice")).toEqual({ action: "voice", arg: "chipmunk" });
     expect(parseCommand("table edge")).toEqual({ action: "sim_cliff", arg: "" });
+    expect(parseCommand("test wall")).toEqual({ action: "sim_bump", arg: "" });
+    expect(parseCommand("wall bump")).toEqual({ action: "sim_bump", arg: "" });
     expect(parseCommand("fala português")).toEqual({ action: "lang", arg: "pt" });
   });
 
@@ -19,6 +21,8 @@ describe("Bilingual command parser (EN + PT-BR)", () => {
     expect(parseCommand("cara de irritado")).toEqual({ action: "face", arg: "annoyed" });
     expect(parseCommand("voz de esquilo")).toEqual({ action: "voice", arg: "chipmunk" });
     expect(parseCommand("beira da mesa")).toEqual({ action: "sim_cliff", arg: "" });
+    expect(parseCommand("testar parede")).toEqual({ action: "sim_bump", arg: "" });
+    expect(parseCommand("obstáculo")).toEqual({ action: "sim_bump", arg: "" });
     expect(parseCommand("fala inglês")).toEqual({ action: "lang", arg: "en" });
   });
 

@@ -23,7 +23,7 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 | 🧠 **Kid-Safe Streaming AI + Offline Buddy** | Streams short, child-safe Gemini replies sentence-by-sentence, remembers recent chat, and falls back to built-in bilingual jokes, science facts & maths | [`src/robot/brain.ts`](src/robot/brain.ts) |
 | 👀 **Private On-Device Face Recognition** | Recognises enrolled family members via the front camera (100% private in browser `localStorage`), greets them by name, and answers `"Who am I?"` | [`src/robot/vision.ts`](src/robot/vision.ts) |
 | 🚗 **LEGO Tank Movement over BLE** | Wireless Bluetooth LE driving (`FWD`, `BACK`, `LEFT`, `RIGHT`, `SPIN`, `DANCE`, `STOP`) for Red 2-pin Geekservos + DRV8833 or 3-pin 360° Geekservos, plus built-in **Simulation Mode** | [`src/robot/ble.ts`](src/robot/ble.ts), [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
-| 🛑 **100 Hz Table-Edge Cliff Safety** | 3× downward 3.3 V IR sensors on the ESP32 slam the brakes within 10 ms so Lil Timmy never falls off a table | [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
+| 🛑 **100 Hz Table-Edge & Wall-Bump Safety** | 3× downward 3.3 V IR cliff sensors stop Lil Timmy within 10 ms at table edges, plus a front 3.3 V ultrasonic sonar (`HC-SR04P` / `RCWL-1601`) brakes 15 cm before walls | [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
 | 🖨️ **3D-Printable Pixel 4 LEGO Head** | OpenSCAD `pixel4_lego_helmet.scad` (with `12×2` LEGO-stud base, optional cat ears or antennas) tuned for an Anycubic Kobra 1 | [`hardware/3d-models/`](hardware/3d-models/) |
 
 **The best part:** Everything on the Pixel 4 (face, voices, AI brain, face recognition, doughnut standby, and simulated body controls) runs right now on your **laptop** or **Pixel 4** — no electronics or soldering needed to start!
@@ -120,16 +120,18 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 | **100 Expressions** | `"surprised face"`, `"make a pirate face"`, `"ninja"`, `"dragon"` | `"cara de surpreso"`, `"rosto de pirata"`, `"ninja"`, `"dragão"` |
 | **Face Recognition** | `"who am I?"`, `"do you know me?"` | `"quem sou eu?"`, `"você me conhece?"` |
 | **Table-Edge Test** | `"table edge"`, `"test cliff"` | `"beira da mesa"`, `"testar queda"` |
+| **Wall-Bump Test** | `"test wall"`, `"wall bump"`, `"obstacle"` | `"testar parede"`, `"obstáculo"` |
 | **Help** | `"help"`, `"what can you do?"` | `"ajuda"`, `"o que você sabe fazer?"` |
 
-### 9. 🚗 LEGO Tank Body, Bluetooth LE & 100 Hz Table-Edge Safety
+### 9. 🚗 LEGO Tank Body, Bluetooth LE, Cliff & Wall-Bump Safety
 - **Zero-wire Bluetooth LE (`HomemadeRobot`):** Pairs the Pixel 4 Chrome app with the ESP32 body using matching GATT Service/Characteristic UUIDs ([`src/robot/ble.ts`](src/robot/ble.ts) ↔ [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino)).
 - **Three Geekservo Motor Modes:**
   - `MOTOR_MODE_TB6612` *(default)* — 2× Red 2-pin Geekservos + TB6612FNG dual motor driver
   - `MOTOR_MODE_DRV8833` — 2× Red 2-pin Geekservos + DRV8833 motor driver
   - `MOTOR_MODE_SERVO360` — 2× 3-pin 360° continuous Geekservos
 - **100 Hz Cliff-Edge Reflex:** 3× downward 3.3 V IR sensors (front-left, front-right, back) are polled every **10 ms** inside a non-blocking state machine. The instant a sensor sees thin air over a table edge, the ESP32 slams the brakes and sends `CLIFF:<side>` to the Pixel 4 so Lil Timmy reacts!
-- **Simulation Mode:** When no ESP32 is connected, every movement, virtual joystick hold, and table-edge test works right in the browser on any laptop or phone.
+- **20 Hz Front Ultrasonic Wall-Bump Prevention:** An optional front-facing 3.3 V ultrasonic sensor (`HC-SR04P` / `RCWL-1601` on `GPIO 13` & `14`) checks for walls and obstacles ahead. If anything is closer than **15 cm** (`WALL_STOP_CM`), the ESP32 slams the brakes, gently backs up and turns away (still polling the cliff sensors every 10 ms!), and sends `BUMP:front:<cm>` to the Pixel 4 so Lil Timmy pulls a `dizzy` face and reacts in EN or PT-BR.
+- **Simulation Mode:** When no ESP32 is connected, every movement, virtual joystick hold, table-edge test, and wall-bump test works right in the browser on any laptop or phone.
 
 ### 10. 🎮 Child Controls (Gaming Remote) vs ⚙️ Dad / Setup Controls (Settings)
 Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (play, driving, faces & voices) and **👨 Dad / Setup Controls** (hardware, profile, family face enrolment, brain & voice):
@@ -142,7 +144,7 @@ Every control in Lil Timmy is cleanly separated into **🧒 Child Controls** (pl
     - **Faces modal:** **Random** (picks a random face style, vibrant eye colour, and expression) and **Reset** (returns face style, eye colour, and expression to defaults) buttons in the header, live **7 Face Style snapshot cards** (showing a real preview of each face in your chosen eye colour) + **Eye Colour** picker, and a scrollable grid of all **100 expressions**.
     - **Voices modal:** **Random** and **Reset** (back to `normal` voice) buttons in the header and a scrollable grid of all **22 character voices**.
 - **👨 ⚙️ Settings Sheet** (top-right gear button, press **Escape** or **✕** to close): Full-screen bilingual setup sheet organised into **5 landscape-friendly tabs**:
-  - **Hardware** *(default)*: Two-column view with **Body, Mic, Camera & Safety** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, **Camera On/Off**, and **Test Edge** cliff-sensor simulation) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
+  - **Hardware** *(default)*: Two-column view with **Body, Mic, Camera & Safety** (**Connect/Disconnect Body** over Bluetooth LE, **Mic On/Off**, **Camera On/Off**, **Test Edge** cliff-sensor simulation, and **Test Wall** ultrasonic wall-bump simulation) beside **Screen & Battery** (**Keep Screen Awake** inactivity timeout picker: `Off`, `5 min`, `15 min`, `30 min` default, `1 hour`, `2 hours`, or `Always on`).
   - **Profile:** Robot Name, Owner Name, and an `English` / `Português (BR)` segmented language switcher.
   - **Familiar Faces:** Private on-device **Familiar Face Recognition** — live camera preview + Start/Stop Camera on the left, and face enrolment + saved faces list on the right.
   - **Brain**: Two-column view with **AI Brain (Gemini)** (private Gemini API Key stored only in `localStorage`, **Test Key**, **Use AI Brain (Gemini)** toggle, live Brain status, and Retry AI Brain) beside **Offline Brain** (clear **Active** / **Standby** badge, offline abilities summary, and **Test Offline Brain** button).
@@ -165,11 +167,13 @@ flowchart LR
     subgraph Body["🧱 LEGO Tank Chassis + ESP32"]
         ESP["⚡ ESP32 (~£5)"]
         Cliff["🛑 3x IR Table-Edge Sensors (100 Hz)"]
+        Wall["🦇 Front Ultrasonic Wall Sensor (3.3V)"]
         Motors["🚗 2x Geekservos + Tank Treads"]
         BodyTouch["🫶 Optional TTP223 Body Touch Spots"]
     end
     Head <-- "Bluetooth LE (zero wires!)" --> ESP
     Cliff -- "10 ms reflex brake!" --> ESP
+    Wall -- "15 cm wall brake!" --> ESP
     ESP --> Motors
     BodyTouch --> ESP
 ```
@@ -183,6 +187,7 @@ flowchart LR
   - **`1`** — Pet forehead · **`2`** — Left cheek · **`3`** — Right cheek · **`4`** — Back touch sensor
   - **`5`** — Gentle stroke · **`6`** — Double-tap (annoyed)
   - **`E`** — Test table-edge safety (`CLIFF` simulation)
+  - **`W`** — Test wall-bump safety (`BUMP` simulation)
   - **`L`** — Switch language (`EN` ↔ `PT-BR`)
 - **Talk hands-free:** Say `"Hey Lil Timmy ..."` / `"Ei Lil Timmy ..."` (or tap the Mic toggle in the **`🎮` Remote Control**).
 - **Drive & play:** Tap **`🎮`** in the top-right corner for the see-through Gaming Remote (virtual hold-to-drive joystick, Dance, Joke, 100 faces, 22 voices, Bluetooth pairing & table-edge test).

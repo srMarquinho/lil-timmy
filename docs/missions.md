@@ -106,9 +106,10 @@ Each mission ends with something that works! Tick the boxes as you go.
 
 ---
 
-## Mission 8 — Extra body petting & Upgrades 🚀
+## Mission 8 — Wall-Bump Sonar, Extra Petting & Upgrades 🚀
 Pick whatever sounds most fun next:
 
+- [ ] 🤝 Add a **3.3 V ultrasonic wall sensor (`HC-SR04P` / `RCWL-1601`)** on the front (`GPIO 13` / `14`, see [wiring.md](wiring.md)) so Lil Timmy brakes **15 cm** before walls, backs up, and turns away! Test it first in the browser with **`Test Wall`** (or press **`W`**).
 - [ ] 👨 Wire 2× TTP223 touch sensors (3.3 V) tucked right under a flat tile on the LEGO roof (`GPIO 26` & `27`) for secret petting spots!
 - [ ] 🤝 Add a **Grey 270° Geekservo** on an unused GPIO pin for waving LEGO Technic arms!
 - [ ] 🧒 Invent a brand-new bilingual voice trick in `src/robot/commands.ts` + `src/robot/i18n.ts`

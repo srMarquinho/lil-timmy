@@ -41,6 +41,7 @@ export const STRINGS = {
     greetFace: (person: string) => `Hey ${person}! Great to see you!`,
     help: "Try: go forward, dance, spin, make a surprised face, use your chipmunk voice, table edge, fala português, or ask me anything!",
     edgeClear: "All clear — no table edge spotted!",
+    wallClear: "All clear — no wall ahead!",
   },
   pt: {
     placeholder: "Pergunte qualquer coisa ou dê uma ordem...",
@@ -79,6 +80,7 @@ export const STRINGS = {
     greetFace: (person: string) => `E aí, ${person}! Que legal te ver!`,
     help: "Tenta dizer: vai pra frente, dança, gira, cara de surpreso, voz de esquilo, beira da mesa, speak English, ou me faz uma pergunta!",
     edgeClear: "Tudo limpo — nenhuma beira de mesa por aqui!",
+    wallClear: "Caminho livre — nenhuma parede na frente!",
   },
 } as const;
 

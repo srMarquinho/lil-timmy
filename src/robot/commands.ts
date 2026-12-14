@@ -205,6 +205,23 @@ export function parseCommand(
     return { action: "sim_cliff", arg: "" };
   }
 
+  // Front wall / bump prevention simulation test
+  if (
+    low.includes("test wall") ||
+    low.includes("wall bump") ||
+    low.includes("test bump") ||
+    low.includes("bump test") ||
+    low.includes("testar parede") ||
+    low.includes("teste de parede") ||
+    low.includes("testar obstaculo") ||
+    low === "wall" ||
+    low === "obstacle" ||
+    low === "parede" ||
+    low === "obstaculo"
+  ) {
+    return { action: "sim_bump", arg: "" };
+  }
+
   // Stop immediately
   if (/^(stop|freeze|halt|brake|para|pare|parar|freia|chega)$/.test(low)) {
     return { action: "stop", arg: "" };

@@ -54,12 +54,14 @@ interface BleDeviceLike {
 
 export interface BLEBodyCallbacks {
   onCliff?: (side: string) => void;
+  onBump?: (side: string, distanceCm?: number) => void;
   onTouch?: (spot: TouchSpot) => void;
   onStatusChange?: (connected: boolean) => void;
 }
 
 export class BLEBody {
   private onCliff?: (side: string) => void;
+  private onBump?: (side: string, distanceCm?: number) => void;
   private onTouch?: (spot: TouchSpot) => void;
   private onStatusChange?: (connected: boolean) => void;
 
@@ -70,9 +72,13 @@ export class BLEBody {
 
   private simCliffSide: string | null = null;
   private simCliffUntil = 0;
+  private simBumpSide: string | null = null;
+  private simBumpDistCm: number | undefined = undefined;
+  private simBumpUntil = 0;
 
   constructor(callbacks: BLEBodyCallbacks = {}) {
     this.onCliff = callbacks.onCliff;
+    this.onBump = callbacks.onBump;
     this.onTouch = callbacks.onTouch;
     this.onStatusChange = callbacks.onStatusChange;
   }
@@ -95,6 +101,27 @@ export class BLEBody {
     if (!this.simCliffSide) return false;
     if (Date.now() > this.simCliffUntil) {
       this.clearSimCliff();
+      return false;
+    }
+    return true;
+  }
+
+  triggerSimBump(side = "front", distanceCm = 12, durationMs = 2000): void {
+    this.simBumpSide = side;
+    this.simBumpDistCm = distanceCm;
+    this.simBumpUntil = Date.now() + durationMs;
+  }
+
+  clearSimBump(): void {
+    this.simBumpSide = null;
+    this.simBumpDistCm = undefined;
+    this.simBumpUntil = 0;
+  }
+
+  isSimBumpActive(): boolean {
+    if (!this.simBumpSide) return false;
+    if (Date.now() > this.simBumpUntil) {
+      this.clearSimBump();
       return false;
     }
     return true;
@@ -164,6 +191,12 @@ export class BLEBody {
     if (msg.startsWith("CLIFF:")) {
       const side = msg.slice(6) || "front_both";
       this.onCliff?.(side);
+    } else if (msg.startsWith("BUMP:")) {
+      const parts = msg.slice(5).split(":");
+      const side = parts[0] || "front";
+      const parsed = parts[1] ? Number.parseInt(parts[1], 10) : Number.NaN;
+      const distanceCm = Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+      this.onBump?.(side, distanceCm);
     } else if (msg.startsWith("TOUCH:")) {
       const raw = msg.slice(6) || "back";
       const spot: TouchSpot = raw === "side" ? "side" : "back";
@@ -171,7 +204,7 @@ export class BLEBody {
     }
   }
 
-  async sendCommand(cmd: BleMoveCommand | string): Promise<"ok" | "cliff"> {
+  async sendCommand(cmd: BleMoveCommand | string): Promise<"ok" | "cliff" | "bump"> {
     const clean = String(cmd || "").toUpperCase().trim();
     if (!clean) return "ok";
 
@@ -186,6 +219,13 @@ export class BLEBody {
       this.clearSimCliff();
       this.onCliff?.(side);
       return "cliff";
+    }
+    if (clean === "FWD" && this.isSimBumpActive()) {
+      const side = this.simBumpSide ?? "front";
+      const distanceCm = this.simBumpDistCm;
+      this.clearSimBump();
+      this.onBump?.(side, distanceCm);
+      return "bump";
     }
     return "ok";
   }

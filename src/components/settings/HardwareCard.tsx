@@ -6,6 +6,7 @@ import {
   MicOffIcon,
   ShieldAlertIcon,
   SlidersIcon,
+  SonarIcon,
 } from "../icons/index.tsx";
 import { usePresenter } from "./HardwareCard.presenter.ts";
 
@@ -22,6 +23,7 @@ export function HardwareCard() {
     onToggleMic,
     onToggleCamera,
     onSimEdge,
+    onSimBump,
   } = usePresenter();
 
   return (
@@ -69,6 +71,15 @@ export function HardwareCard() {
         >
           <ShieldAlertIcon size={16} />
           <span>{labels.testEdge}</span>
+        </button>
+        <button
+          className="btn-hud"
+          type="button"
+          title={labels.testWallTitle}
+          onClick={onSimBump}
+        >
+          <SonarIcon size={16} />
+          <span>{labels.testWall}</span>
         </button>
       </div>
     </section>

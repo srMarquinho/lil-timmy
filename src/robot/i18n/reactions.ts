@@ -1,4 +1,4 @@
-// Bilingual petting, table-edge cliff, and wake-word reactions (EN + PT-BR).
+// Bilingual petting, table-edge cliff, wall-bump, and wake-word reactions (EN + PT-BR).
 
 import type { Expression, Language, TouchSpot } from "../../types.ts";
 
@@ -68,6 +68,19 @@ export const CLIFF_REACTIONS: Record<Language, readonly string[]> = {
     "Eita! É a beira da mesa! Ainda bem que meus sensores frearam a tempo!",
     "Ufa! Abismo da mesa bem na frente! Dando ré com segurança!",
     "Opa, essa foi por pouco! Quase pulei da mesa! Ainda bem que os freios funcionaram!",
+  ],
+};
+
+export const BUMP_REACTIONS: Record<Language, readonly string[]> = {
+  en: [
+    "Whoa! Wall right ahead! Good thing my sonar stopped me before a bonk!",
+    "Beep-boop! Obstacle spotted! Backing up and turning around safely!",
+    "Close call! Almost gave that wall a LEGO high-five! Brakes to the rescue!",
+  ],
+  pt: [
+    "Opa! Parede bem na frente! Ainda bem que meu sonar freou antes da batida!",
+    "Bip-bop! Obstáculo na área! Dando ré e virando com segurança!",
+    "Essa foi por pouco! Quase dei uma cabeçada na parede! Ainda bem que os freios funcionaram!",
   ],
 };
 

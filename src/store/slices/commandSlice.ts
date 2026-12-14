@@ -21,7 +21,7 @@ const MOVE_TO_BLE: Record<
 
 export type CommandSlice = Pick<
   RobotStoreState,
-  "runCommand" | "quickChip" | "selectExpression" | "simEdge"
+  "runCommand" | "quickChip" | "selectExpression" | "simEdge" | "simBump"
 >;
 
 export function createCommandSlice(
@@ -67,6 +67,13 @@ export function createCommandSlice(
         return;
       }
 
+      if (cmd.action === "sim_bump") {
+        ble.triggerSimBump("front", 12, 2000);
+        const res = await ble.sendCommand("FWD");
+        if (res !== "bump") get().say(S.wallClear, "happy");
+        return;
+      }
+
       if (cmd.action === "list_voices") {
         const presets = voice.listPresets();
         const list = presets
@@ -109,7 +116,7 @@ export function createCommandSlice(
       if (bleCmd) {
         ctx.setExpression("excited");
         const res = await ble.sendCommand(bleCmd);
-        if (res !== "cliff") {
+        if (res !== "cliff" && res !== "bump") {
           get().say(S.moveDone(cmd.action), "happy");
         }
       }
@@ -129,6 +136,10 @@ export function createCommandSlice(
 
     simEdge: () => {
       void get().runCommand({ action: "sim_cliff", arg: "" });
+    },
+
+    simBump: () => {
+      void get().runCommand({ action: "sim_bump", arg: "" });
     },
   };
 }

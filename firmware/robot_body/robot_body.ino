@@ -1,6 +1,6 @@
 /*
  * Homemade AI Robot — ESP32 "Spinal Cord" Firmware
- * Controls: LEGO Tank Geekservos + 3x IR Table-Edge Cliff Sensors + Optional TTP223 Touch + BLE!
+ * Controls: LEGO Tank Geekservos + 3x IR Table-Edge Cliff Sensors + Front Ultrasonic Wall Sensor + Optional TTP223 Touch + BLE!
  *
  * Uses built-in ESP32 Arduino Core BLE libraries (no extra BLE library install needed).
  */
@@ -41,13 +41,24 @@ const int PIN_CLIFF_BACK = 25;  // Back IR sensor
 #define CLIFF_ACTIVE_HIGH true
 
 // ============================================================
-// 3. OPTIONAL EXTRA BODY TOUCH SPOTS (TTP223, 3.3 V ONLY!)
+// 3. FRONT ULTRASONIC WALL SENSOR (3.3 V HC-SR04P / RCWL-1601 ONLY!)
+// ============================================================
+// Works like a bat's sonar! Never connect a 5 V-only HC-SR04 directly to ESP32 pins.
+#define WALL_SENSOR_ENABLED true
+const int PIN_SONAR_TRIG = 13;   // Sends the ultrasonic ping (OUTPUT)
+const int PIN_SONAR_ECHO = 14;   // Listens for the echo bounce (INPUT_PULLDOWN)
+const int WALL_STOP_CM   = 15;   // Brake when a wall is closer than 15 cm
+const int WALL_MIN_CM    = 2;    // Ignore tiny < 2 cm electrical noise
+const unsigned long SONAR_INTERVAL_MS = 50; // Ping every 50 ms (20 Hz)
+
+// ============================================================
+// 4. OPTIONAL EXTRA BODY TOUCH SPOTS (TTP223, 3.3 V ONLY!)
 // ============================================================
 const int PIN_TOUCH_BACK = 26;
 const int PIN_TOUCH_SIDE = 27;
 
 // ============================================================
-// 4. BLUETOOTH LE (MUST MATCH app/ble.js!)
+// 5. BLUETOOTH LE (MUST MATCH src/robot/ble.ts!)
 // ============================================================
 #define BLE_DEVICE_NAME "HomemadeRobot"
 #define SERVICE_UUID    "19b10000-e8f2-537e-4f6c-d104768a1214"
@@ -69,6 +80,9 @@ int danceStep = 0;
 
 // Debounce / cooldown timers
 unsigned long lastCliffNotifyMs = 0;
+unsigned long lastWallPingMs    = 0;
+unsigned long lastWallNotifyMs  = 0;
+int wallCloseStreak             = 0;
 unsigned long lastTouchBackMs   = 0;
 unsigned long lastTouchSideMs   = 0;
 
@@ -196,6 +210,63 @@ void escapeFromCliff(bool fl, bool fr, bool bk) {
   setTrackSpeed(0, 0);
 }
 
+// --- Front ultrasonic wall (bump) safety ---
+// Returns distance in cm, or -1 if no echo (clear space or sensor not plugged in yet).
+int readWallDistanceCm() {
+#if !WALL_SENSOR_ENABLED
+  return -1;
+#else
+  digitalWrite(PIN_SONAR_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(PIN_SONAR_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(PIN_SONAR_TRIG, LOW);
+
+  // 6000 us timeout (~100 cm max range) so 100 Hz cliff checks stay snappy!
+  unsigned long durationUs = pulseIn(PIN_SONAR_ECHO, HIGH, 6000);
+  if (durationUs == 0) return -1;
+
+  int cm = (int)(durationUs / 58UL);
+  if (cm < WALL_MIN_CM) return -1;
+  return cm;
+#endif
+}
+
+bool isWallTooClose(int distCm) {
+  return distCm >= WALL_MIN_CM && distCm <= WALL_STOP_CM;
+}
+
+void escapeFromWall(int distCm) {
+  stopMotors();
+  wallCloseStreak = 0;
+  notifyBrain("BUMP:front:" + String(distCm));
+
+  // Quick safe reflex away from the wall — STILL watching cliff sensors every 10 ms!
+  if (!isCliff(PIN_CLIFF_BACK)) {
+    setTrackSpeed(-150, -150);
+    for (int i = 0; i < 22; i++) {
+      if (isCliff(PIN_CLIFF_BACK)) {
+        escapeFromCliff(false, false, true);
+        return;
+      }
+      delay(10);
+    }
+  }
+
+  // Turn gently away from the wall while checking front cliffs
+  setTrackSpeed(160, -160);
+  for (int i = 0; i < 38; i++) {
+    bool fl = isCliff(PIN_CLIFF_FL);
+    bool fr = isCliff(PIN_CLIFF_FR);
+    if (fl || fr) {
+      escapeFromCliff(fl, fr, false);
+      return;
+    }
+    delay(10);
+  }
+  setTrackSpeed(0, 0);
+}
+
 // --- BLE Callbacks ---
 class RobotServerCallbacks : public BLEServerCallbacks {
   void onConnect(BLEServer* pServer) override {
@@ -230,6 +301,14 @@ void startTimedMove(int left, int right, MoveDir dir, unsigned long ms) {
     escapeFromCliff(false, false, true);
     return;
   }
+  // Never start driving straight into a wall either!
+  if (dir == DIR_FWD) {
+    int distCm = readWallDistanceCm();
+    if (isWallTooClose(distCm)) {
+      escapeFromWall(distCm);
+      return;
+    }
+  }
   currentDir = dir;
   moveUntilMs = millis() + ms;
   setTrackSpeed(left, right);
@@ -262,11 +341,17 @@ void handleCommand(String cmd) {
     danceStep = 0;
     moveUntilMs = 0;
   } else if (cmd == "TEST") {
+    int wallCm = readWallDistanceCm();
+    String wallStr = "-- (clear / unplugged)";
+    if (wallCm >= 0) {
+      wallStr = String(wallCm) + (isWallTooClose(wallCm) ? " cm (WALL!)" : " cm (clear)");
+    }
     Serial.printf(
-      "Cliff -> FL:%s FR:%s BACK:%s | Touch -> BACK:%d SIDE:%d\n",
+      "Cliff -> FL:%s FR:%s BACK:%s | Wall -> %s | Touch -> BACK:%d SIDE:%d\n",
       isCliff(PIN_CLIFF_FL) ? "EDGE!" : "table",
       isCliff(PIN_CLIFF_FR) ? "EDGE!" : "table",
       isCliff(PIN_CLIFF_BACK) ? "EDGE!" : "table",
+      wallStr.c_str(),
       digitalRead(PIN_TOUCH_BACK),
       digitalRead(PIN_TOUCH_SIDE)
     );
@@ -280,6 +365,10 @@ void setup() {
   pinMode(PIN_CLIFF_FL, INPUT);
   pinMode(PIN_CLIFF_FR, INPUT);
   pinMode(PIN_CLIFF_BACK, INPUT);
+  pinMode(PIN_SONAR_TRIG, OUTPUT);
+  digitalWrite(PIN_SONAR_TRIG, LOW);
+  // INPUT_PULLDOWN keeps ECHO safely LOW if the ultrasonic sensor isn't plugged in yet
+  pinMode(PIN_SONAR_ECHO, INPUT_PULLDOWN);
   pinMode(PIN_TOUCH_BACK, INPUT);
   pinMode(PIN_TOUCH_SIDE, INPUT);
 
@@ -335,7 +424,24 @@ void loop() {
     notifyBrain("CLIFF:" + side);
   }
 
-  // 3. Timed move or dance step completion
+  // 3. 20 Hz Front Ultrasonic Wall (Bump) Safety Check
+  if (now - lastWallPingMs >= SONAR_INTERVAL_MS) {
+    lastWallPingMs = now;
+    int distCm = readWallDistanceCm();
+    if (isWallTooClose(distCm)) {
+      wallCloseStreak++;
+      if (currentDir == DIR_FWD && wallCloseStreak >= 2) {
+        escapeFromWall(distCm);
+      } else if (currentDir == DIR_NONE && wallCloseStreak >= 3 && (now - lastWallNotifyMs > 3000)) {
+        lastWallNotifyMs = now;
+        notifyBrain("BUMP:front:" + String(distCm));
+      }
+    } else {
+      wallCloseStreak = 0;
+    }
+  }
+
+  // 4. Timed move or dance step completion
   if (dancing && now >= moveUntilMs) {
     danceStep++;
     if (danceStep == 1) startTimedMove(-170, 170, DIR_TURN, 250);
@@ -348,7 +454,7 @@ void loop() {
     stopMotors();
   }
 
-  // 4. Optional body touch spots (TTP223)
+  // 5. Optional body touch spots (TTP223)
   if (digitalRead(PIN_TOUCH_BACK) == HIGH && (now - lastTouchBackMs > 700)) {
     lastTouchBackMs = now;
     notifyBrain("TOUCH:back");

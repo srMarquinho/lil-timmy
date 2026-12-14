@@ -1,4 +1,4 @@
-# 🔌 Wiring (ESP32 + Geekservos + Table-Edge Sensors)
+# 🔌 Wiring (ESP32 + Geekservos + Table-Edge & Wall Sensors)
 
 > ⚠️ **Always unplug BOTH power sources** (USB cable AND AA battery switch OFF) before changing any wires!
 
@@ -15,6 +15,7 @@ flowchart LR
     DRV --> ML["Left Geekservo (Tank Track)"]
     DRV --> MR["Right Geekservo (Tank Track)"]
     ESP -- "3.3V + GPIO 32, 33, 25" --> Cliff["3x IR Table-Edge Sensors"]
+    ESP -- "3.3V + GPIO 13, 14" --> Wall["Front Ultrasonic Wall Sensor (3.3V)"]
     ESP -- "3.3V + GPIO 26, 27" --> Touch["2x TTP223 Touch (optional)"]
 ```
 
@@ -78,7 +79,30 @@ the bounce disappears — and the ESP32 hits the brakes in **10 milliseconds**.
 
 ---
 
-## 3. Optional Extra Body Touch Spots (`TTP223`) — **3.3 V ONLY!**
+## 3. Front Ultrasonic Wall Sensor (`HC-SR04P` / `RCWL-1601`) — **3.3 V ONLY!**
+
+Think of the ultrasonic sensor like a **bat's echolocation**: one round "eye" sends out a tiny
+invisible sound ping, and the other listens for the echo bouncing off a wall, chair, or LEGO tower!
+When a wall is closer than **15 cm** (`WALL_STOP_CM`), the ESP32 slams the brakes, backs up gently
+(while still checking the back cliff sensor!), turns away, and sends `BUMP:front:<cm>` to the Pixel 4.
+
+> ⚠️ **Important 3.3 V check:** Use a **3.3 V-compatible** ultrasonic module (`HC-SR04P` or `RCWL-1601`) powered from the ESP32's **`3.3V`** pin. Never wire an old **5 V-only** `HC-SR04` `ECHO` pin directly to an ESP32 GPIO (5 V can damage the ESP32!).
+
+| Ultrasonic pin | Connect to |
+|---|---|
+| `VCC` | ESP32 **`3.3V`** |
+| `GND` | ESP32 **`GND`** |
+| `TRIG` | ESP32 **`GPIO 13`** |
+| `ECHO` | ESP32 **`GPIO 14`** |
+
+### Wall sensor mounting & test tips 🧱
+- Mount the two round "eyes" facing straight forward on the front of the LEGO tank deck (just below the Pixel 4 chin, with nothing blocking the front).
+- Don't have the sensor plugged in yet? No problem — the ESP32 uses `INPUT_PULLDOWN` on `GPIO 14` so everything else keeps working normally!
+- Open Arduino Serial Monitor (`115200` baud) and type **`TEST`**, then hold your hand in front of the sensor to watch the live centimetre readout switch from `(clear)` to `(WALL!)` below **15 cm**.
+
+---
+
+## 4. Optional Extra Body Touch Spots (`TTP223`) — **3.3 V ONLY!**
 
 Your Pixel 4 touchscreen already gives you head & cheek petting! To add petting spots on the LEGO body:
 

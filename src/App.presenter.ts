@@ -65,16 +65,17 @@ export function usePresenter() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Laptop keyboard shortcuts (1-4 pet, 5 stroke, 6 double-tap, E table edge, L switch EN/PT)
+  // Laptop keyboard shortcuts (1-4 pet, 5 stroke, 6 double-tap, E table edge, W wall bump, L switch EN/PT)
   useEffect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
       const tag = (document.activeElement as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "SELECT") return;
       const key = ev.key.toLowerCase();
-      const { pet, simEdge, toggleLanguage } = useRobotStore.getState();
+      const { pet, simEdge, simBump, toggleLanguage } = useRobotStore.getState();
       const petSpot = PET_SHORTCUT_BY_KEY[key];
       if (petSpot) pet(petSpot);
       else if (key === "e") simEdge();
+      else if (key === "w") simBump();
       else if (key === "l") toggleLanguage();
     };
     window.addEventListener("keydown", onKeyDown);

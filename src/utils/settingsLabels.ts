@@ -77,6 +77,8 @@ export interface SettingsLabels {
     cameraOffTitle: string;
     testEdge: string;
     testEdgeTitle: string;
+    testWall: string;
+    testWallTitle: string;
   };
   screen: {
     title: string;
@@ -172,7 +174,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
     },
     hardware: {
       title: "Body, Mic, Camera & Safety",
-      hint: "Pair the robot body over Bluetooth, toggle the microphone or camera, and test the table-edge safety reflex.",
+      hint: "Pair the robot body over Bluetooth, toggle the microphone or camera, and test the table-edge & wall-bump safety reflexes.",
       connectBody: "Connect Body",
       bodyConnected: "Body Connected",
       cameraOn: "Camera On",
@@ -181,6 +183,8 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       cameraOffTitle: "Camera is off — tap to turn on",
       testEdge: "Test Edge",
       testEdgeTitle: "Simulate a table-edge cliff sensor trigger",
+      testWall: "Test Wall",
+      testWallTitle: "Simulate a front ultrasonic wall sensor trigger",
     },
     screen: {
       title: "Screen & Battery",
@@ -276,7 +280,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
     },
     hardware: {
       title: "Corpo, Microfone, Câmera e Segurança",
-      hint: "Conecte o corpo do robô por Bluetooth, ligue ou desligue o microfone e a câmera e teste o sensor de beira da mesa.",
+      hint: "Conecte o corpo do robô por Bluetooth, ligue ou desligue o microfone e a câmera e teste os sensores de beira da mesa e de parede.",
       connectBody: "Conectar Corpo",
       bodyConnected: "Corpo Conectado",
       cameraOn: "Câmera Ligada",
@@ -285,6 +289,8 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       cameraOffTitle: "Câmera desligada — toque para ligar",
       testEdge: "Testar Borda",
       testEdgeTitle: "Simular o sensor de queda na beira da mesa",
+      testWall: "Testar Parede",
+      testWallTitle: "Simular o sensor ultrassônico de parede na frente",
     },
     screen: {
       title: "Tela e Bateria",

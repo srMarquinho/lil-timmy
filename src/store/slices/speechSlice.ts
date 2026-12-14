@@ -4,6 +4,7 @@
 import { parseCommand } from "../../robot/commands.ts";
 import { WAKE_FOLLOWUP_WINDOW_MS, extractWakeCommand } from "../../robot/ears.ts";
 import {
+  BUMP_REACTIONS,
   CLIFF_REACTIONS,
   STRINGS,
   TOUCH_REACTIONS,
@@ -29,6 +30,7 @@ export type SpeechSlice = Pick<
   | "say"
   | "pet"
   | "reactToCliff"
+  | "reactToBump"
   | "warmUpAudio"
   | "submitText"
   | "handleHeardSpeech"
@@ -143,6 +145,15 @@ export function createSpeechSlice(
       const line = pickRandom(CLIFF_REACTIONS[lang]);
       console.log(`[Cliff:${side}] ${line}`);
       get().say(line, "surprised");
+    },
+
+    reactToBump: (side, distanceCm) => {
+      if (get().isStandby) return;
+      const lang = get().settings.language;
+      const line = pickRandom(BUMP_REACTIONS[lang]);
+      const dist = typeof distanceCm === "number" ? `:${distanceCm}cm` : "";
+      console.log(`[Bump:${side}${dist}] ${line}`);
+      get().say(line, "dizzy");
     },
 
     warmUpAudio: () => {

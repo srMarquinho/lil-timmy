@@ -38,6 +38,7 @@ Because standard LEGO bricks don't have Technic pin/axle holes, these **5 essent
 | **Technic Cross Axle Bushes** | `3713` | 10× | Wheel stoppers so sprockets stay put on the axles *(Light Bluish Grey, Pack of 10)* | £2.59 | [eBay UK (`Lego Bits and Bobs`)](https://www.ebay.co.uk/itm/406413733250) |
 
 ## Optional extras (Mission 8 / nice-to-have)
+- **Front Ultrasonic Wall Sensor (`HC-SR04P` or `RCWL-1601`, 3.3 V version)** (~£3 on The Pi Hut / eBay UK) — bat-style sonar so Lil Timmy stops ~15 cm before walls, chairs, and toys *(make sure it supports **3.3 V**, not 5 V-only `HC-SR04`!)*
 - **Small USB power bank** *(reuse one you already have!)* — keeps ESP32 power super clean & separate from motor spikes
 - **2× `TTP223` capacitive touch modules** (~£2) — extra petting spots tucked right under a flat LEGO roof tile (head already uses the Pixel 4 screen!)
 

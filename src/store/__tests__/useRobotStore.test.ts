@@ -665,6 +665,7 @@ describe("useRobotStore (Zustand shared store)", () => {
 
     // No talking during standby
     useRobotStore.getState().reactToCliff("front_left");
+    useRobotStore.getState().reactToBump("front", 12);
     expect(useRobotStore.getState().isStandby).toBe(true);
     expect(useRobotStore.getState().speechText).toBe("");
 
@@ -672,6 +673,18 @@ describe("useRobotStore (Zustand shared store)", () => {
     useRobotStore.getState().pet("head");
     expect(useRobotStore.getState().isStandby).toBe(false);
     expect(useRobotStore.getState().expression).toBe("happy");
+  });
+
+  it("reacts to simulated front wall bumps in both English and Portuguese", async () => {
+    useRobotStore.getState().changeLanguage("en");
+    await useRobotStore.getState().runCommand({ action: "sim_bump", arg: "" });
+    expect(useRobotStore.getState().expression).toBe("dizzy");
+    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+
+    useRobotStore.getState().changeLanguage("pt");
+    await useRobotStore.getState().runCommand({ action: "sim_bump", arg: "" });
+    expect(useRobotStore.getState().expression).toBe("dizzy");
+    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
   });
 
   it("always wakes from standby with a happy face even if AI quota was previously exhausted", () => {

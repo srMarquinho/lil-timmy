@@ -54,6 +54,7 @@ export interface RobotStoreState {
   say: (text: string, mood?: Expression | null) => void;
   pet: (spot: TouchSpot) => void;
   reactToCliff: (side: string) => void;
+  reactToBump: (side: string, distanceCm?: number) => void;
   warmUpAudio: () => void;
   submitText: (rawText: string) => Promise<void>;
   handleHeardSpeech: (rawText: string) => Promise<void>;
@@ -65,6 +66,7 @@ export interface RobotStoreState {
   quickChip: (chip: "dance" | "joke") => void;
   selectExpression: (exp: Expression) => void;
   simEdge: () => void;
+  simBump: () => void;
 
   // Hardware, mic, BLE body & camera actions
   toggleMic: () => void;

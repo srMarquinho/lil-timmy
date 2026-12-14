@@ -271,6 +271,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
 
   const ble = new BLEBody({
     onCliff: (side) => get().reactToCliff(side),
+    onBump: (side, distanceCm) => get().reactToBump(side, distanceCm),
     onTouch: (spot) => get().pet(spot),
     onStatusChange: (connected) => set({ bleConnected: connected }),
   });
