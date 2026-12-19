@@ -29,7 +29,7 @@ import {
   MEMORY_AUDIO_CACHE_MAX_BYTES,
   MEMORY_AUDIO_CACHE_MAX_ENTRIES,
   TTS_RATE_LIMIT_COOLDOWN_MS,
-  buildGeminiTtsPrompt,
+  buildGeminiInteractionsTtsBody,
   classifyGeminiError,
   type CooldownStore,
 } from "./voice/geminiEngine.ts";
@@ -40,7 +40,7 @@ export {
   MEMORY_AUDIO_CACHE_MAX_BYTES,
   MEMORY_AUDIO_CACHE_MAX_ENTRIES,
   TTS_RATE_LIMIT_COOLDOWN_MS,
-  buildGeminiTtsPrompt,
+  buildGeminiInteractionsTtsBody,
   classifyGeminiError,
   decodePcm16ToFloat32,
   parseSampleRateFromMime,

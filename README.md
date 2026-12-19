@@ -74,7 +74,7 @@ Lil Timmy has **two completely separate voice engines** that never talk over eac
 - **22 Built-in Character Voice Presets:**
   `normal` *(Naruto-style energetic boy hero)*, `gumball`, `richard`, `robot`, `chipmunk`, `giant`, `whisper`, `ninja`, `alien`, `pirate`, `baby`, `dino`, `turbo`, `sloth`, `ghost`, `hero`, `helium`, `sleepy`, `kitty`, `wizard`, `gamer`, and `king`.
 - **Engine 1 — Gemini AI Character Voices (when a Gemini API key is set & AI Voice is enabled):**
-  - Uses Gemini TTS with automatic model failover (`gemini-3.8-flash-tts` → `gemini-3.8-flash-lite-tts` → `gemini-3.1-flash-tts-preview` → `gemini-2.5-flash-preview-tts`) and custom character director's notes.
+  - Uses Gemini 3.8 TTS via the Interactions API with automatic model failover (`gemini-3.8-flash-lite-tts` → `gemini-3.8-flash-tts`) and `speech_metadata` character styling.
   - Real-time **Web Audio FX pipeline:** WSOLA pitch-shifting at natural speed, metallic robot filter, alien wobble, echo/reverb, bright/warm EQ, plus an **AI Pitch Boost** slider (`0.75×`–`1.35×`).
   - **Two-Tier Audio Cache:** Stores generated clips in RAM (up to 32 entries / 6 MB) and persistent **IndexedDB** so repeated phrases play instantly and conserve API quota (view cache stats or clear cache in Settings).
 - **Engine 2 — Browser Speech Synthesis (Automatic Fallback & Offline Mode):**

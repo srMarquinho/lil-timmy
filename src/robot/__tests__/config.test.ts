@@ -3,6 +3,7 @@ import {
   DEFAULT_CONFIG,
   STORAGE_KEY,
   buildGeminiEndpoint,
+  buildGeminiInteractionsEndpoint,
   loadSettings,
   normalizeApiKey,
 } from "../config.ts";
@@ -32,6 +33,12 @@ describe("Face style defaults and safe config loading", () => {
     expect(aiStudioEndpoint.url).toBe(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=AIzaSyFakeKey"
     );
+
+    const interactionsEndpoint = buildGeminiInteractionsEndpoint('"AQ.Ab8RN6TestKey"');
+    expect(interactionsEndpoint.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions?key=AQ.Ab8RN6TestKey"
+    );
+    expect(interactionsEndpoint.headers["x-goog-api-key"]).toBeUndefined();
   });
 
   it("falls back to cozmo when saved settings omit or invalidate faceStyle", () => {

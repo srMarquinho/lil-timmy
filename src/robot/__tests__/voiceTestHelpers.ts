@@ -15,16 +15,16 @@ export interface MockAudioSource {
 
 export function makeOkAudioResponse(
   data: string = FAKE_PCM_BASE64,
-  mimeType: string = "audio/L16;codec=pcm;rate=24000"
+  mimeType: string = "audio/l16",
+  sampleRate: number = 24000
 ) {
   return {
     ok: true,
     json: async () => ({
-      candidates: [
+      steps: [
         {
-          content: {
-            parts: [{ inlineData: { mimeType, data } }],
-          },
+          type: "model_output",
+          content: [{ type: "audio", data, mime_type: mimeType, sample_rate: sampleRate }],
         },
       ],
     }),

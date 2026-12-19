@@ -6,7 +6,7 @@ import {
   GEMINI_TTS_MODEL,
   TTS_RATE_LIMIT_COOLDOWN_MS,
   Voice,
-  buildGeminiTtsPrompt,
+  buildGeminiInteractionsTtsBody,
   decodePcm16ToFloat32,
   isVoiceQuotaExhausted,
   parseSampleRateFromMime,
@@ -58,20 +58,46 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     }
   });
 
-  it("builds a structured Gemini TTS prompt with cartoon voice actor profile and #### TRANSCRIPT delimiter", () => {
-    const prompt = buildGeminiTtsPrompt("Ahoy matey!", "en", "Speak like a jolly pirate");
-    expect(prompt).toContain("# AUDIO PROFILE");
-    expect(prompt).toContain("animated TV cartoon voice actor");
-    expect(prompt).toContain("Language: English");
-    expect(prompt).not.toMatch(/british/i);
-    expect(prompt).toContain("Consistency: Stay 100% in this exact character voice");
-    expect(prompt).toContain("### DIRECTOR'S NOTES");
-    expect(prompt).toContain("Speak like a jolly pirate");
-    expect(prompt).toContain("#### TRANSCRIPT\nAhoy matey!");
+  it("builds Gemini 3.8 Interactions TTS requests with strictly verbatim text and speech_metadata.style so prompt instructions are never read aloud", () => {
+    expect(GEMINI_TTS_MODEL).toBe("gemini-3.8-flash-lite-tts");
+    expect(GEMINI_TTS_FALLBACK_MODELS).toEqual(["gemini-3.8-flash-tts"]);
 
-    const ptPrompt = buildGeminiTtsPrompt("E aí!", "pt", "Fala animado");
-    expect(ptPrompt).toContain("Brazilian Portuguese");
-    expect(ptPrompt).toContain("#### TRANSCRIPT\nE aí!");
+    const enBody = buildGeminiInteractionsTtsBody(
+      "gemini-3.8-flash-tts",
+      "Ahoy matey!",
+      "Speak like a jolly pirate",
+      "Puck"
+    );
+    expect(enBody.model).toBe("gemini-3.8-flash-tts");
+    expect(enBody.input[0].type).toBe("user_input");
+    expect(enBody.input[0].content[0].text).toBe("Ahoy matey!");
+    expect(enBody.input[0].content[0].text).not.toContain("AUDIO PROFILE");
+    expect(enBody.input[0].content[0].text).not.toContain("DIRECTOR'S NOTES");
+    expect(enBody.input[0].content[0].annotations).toEqual([
+      { type: "speech_metadata", style: "Speak like a jolly pirate" },
+    ]);
+    expect(enBody.response_format).toEqual({
+      type: "audio",
+      mime_type: "audio/l16",
+      sample_rate: 24000,
+    });
+    expect(enBody.generation_config).toEqual({ speech_config: [{ voice: "Puck" }] });
+
+    const ptBody = buildGeminiInteractionsTtsBody(
+      "gemini-3.8-flash-lite-tts",
+      "E aí, beleza?",
+      "Fala animado e divertido",
+      "Puck"
+    );
+    expect(ptBody.input[0].content[0].text).toBe("E aí, beleza?");
+    expect(ptBody.input[0].content[0].annotations).toEqual([
+      { type: "speech_metadata", style: "Fala animado e divertido" },
+    ]);
+
+    // Blank style omits annotations cleanly
+    const plainBody = buildGeminiInteractionsTtsBody("gemini-3.8-flash-tts", "Hello!", "   ", "Puck");
+    expect(plainBody.input[0].content[0].text).toBe("Hello!");
+    expect(plainBody.input[0].content[0].annotations).toBeUndefined();
   });
 
   it("tunes everyday kid voice presets with WSOLA boy pitchShift, plus Gumball & Richard", () => {
@@ -345,13 +371,24 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     await vi.waitFor(() => expect(startedSources).toHaveLength(1));
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [reqUrl, reqInit] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(reqUrl).toContain(GEMINI_TTS_MODEL);
-    const reqBody = JSON.parse(String(reqInit.body));
-    expect(reqBody.generationConfig.responseModalities).toEqual(["AUDIO"]);
-    expect(reqBody.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
-      "Puck"
+    expect(reqUrl).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions?key=test-gemini-key"
     );
-    expect(reqBody.contents[0].parts[0].text).toContain("#### TRANSCRIPT\nAhoy matey!");
+    const reqBody = JSON.parse(String(reqInit.body));
+    expect(reqBody.model).toBe(GEMINI_TTS_MODEL);
+    expect(reqBody.response_format).toEqual({
+      type: "audio",
+      mime_type: "audio/l16",
+      sample_rate: 24000,
+    });
+    expect(reqBody.generation_config.speech_config[0].voice).toBe("Puck");
+    expect(reqBody.input[0].content[0].text).toBe("Ahoy matey!");
+    expect(reqBody.input[0].content[0].annotations).toEqual([
+      {
+        type: "speech_metadata",
+        style: DEFAULT_CONFIG.voicePresets.pirate.stylePrompt,
+      },
+    ]);
     expect(startedSources[0].playbackRate).toBe(DEFAULT_CONFIG.voicePresets.pirate.audioFx?.pitchShift);
     expect(channelData[1]).toBeCloseTo(0.5, 5);
     expect(fallbackSpoken).toHaveLength(0);
@@ -384,8 +421,8 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
   });
 
   it("decodes audio/wav and fails over on 429 TTS models", async () => {
-    expect(GEMINI_TTS_MODEL).toBe("gemini-3.8-flash-tts");
-    expect(GEMINI_TTS_FALLBACK_MODELS).toContain("gemini-3.8-flash-lite-tts");
+    expect(GEMINI_TTS_MODEL).toBe("gemini-3.8-flash-lite-tts");
+    expect(GEMINI_TTS_FALLBACK_MODELS).toContain("gemini-3.8-flash-tts");
 
     const startedSources: Array<{ playbackRate: number }> = [];
     const MockAudioContext = createMockAudioContextClass({
@@ -396,7 +433,7 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     const fakeWavBase64 = btoa("RIFFWAVE");
     const fetchMock = vi
       .fn()
-      // First model (gemini-3.8-flash-tts) returns 429 -> fails over to gemini-3.8-flash-lite-tts
+      // First model (gemini-3.8-flash-lite-tts) returns 429 -> fails over to gemini-3.8-flash-tts
       .mockResolvedValueOnce({ ok: false, status: 429 })
       .mockResolvedValueOnce(makeOkAudioResponse(fakeWavBase64, "audio/wav"));
 
@@ -417,16 +454,20 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     await vi.waitFor(() => expect(startedSources).toHaveLength(1));
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const [firstUrl, firstInit] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    const [secondUrl] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
-    expect(firstUrl).toContain(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=AQ.Ab8RN6TestKey`
+    const [secondUrl, secondInit] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(firstUrl).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions?key=AQ.Ab8RN6TestKey"
     );
-    expect(secondUrl).toContain(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent?key=AQ.Ab8RN6TestKey"
+    expect(secondUrl).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions?key=AQ.Ab8RN6TestKey"
     );
     expect(startedSources[0].playbackRate).toBe(DEFAULT_CONFIG.voicePresets.gumball.audioFx?.pitchShift);
-    const body = JSON.parse(String(firstInit.body));
-    expect(body.contents[0].role).toBe("user");
+    const firstBody = JSON.parse(String(firstInit.body));
+    const secondBody = JSON.parse(String(secondInit.body));
+    expect(firstBody.model).toBe(GEMINI_TTS_MODEL);
+    expect(firstBody.input[0].content[0].text).toBe("WAIT A SECOND!");
+    expect(secondBody.model).toBe("gemini-3.8-flash-tts");
+    expect(secondBody.input[0].content[0].text).toBe("WAIT A SECOND!");
   });
 
   it("pipelines streamed TTS segments sequentially without concurrent bursts, keeps isSpeaking continuous, and cancels cleanly on stop()", async () => {
@@ -498,10 +539,10 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     const okAudioResponse = makeOkAudioResponse();
     const fetchMock = vi
       .fn()
-      // Call 1: transient 429 on gemini-3.8-flash-tts -> falls back to gemini-3.8-flash-lite-tts
+      // Call 1: transient 429 on gemini-3.8-flash-lite-tts -> falls back to gemini-3.8-flash-tts
       .mockResolvedValueOnce({ ok: false, status: 429 })
       .mockResolvedValueOnce(okAudioResponse)
-      // Call 2 (same text!): must NOT serve poisoned 429 fallback from cache and must retry gemini-3.8-flash-tts!
+      // Call 2 (same text!): must NOT serve poisoned 429 fallback from cache and must retry gemini-3.8-flash-lite-tts!
       .mockResolvedValueOnce(okAudioResponse);
 
     vi.stubGlobal("fetch", fetchMock);
@@ -519,16 +560,20 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     voice.speak(richardLine, "en");
     await vi.waitFor(() => expect(startedSources).toHaveLength(1));
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toContain(GEMINI_TTS_MODEL);
-    expect((fetchMock.mock.calls[1] as unknown as [string])[0]).toContain(
-      "gemini-3.8-flash-lite-tts"
-    );
+    expect(
+      JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body)).model
+    ).toBe(GEMINI_TTS_MODEL);
+    expect(
+      JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body)).model
+    ).toBe("gemini-3.8-flash-tts");
 
     // Repeating Richard's sample line should retry GEMINI_TTS_MODEL and then cache the clean result
     voice.speak(richardLine, "en");
     await vi.waitFor(() => expect(startedSources).toHaveLength(2));
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect((fetchMock.mock.calls[2] as unknown as [string])[0]).toContain(GEMINI_TTS_MODEL);
+    expect(
+      JSON.parse(String((fetchMock.mock.calls[2] as unknown as [string, RequestInit])[1].body)).model
+    ).toBe(GEMINI_TTS_MODEL);
 
     // Third call hits cache cleanly (zero extra fetches)
     voice.speak(richardLine, "en");
@@ -621,7 +666,9 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     voice.speakReaction(lines, "en", (line) => chosen2.push(line));
     await vi.waitFor(() => expect(startedSources).toHaveLength(2));
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect((fetchMock.mock.calls[1] as unknown as [string])[0]).toContain(GEMINI_TTS_MODEL);
+    expect(
+      JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body)).model
+    ).toBe(GEMINI_TTS_MODEL);
     expect(chosen2).toEqual(["Stroke line B", "Stroke line A"]);
 
     // 3rd call: switch preset to richard -> must NOT reuse gumball's cache
@@ -635,9 +682,7 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     const thirdBody = JSON.parse(
       String((fetchMock.mock.calls[2] as unknown as [string, RequestInit])[1].body)
     );
-    expect(thirdBody.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
-      "Umbriel"
-    );
+    expect(thirdBody.generation_config.speech_config[0].voice).toBe("Umbriel");
   });
 
   it("cools down after all models return 429, keeps cached clips working, and resets on retry or key change", async () => {
@@ -654,9 +699,7 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
       .fn()
       // 1st line succeeds and gets cached
       .mockResolvedValueOnce(okAudioResponse)
-      // 2nd line hits 429 on all 4 models -> activates cooldown
-      .mockResolvedValueOnce({ ok: false, status: 429 })
-      .mockResolvedValueOnce({ ok: false, status: 429 })
+      // 2nd line hits 429 on both 3.8 models -> activates cooldown
       .mockResolvedValueOnce({ ok: false, status: 429 })
       .mockResolvedValueOnce({ ok: false, status: 429 })
       // After clearRateLimitCooldown(), retry succeeds
@@ -686,35 +729,33 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     await vi.waitFor(() => expect(startedSources).toHaveLength(1));
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    // Exhaust all 4 models with 429 -> enters cooldown
+    // Exhaust both 3.8 models with 429 -> enters cooldown
     voice.speak("Uncached line 1", "en");
     await vi.waitFor(() => expect(fallbackSpoken).toEqual(["Uncached line 1"]));
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
 
     // During cooldown: uncached line makes ZERO fetch calls and reports cooling down
     voice.speak("Uncached line 2", "en");
     await vi.waitFor(() =>
       expect(fallbackSpoken).toEqual(["Uncached line 1", "Uncached line 2"])
     );
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(voice.lastStatus).toContain("cooling down");
 
     // During cooldown: cached clip & speakReaction still play via Gemini AI with ZERO fetch calls!
     voice.speakReaction(["Cached line", "Uncached stroke"], "en");
     await vi.waitFor(() => expect(startedSources).toHaveLength(2));
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(voice.lastStatus).toContain("✨ Gemini AI");
 
     // Explicit clearRateLimitCooldown() resumes Gemini calls
     voice.clearRateLimitCooldown();
     voice.speak("After manual retry", "en");
     await vi.waitFor(() => expect(startedSources).toHaveLength(3));
-    expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
 
-    // Changing geminiApiKey also clears cooldown (trigger 429 on all 4 models again first)
+    // Changing geminiApiKey also clears cooldown (trigger 429 on both 3.8 models again first)
     fetchMock
-      .mockResolvedValueOnce({ ok: false, status: 429 })
-      .mockResolvedValueOnce({ ok: false, status: 429 })
       .mockResolvedValueOnce({ ok: false, status: 429 })
       .mockResolvedValueOnce({ ok: false, status: 429 })
       .mockResolvedValueOnce(okAudioResponse);
@@ -725,7 +766,7 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     expect(voice.isCoolingDown).toBe(false);
     voice.speak("New key line", "en");
     await vi.waitFor(() => expect(startedSources).toHaveLength(4));
-    expect(fetchMock).toHaveBeenCalledTimes(11);
+    expect(fetchMock).toHaveBeenCalledTimes(7);
   });
 
   it("remembers 404 TTS models and skips them on subsequent uncached calls", async () => {
@@ -737,9 +778,8 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     const okAudioResponse = makeOkAudioResponse();
     const fetchMock = vi
       .fn()
-      // Call 1: primary 404, fallback-1 429, fallback-2 200
+      // Call 1: primary 404, fallback-1 200
       .mockResolvedValueOnce({ ok: false, status: 404 })
-      .mockResolvedValueOnce({ ok: false, status: 429 })
       .mockResolvedValueOnce(okAudioResponse)
       // Call 2: primary was marked 404 so it is skipped; starts straight at fallback-1 (200)
       .mockResolvedValueOnce(okAudioResponse);
@@ -754,14 +794,14 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
     const voice = new Voice(settings);
     voice.speak("First line", "en");
     await vi.waitFor(() => expect(startedSources).toHaveLength(1));
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 
     voice.speak("Second line", "en");
     await vi.waitFor(() => expect(startedSources).toHaveLength(2));
-    expect(fetchMock).toHaveBeenCalledTimes(4);
-    expect((fetchMock.mock.calls[3] as unknown as [string])[0]).toContain(
-      GEMINI_TTS_FALLBACK_MODELS[0]
-    );
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(
+      JSON.parse(String((fetchMock.mock.calls[2] as unknown as [string, RequestInit])[1].body)).model
+    ).toBe(GEMINI_TTS_FALLBACK_MODELS[0]);
   });
 
   it("emits structured VoiceState for ai-live, ai-cache, browser-fallback, and browser-primary preview", async () => {

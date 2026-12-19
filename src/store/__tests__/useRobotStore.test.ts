@@ -497,15 +497,14 @@ describe("useRobotStore (Zustand shared store)", () => {
     await vi.waitFor(() => expect(ttsRequests).toHaveLength(1));
 
     const ttsBody = ttsRequests[0].body as {
-      contents: Array<{ parts: Array<{ text: string }> }>;
-      generationConfig: {
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: string } } };
+      model: string;
+      input: Array<{ content: Array<{ text: string; annotations?: Array<{ style: string }> }> }>;
+      generation_config: {
+        speech_config: Array<{ voice: string }>;
       };
     };
-    expect(ttsBody.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
-      "Umbriel"
-    );
-    expect(ttsBody.contents[0].parts[0].text).toContain(
+    expect(ttsBody.generation_config.speech_config[0].voice).toBe("Umbriel");
+    expect(ttsBody.input[0].content[0].text).toBe(
       "Uhhhh, donuts are super yummy! Let's grab a snack and take a nap on the couch!"
     );
 

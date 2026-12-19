@@ -10,7 +10,7 @@ import type {
   RobotSettings,
   VoiceFallbackReason,
 } from "../../types.ts";
-import { buildGeminiEndpoint } from "../config.ts";
+import { buildGeminiInteractionsEndpoint } from "../config.ts";
 import { parseGeminiRetryDelayMs } from "../geminiRetry.ts";
 import {
   PersistentVoiceCache,
@@ -24,35 +24,108 @@ import {
   parseSampleRateFromMime,
 } from "./audioFx.ts";
 
-export const GEMINI_TTS_MODEL = "gemini-3.8-flash-tts";
-export const GEMINI_TTS_FALLBACK_MODELS = [
-  "gemini-3.8-flash-lite-tts",
-  "gemini-3.1-flash-tts-preview",
-  "gemini-2.5-flash-preview-tts",
-] as const;
+export const GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
+export const GEMINI_TTS_FALLBACK_MODELS = ["gemini-3.8-flash-tts"] as const;
 export const TTS_RATE_LIMIT_COOLDOWN_MS = 45_000;
 export const MEMORY_AUDIO_CACHE_MAX_ENTRIES = 32;
 export const MEMORY_AUDIO_CACHE_MAX_BYTES = 6 * 1024 * 1024;
 
 const TTS_MODEL_SESSION_KEY = "homemade_robot_tts_model_v1";
+// Bumped whenever the TTS request format changes so stale cached clips are not replayed.
+const VOICE_CACHE_KEY_VERSION = "v2";
 
-export function buildGeminiTtsPrompt(text: string, lang: Language, stylePrompt: string): string {
-  const langLabel = lang === "pt" ? "Brazilian Portuguese (português do Brasil)" : "English";
-  return [
-    "Synthesize expressive cartoon speech exclusively for the transcript below. Do NOT read the audio profile or director's notes aloud.",
-    "",
-    "# AUDIO PROFILE",
-    "Speaker: Expressive animated TV cartoon voice actor fully committing to the character in the director's notes below.",
-    `Language: ${langLabel}`,
-    "Pacing: Match the character's pacing in the director's notes while keeping every word clear and easy to understand.",
-    "Consistency: Stay 100% in this exact character voice, timbre, pitch, pacing, accent, and personality for every single word — keep the exact same voice whether it is a short answer, a question, a joke, or a petting reaction.",
-    "",
-    "### DIRECTOR'S NOTES",
-    stylePrompt,
-    "",
-    "#### TRANSCRIPT",
+export interface GeminiInteractionsTtsBody {
+  model: string;
+  input: Array<{
+    type: "user_input";
+    content: Array<{
+      type: "text";
+      text: string;
+      annotations?: Array<{
+        type: "speech_metadata";
+        style: string;
+      }>;
+    }>;
+  }>;
+  response_format: {
+    type: "audio";
+    mime_type: "audio/l16";
+    sample_rate: 24000;
+  };
+  generation_config: {
+    speech_config: Array<{ voice: string }>;
+  };
+}
+
+export function buildGeminiInteractionsTtsBody(
+  model: string,
+  text: string,
+  stylePrompt: string,
+  voiceName: string
+): GeminiInteractionsTtsBody {
+  const cleanStyle = String(stylePrompt || "").trim();
+  const textContent: GeminiInteractionsTtsBody["input"][number]["content"][number] = {
+    type: "text",
     text,
-  ].join("\n");
+  };
+  if (cleanStyle) {
+    textContent.annotations = [{ type: "speech_metadata", style: cleanStyle }];
+  }
+  return {
+    model,
+    input: [
+      {
+        type: "user_input",
+        content: [textContent],
+      },
+    ],
+    response_format: {
+      type: "audio",
+      mime_type: "audio/l16",
+      sample_rate: 24000,
+    },
+    generation_config: {
+      speech_config: [{ voice: voiceName }],
+    },
+  };
+}
+
+interface GeminiTtsAudioPayload {
+  steps?: Array<{
+    type?: string;
+    content?: Array<{
+      type?: string;
+      data?: string;
+      mime_type?: string;
+      mimeType?: string;
+      sample_rate?: number;
+      sampleRate?: number;
+    }>;
+  }>;
+}
+
+function extractGeminiTtsAudio(
+  payload: GeminiTtsAudioPayload
+): { data: string; mimeType: string; sampleRate?: number } | null {
+  if (!Array.isArray(payload.steps)) return null;
+  let lastAudio: { data: string; mimeType: string; sampleRate?: number } | null = null;
+  for (const step of payload.steps) {
+    if (step.type && step.type !== "model_output") continue;
+    for (const item of step.content ?? []) {
+      if (item.type === "audio" && item.data) {
+        const sampleRate = item.sample_rate ?? item.sampleRate;
+        lastAudio = {
+          data: item.data,
+          mimeType: item.mime_type ?? item.mimeType ?? "",
+          sampleRate:
+            typeof sampleRate === "number" && Number.isFinite(sampleRate) && sampleRate > 0
+              ? sampleRate
+              : undefined,
+        };
+      }
+    }
+  }
+  return lastAudio;
 }
 
 export function classifyGeminiError(err: unknown): VoiceFallbackReason {
@@ -253,7 +326,6 @@ export class GeminiVoiceEngine {
     if (controller) this.abortControllers.add(controller);
 
     try {
-      const prompt = buildGeminiTtsPrompt(clean, lang, stylePrompt);
       const candidateModels = this.resolvedTtsModel
         ? [
             this.resolvedTtsModel,
@@ -263,6 +335,7 @@ export class GeminiVoiceEngine {
       const filteredModels = candidateModels.filter((m) => !this.missingTtsModels.has(m));
       const modelsToTry = filteredModels.length > 0 ? filteredModels : candidateModels;
 
+      const { url, headers } = buildGeminiInteractionsEndpoint(apiKey);
       let resp: Response | null = null;
       let lastErr: Error | null = null;
       let saw404 = false;
@@ -271,22 +344,13 @@ export class GeminiVoiceEngine {
       let capturedRetryMs = this.cooldownMs;
       for (let i = 0; i < modelsToTry.length; i++) {
         const modelId = modelsToTry[i];
-        const { url, headers } = buildGeminiEndpoint(modelId, apiKey);
         const attempt = await fetch(url, {
           method: "POST",
           headers,
           signal: controller?.signal,
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName },
-                },
-              },
-            },
-          }),
+          body: JSON.stringify(
+            buildGeminiInteractionsTtsBody(modelId, clean, stylePrompt, voiceName)
+          ),
         });
 
         if (isCancelled()) return null;
@@ -350,29 +414,15 @@ export class GeminiVoiceEngine {
         throw lastErr ?? new Error("Gemini TTS unavailable");
       }
 
-      const payload = (await resp.json()) as {
-        candidates?: Array<{
-          content?: {
-            parts?: Array<{
-              inlineData?: { mimeType?: string; data?: string };
-              inline_data?: { mime_type?: string; data?: string };
-            }>;
-          };
-        }>;
-      };
+      const payload = (await resp.json()) as GeminiTtsAudioPayload;
+      const extracted = extractGeminiTtsAudio(payload);
+      if (!extracted) throw new Error("No audio data returned by Gemini TTS");
 
-      const parts = payload.candidates?.[0]?.content?.parts ?? [];
-      const audioPart = parts.find((p) => p.inlineData?.data || p.inline_data?.data);
-      const rawData = audioPart?.inlineData?.data ?? audioPart?.inline_data?.data;
-      const mimeType =
-        audioPart?.inlineData?.mimeType ?? audioPart?.inline_data?.mime_type ?? "";
-      if (!rawData) throw new Error("No audio data returned by Gemini TTS");
-
-      const bytes = base64ToBytes(rawData);
-      const lowMime = mimeType.toLowerCase();
+      const bytes = base64ToBytes(extracted.data);
+      const lowMime = extracted.mimeType.toLowerCase();
       let rawAudio: RawAudio;
       if (!lowMime || lowMime.includes("l16") || lowMime.includes("pcm")) {
-        const sampleRate = parseSampleRateFromMime(mimeType);
+        const sampleRate = extracted.sampleRate ?? parseSampleRateFromMime(extracted.mimeType);
         const samples = decodePcm16ToFloat32(bytes);
         rawAudio = { samples, sampleRate };
       } else {
@@ -433,7 +483,7 @@ export class GeminiVoiceEngine {
     voicePreset: string,
     voiceName: string
   ): string {
-    return `${lang}|${voicePreset}|${voiceName}|${clean}`;
+    return `${VOICE_CACHE_KEY_VERSION}|${lang}|${voicePreset}|${voiceName}|${clean}`;
   }
 
   private _canUsePersistentCache(): boolean {

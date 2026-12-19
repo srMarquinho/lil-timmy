@@ -43,6 +43,16 @@ export function buildGeminiStreamEndpoint(
   };
 }
 
+export function buildGeminiInteractionsEndpoint(
+  apiKey: string
+): { url: string; headers: Record<string, string> } {
+  const cleanKey = normalizeApiKey(apiKey);
+  return {
+    url: `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(cleanKey)}`,
+    headers: { "Content-Type": "application/json" },
+  };
+}
+
 function getEnvGeminiApiKey(): string {
   const raw = import.meta.env?.VITE_GEMINI_API_KEY;
   return typeof raw === "string" ? normalizeApiKey(raw) : "";
