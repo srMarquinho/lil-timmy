@@ -147,12 +147,8 @@ export class AiAudioPlayer {
   }
 
   stop(): void {
-    if (this.activePlaybackDone) {
-      const done = this.activePlaybackDone;
-      this.activePlaybackDone = null;
-      done();
-    }
-
+    // Stop the active Web Audio source BEFORE resolving activePlaybackDone,
+    // because activePlaybackDone clears activeSource to null.
     this._stopOscillators();
     if (this.activeSource) {
       const src = this.activeSource;
@@ -168,6 +164,12 @@ export class AiAudioPlayer {
       } catch {
         // Ignore disconnect errors.
       }
+    }
+
+    if (this.activePlaybackDone) {
+      const done = this.activePlaybackDone;
+      this.activePlaybackDone = null;
+      done();
     }
   }
 
@@ -197,6 +199,9 @@ export class AiAudioPlayer {
     const stretched = wsolaTimeStretch(rawAudio.samples, stretchFactor, rawAudio.sampleRate);
     const audioBuffer = ctx.createBuffer(1, stretched.length, rawAudio.sampleRate);
     audioBuffer.getChannelData(0).set(stretched);
+
+    // Ensure any previous Web Audio source is stopped before starting a new one.
+    this.stop();
 
     const source = ctx.createBufferSource();
     source.buffer = audioBuffer;

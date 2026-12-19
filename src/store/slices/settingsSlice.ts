@@ -47,15 +47,21 @@ export function createSettingsSlice(
   ctx: RobotStoreContext
 ): SettingsSlice {
   const { initialSettings, voice, applySettings } = ctx;
-  const previewTimers: Partial<Record<"ai" | "browser", number>> = {};
+  let previewTimer: number | null = null;
 
-  const schedulePreview = (key: "ai" | "browser", run: () => void) => {
-    const existing = previewTimers[key];
-    if (existing !== undefined) {
-      window.clearTimeout(existing);
+  const cancelPendingPreview = () => {
+    if (previewTimer !== null) {
+      window.clearTimeout(previewTimer);
+      previewTimer = null;
     }
-    previewTimers[key] = window.setTimeout(() => {
-      delete previewTimers[key];
+  };
+
+  const schedulePreview = (run: () => void) => {
+    cancelPendingPreview();
+    // Silence whatever voice is currently speaking right away as the slider moves.
+    voice.stop();
+    previewTimer = window.setTimeout(() => {
+      previewTimer = null;
       run();
     }, 450);
   };
@@ -93,15 +99,18 @@ export function createSettingsSlice(
     },
 
     toggleLanguage: () => {
+      cancelPendingPreview();
       const next: Language = get().settings.language === "pt" ? "en" : "pt";
       void get().runCommand({ action: "lang", arg: next });
     },
 
     changeLanguage: (lang) => {
+      cancelPendingPreview();
       void get().runCommand({ action: "lang", arg: lang });
     },
 
     selectVoice: (preset) => {
+      cancelPendingPreview();
       void get().runCommand({ action: "voice", arg: preset });
     },
 
@@ -110,6 +119,7 @@ export function createSettingsSlice(
     },
 
     changeSystemVoice: (voiceURI) => {
+      cancelPendingPreview();
       const lang = get().settings.language;
       applySettings((prev) => ({
         ...prev,
@@ -127,7 +137,7 @@ export function createSettingsSlice(
 
     changePitchBoost: (boost) => {
       applySettings((prev) => ({ ...prev, voicePitchBoost: boost }));
-      schedulePreview("ai", () => {
+      schedulePreview(() => {
         const { language: lang, voicePreset } = get().settings;
         speakCurrentVoiceSample(lang, voicePreset);
       });
@@ -135,13 +145,14 @@ export function createSettingsSlice(
 
     changeBrowserPitchBoost: (boost) => {
       applySettings((prev) => ({ ...prev, browserPitchBoost: boost }));
-      schedulePreview("browser", () => {
+      schedulePreview(() => {
         const { language: lang, voicePreset } = get().settings;
         previewBrowserVoiceSample(lang, voicePreset);
       });
     },
 
     testBrowserFallbackVoice: () => {
+      cancelPendingPreview();
       const { language: lang, voicePreset } = get().settings;
       previewBrowserVoiceSample(lang, voicePreset);
     },
@@ -249,12 +260,14 @@ export function createSettingsSlice(
     },
 
     toggleAiVoice: (enabled) => {
+      cancelPendingPreview();
       const lang = get().settings.language;
       const nextSettings = applySettings((prev) => ({ ...prev, aiVoiceEnabled: enabled }));
       speakCurrentVoiceSample(lang, nextSettings.voicePreset);
     },
 
     retryAiVoice: () => {
+      cancelPendingPreview();
       voice.clearRateLimitCooldown();
       set((state) => ({
         brainState: {

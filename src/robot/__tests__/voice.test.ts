@@ -950,4 +950,42 @@ describe("Bilingual voice preset catalog & Voice selection", () => {
       volume: 1.0,
     });
   });
+
+  it("stops and disconnects the active AI Web Audio source when cancelled or interrupted by a new pitch", async () => {
+    const startedSources: MockAudioSource[] = [];
+    const MockAudioContext = createMockAudioContextClass({
+      onStart: (src) => startedSources.push(src),
+    });
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(makeOkAudioResponse()));
+    vi.stubGlobal("window", {
+      AudioContext: MockAudioContext,
+      speechSynthesis: {
+        getVoices: () => [],
+        cancel: vi.fn(),
+        speak: vi.fn(),
+        addEventListener: () => {},
+      },
+    });
+
+    const settings = structuredClone(DEFAULT_CONFIG);
+    settings.geminiApiKey = "test-cancel-key";
+    settings.aiVoiceEnabled = true;
+    settings.voicePitchBoost = 1.0;
+
+    const voice = new Voice(settings);
+    voice.speak("Pitch test sample!", "en");
+    await vi.waitFor(() => expect(startedSources).toHaveLength(1));
+
+    const firstSource = startedSources[0];
+    expect(firstSource.stop).not.toHaveBeenCalled();
+
+    // Sliding the pitch starts a new preview while the first source is still playing
+    settings.voicePitchBoost = 1.25;
+    voice.speak("Pitch test sample!", "en");
+    await vi.waitFor(() => expect(startedSources).toHaveLength(2));
+
+    expect(firstSource.stop).toHaveBeenCalledTimes(1);
+    expect(firstSource.disconnect).toHaveBeenCalledTimes(1);
+  });
 });

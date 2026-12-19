@@ -949,4 +949,67 @@ describe("useRobotStore (Zustand shared store)", () => {
     // Reset homeCity so other tests stay clean
     useRobotStore.getState().updateHomeCity("");
   });
+
+  it("cancels the currently playing voice immediately when sliding AI or browser pitch (EN + PT-BR)", async () => {
+    vi.useFakeTimers();
+
+    class FakeUtterance {
+      text: string;
+      lang = "";
+      pitch = 1;
+      rate = 1;
+      volume = 1;
+      onstart?: () => void;
+      onend?: () => void;
+      onerror?: () => void;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    const cancelMock = vi.fn();
+    const spoken: FakeUtterance[] = [];
+    vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+    vi.stubGlobal("window", {
+      setTimeout: globalThis.setTimeout.bind(globalThis),
+      clearTimeout: globalThis.clearTimeout.bind(globalThis),
+      speechSynthesis: {
+        getVoices: () => [],
+        cancel: cancelMock,
+        speak: (utter: FakeUtterance) => {
+          spoken.push(utter);
+          utter.onstart?.();
+        },
+        addEventListener: () => {},
+      },
+    });
+
+    useRobotStore.getState().updateApiKey("");
+    await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
+    spoken.length = 0;
+
+    // Start a pitch preview and let it begin speaking
+    useRobotStore.getState().changeBrowserPitchBoost(1.1);
+    vi.advanceTimersByTime(450);
+    expect(spoken).toHaveLength(1);
+    expect(useRobotStore.getState().isSpeaking).toBe(true);
+
+    // Immediately sliding the pitch again must cancel the previous voice right away (before 450ms debounce)
+    cancelMock.mockClear();
+    useRobotStore.getState().changeBrowserPitchBoost(1.25);
+    expect(cancelMock).toHaveBeenCalledTimes(1);
+    expect(useRobotStore.getState().isSpeaking).toBe(false);
+
+    // Sliding the AI pitch slider before the browser preview fires must cancel the pending browser preview
+    cancelMock.mockClear();
+    await useRobotStore.getState().runCommand({ action: "lang", arg: "pt" });
+    spoken.length = 0;
+    useRobotStore.getState().changeBrowserPitchBoost(1.3);
+    useRobotStore.getState().changePitchBoost(1.15);
+    vi.advanceTimersByTime(450);
+
+    // Only the latest slider preview fires — never both overlapping
+    expect(spoken).toHaveLength(1);
+    expect(spoken[0].lang).toBe("pt-BR");
+  });
 });
