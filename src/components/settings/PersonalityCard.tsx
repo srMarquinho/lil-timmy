@@ -6,6 +6,7 @@ export function PersonalityCard() {
     labels,
     robotNameField,
     ownerNameField,
+    homeCityField,
     languageOptions,
     onChangeLanguage,
   } = usePresenter();
@@ -38,6 +39,18 @@ export function PersonalityCard() {
           />
         </label>
       </div>
+      <label className="field">
+        <span>{labels.homeCity}</span>
+        <input
+          type="text"
+          maxLength={48}
+          placeholder={labels.homeCityPlaceholder}
+          value={homeCityField.value}
+          onChange={(ev) => homeCityField.onChange(ev.target.value)}
+          onBlur={homeCityField.onCommit}
+        />
+        <small className="hint">{labels.homeCityHint}</small>
+      </label>
       <div className="field">
         <span>{labels.language}</span>
         <div className="segmented" role="group" aria-label={labels.language}>

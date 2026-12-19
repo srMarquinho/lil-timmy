@@ -192,4 +192,70 @@ describe("Bilingual command parser (EN + PT-BR)", () => {
     expect(parseCommand("ninja face")).toEqual({ action: "face", arg: "ninja" });
     expect(parseCommand("estilo ninja")).toEqual({ action: "face_style", arg: "mech" });
   });
+
+  it("parses EN and PT-BR personal assistant commands (time, date, weather, timers, coin, dice)", () => {
+    // Time
+    expect(parseCommand("what time is it?")).toEqual({ action: "time", arg: "" });
+    expect(parseCommand("what's the time")).toEqual({ action: "time", arg: "" });
+    expect(parseCommand("que horas são?")).toEqual({ action: "time", arg: "" });
+    expect(parseCommand("me diz as horas")).toEqual({ action: "time", arg: "" });
+
+    // Date
+    expect(parseCommand("what day is it today?")).toEqual({ action: "date", arg: "" });
+    expect(parseCommand("what's the date")).toEqual({ action: "date", arg: "" });
+    expect(parseCommand("que dia é hoje?")).toEqual({ action: "date", arg: "" });
+    expect(parseCommand("qual é a data")).toEqual({ action: "date", arg: "" });
+
+    // Weather (with and without city, today and tomorrow)
+    expect(parseCommand("what's the weather?")).toEqual({
+      action: "weather",
+      arg: { city: "", forecast: "now" },
+    });
+    expect(parseCommand("what's the weather in London?")).toEqual({
+      action: "weather",
+      arg: { city: "London", forecast: "now" },
+    });
+    expect(parseCommand("weather in New York tomorrow")).toEqual({
+      action: "weather",
+      arg: { city: "New York", forecast: "tomorrow" },
+    });
+    expect(parseCommand("como está o tempo em São Paulo?")).toEqual({
+      action: "weather",
+      arg: { city: "São Paulo", forecast: "now" },
+    });
+    expect(parseCommand("vai chover amanhã?")).toEqual({
+      action: "weather",
+      arg: { city: "", forecast: "tomorrow" },
+    });
+    expect(parseCommand("weather in the morning")).toEqual({
+      action: "weather",
+      arg: { city: "", forecast: "now" },
+    });
+
+    // Timers
+    expect(parseCommand("set a timer for 5 minutes")).toEqual({
+      action: "timer_set",
+      arg: { durationMs: 5 * 60 * 1000 },
+    });
+    expect(parseCommand("timer for 1 minute 30 seconds")).toEqual({
+      action: "timer_set",
+      arg: { durationMs: 90 * 1000 },
+    });
+    expect(parseCommand("coloca um timer de 2 minutos")).toEqual({
+      action: "timer_set",
+      arg: { durationMs: 2 * 60 * 1000 },
+    });
+    expect(parseCommand("how much time left")).toEqual({ action: "timer_status", arg: "" });
+    expect(parseCommand("quanto tempo falta")).toEqual({ action: "timer_status", arg: "" });
+    expect(parseCommand("cancel timer")).toEqual({ action: "timer_cancel", arg: "" });
+    expect(parseCommand("cancela o timer")).toEqual({ action: "timer_cancel", arg: "" });
+
+    // Coin flip & dice roll
+    expect(parseCommand("flip a coin")).toEqual({ action: "coin_flip", arg: "" });
+    expect(parseCommand("cara ou coroa")).toEqual({ action: "coin_flip", arg: "" });
+    expect(parseCommand("roll a dice")).toEqual({ action: "dice_roll", arg: { sides: 6 } });
+    expect(parseCommand("roll a d20")).toEqual({ action: "dice_roll", arg: { sides: 20 } });
+    expect(parseCommand("joga um dado")).toEqual({ action: "dice_roll", arg: { sides: 6 } });
+    expect(parseCommand("rola um d12")).toEqual({ action: "dice_roll", arg: { sides: 12 } });
+  });
 });

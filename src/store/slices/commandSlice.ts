@@ -1,10 +1,26 @@
 // Command slice: turns parsed voice/text commands and quick-action chips
-// into robot moves, language switches, voice changes, and tricks.
+// into robot moves, personal assistant replies, language switches, voice changes, and tricks.
 
+import {
+  MAX_TIMER_MS,
+  fetchWeatherReply,
+  flipCoinReply,
+  formatDateReply,
+  formatTimeReply,
+  formatTimerDuration,
+  rollDiceReply,
+} from "../../robot/assistant.ts";
 import { EXPRESSION_META, FACE_STYLE_LABELS, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
 import type { BleMoveCommand } from "../../types.ts";
+import { ASSISTANT_STRINGS } from "../../utils/assistantLabels.ts";
 import { QUICK_CHIP_PROMPTS } from "../../utils/uiLabels.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
+
+interface ActiveTimer {
+  handle: ReturnType<typeof setTimeout>;
+  endsAt: number;
+  durationMs: number;
+}
 
 const MOVE_TO_BLE: Record<
   "forward" | "backward" | "left" | "right" | "spin" | "dance" | "stop",
@@ -30,12 +46,21 @@ export function createCommandSlice(
   ctx: RobotStoreContext
 ): CommandSlice {
   const { ble, ears, vision, voice, applySettings } = ctx;
+  let activeTimer: ActiveTimer | null = null;
+
+  const clearActiveTimer = () => {
+    if (activeTimer) {
+      globalThis.clearTimeout(activeTimer.handle);
+      activeTimer = null;
+    }
+  };
 
   return {
     runCommand: async (cmd) => {
       ctx.recordInteraction();
       const lang = get().settings.language;
       const S = STRINGS[lang];
+      const A = ASSISTANT_STRINGS[lang];
 
       if (cmd.action === "lang") {
         ctx.abortBrain();
@@ -71,6 +96,86 @@ export function createCommandSlice(
         ble.triggerSimBump("front", 12, 2000);
         const res = await ble.sendCommand("FWD");
         if (res !== "bump") get().say(S.wallClear, "happy");
+        return;
+      }
+
+      if (cmd.action === "time") {
+        const reply = formatTimeReply(lang);
+        get().say(reply.text, reply.mood);
+        return;
+      }
+
+      if (cmd.action === "date") {
+        const reply = formatDateReply(lang);
+        get().say(reply.text, reply.mood);
+        return;
+      }
+
+      if (cmd.action === "weather") {
+        const homeCity = get().settings.homeCity;
+        const displayCity = cmd.arg.city || homeCity || undefined;
+        ctx.abortBrain();
+        ctx.setExpression("thinking", { speechText: A.weatherChecking(displayCity) });
+        const reply = await fetchWeatherReply({
+          city: cmd.arg.city,
+          homeCity,
+          forecast: cmd.arg.forecast,
+          lang,
+        });
+        get().say(reply.text, reply.mood);
+        return;
+      }
+
+      if (cmd.action === "timer_set") {
+        const durationMs = cmd.arg.durationMs;
+        if (durationMs < 1000 || durationMs > MAX_TIMER_MS) {
+          get().say(A.timerTooLong, "surprised");
+          return;
+        }
+        clearActiveTimer();
+        const durationLabel = formatTimerDuration(durationMs, lang);
+        const endsAt = Date.now() + durationMs;
+        const handle = globalThis.setTimeout(() => {
+          activeTimer = null;
+          ctx.recordInteraction();
+          const currentLang = get().settings.language;
+          const doneLabel = formatTimerDuration(durationMs, currentLang);
+          get().say(ASSISTANT_STRINGS[currentLang].timerDone(doneLabel), "party");
+        }, durationMs);
+        activeTimer = { handle, endsAt, durationMs };
+        get().say(A.timerSet(durationLabel), "excited");
+        return;
+      }
+
+      if (cmd.action === "timer_status") {
+        if (!activeTimer) {
+          get().say(A.timerNoneActive, "thinking");
+          return;
+        }
+        const remainingMs = Math.max(1000, activeTimer.endsAt - Date.now());
+        get().say(A.timerRemaining(formatTimerDuration(remainingMs, lang)), "happy");
+        return;
+      }
+
+      if (cmd.action === "timer_cancel") {
+        if (!activeTimer) {
+          get().say(A.timerNoneActive, "thinking");
+          return;
+        }
+        clearActiveTimer();
+        get().say(A.timerCancelled, "neutral");
+        return;
+      }
+
+      if (cmd.action === "coin_flip") {
+        const reply = flipCoinReply(lang);
+        get().say(reply.text, reply.mood);
+        return;
+      }
+
+      if (cmd.action === "dice_roll") {
+        const reply = rollDiceReply(cmd.arg.sides, lang);
+        get().say(reply.text, reply.mood);
         return;
       }
 

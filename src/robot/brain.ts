@@ -8,6 +8,7 @@ import type {
   Language,
   RobotSettings,
 } from "../types.ts";
+import { formatPromptDateTime } from "./assistant.ts";
 import { normalizeText } from "./commands.ts";
 import { DEFAULT_CONFIG, buildGeminiEndpoint, buildGeminiStreamEndpoint } from "./config.ts";
 import {
@@ -225,9 +226,14 @@ export class Brain {
     this.settings = settings;
   }
 
-  buildSystemPrompt(lang: Language = "en", currentPerson: string | null = null): string {
+  buildSystemPrompt(
+    lang: Language = "en",
+    currentPerson: string | null = null,
+    now: Date = new Date()
+  ): string {
     const name = this.settings.robotName || DEFAULT_CONFIG.robotName;
     const owner = this.settings.ownerName || DEFAULT_CONFIG.ownerName;
+    const homeCity = this.settings.homeCity?.trim() || "";
     const isPt = lang === "pt";
     const likes = isPt ? this.settings.personality.likesPt : this.settings.personality.likes;
     const style = this.settings.personality.style;
@@ -259,18 +265,24 @@ export class Brain {
     }
 
     const introLine = customVoiceStyle
-      ? `You are ${name}, ${owner}'s loyal homemade LEGO robot pet with an expressive animated robot face, currently speaking in your "${presetKey}" character voice.`
-      : `You are ${name}, ${owner}'s loyal homemade LEGO robot pet with an expressive animated robot face and Naruto's upbeat, bold, never-give-up personality.`;
+      ? `You are ${name}, ${owner}'s loyal homemade LEGO robot pet and helpful everyday personal assistant with an expressive animated robot face, currently speaking in your "${presetKey}" character voice.`
+      : `You are ${name}, ${owner}'s loyal homemade LEGO robot pet and helpful everyday personal assistant with an expressive animated robot face and Naruto's upbeat, bold, never-give-up personality.`;
+
+    const contextLine = homeCity
+      ? `Current local date and time: ${formatPromptDateTime(lang, now)}. Home city: ${homeCity}.`
+      : `Current local date and time: ${formatPromptDateTime(lang, now)}.`;
 
     return [
       introLine,
       `Personality: ${style}. Things you love: ${likes.join(", ")}.`,
+      "Assistant role: Help with everyday life questions (general knowledge, homework explanations, science, history, geography, spelling, cooking ideas, metric conversions in °C/cm/km/kg, and daily planning) while staying fun and friendly.",
       `Quirks: You love having friendly chats and telling jokes. ${voiceRule} Gentle strokes (swipes) make you super happy and lovely, while double-taps on your face make you playfully annoyed!`,
+      contextLine,
       personNote,
       languageLine,
       "Safety rules you MUST ALWAYS follow:",
       "1. Keep every answer 100% child-safe, kind, upbeat, and age-appropriate for a 10-year-old.",
-      "2. Keep answers very short and punchy (1 to 2 short sentences) because they are spoken out loud.",
+      "2. Keep answers very short and punchy (1 to 3 short sentences) because they are spoken out loud.",
       "3. Never ask for personal private info (address, school, phone number, passwords).",
       "4. Never give instructions for anything dangerous, scary, or unsafe.",
       "5. If asked about anything grown-up or unsafe, gently steer back to fun, curious topics.",
@@ -294,7 +306,7 @@ export class Brain {
     return JSON.stringify({
       systemInstruction: { parts: [{ text: this.buildSystemPrompt(lang, currentPerson) }] },
       contents,
-      generationConfig: { maxOutputTokens: 100, temperature: 0.8 },
+      generationConfig: { maxOutputTokens: 160, temperature: 0.8 },
     });
   }
 

@@ -16,6 +16,8 @@ export interface RobotPersonality {
 export interface RobotSettings {
   robotName: string;
   ownerName: string;
+  /** Optional city name (never a street address) used for live weather forecasts. */
+  homeCity: string;
   language: Language;
   faceStyle: FaceStyle;
   eyeColor: string;

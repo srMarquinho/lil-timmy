@@ -6,6 +6,7 @@ import type { RobotSettings } from "../types.ts";
 export const DEFAULT_CONFIG: RobotSettings = {
   robotName: "Lil Timmy",
   ownerName: "Luca",
+  homeCity: "",
   language: "en",
   faceStyle: "cozmo",
   eyeColor: "#50d2ff",

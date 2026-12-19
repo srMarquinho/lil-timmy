@@ -20,7 +20,8 @@ A family robot built **step by step** by a 10-year-old and their dad, using a
 | 🍩 **Quiet Doughnut Standby Mode** | After 2.5 minutes idle (or via the Remote Control), quietly munches frosted sprinkled doughnuts in 5 flavours with zero talking or motor movement | [`src/components/standbyDonuts.ts`](src/components/standbyDonuts.ts) |
 | 👂 **Bilingual Ears & Wake Word** | Listens in `EN` & `PT-BR`, responds to `"Hey Lil Timmy"` / `"Ei Lil Timmy"` / `"Oi Lil Timmy"` with a 10 s follow-up window, and auto-mutes while talking | [`src/robot/ears.ts`](src/robot/ears.ts) |
 | 🗣️ **22 Character Voices (Dual Engine)** | Expressive **Gemini AI TTS** with Web Audio FX + RAM/IndexedDB audio cache, plus automatic **Browser Speech** fallback | [`src/robot/voice.ts`](src/robot/voice.ts), [`src/robot/voice/`](src/robot/voice) |
-| 🧠 **Kid-Safe Streaming AI + Offline Buddy** | Streams short, child-safe Gemini replies sentence-by-sentence, remembers recent chat, and falls back to built-in bilingual jokes, science facts & maths | [`src/robot/brain.ts`](src/robot/brain.ts) |
+| 🧠 **Kid-Safe Streaming AI + Offline Buddy** | Streams short, child-safe Gemini replies sentence-by-sentence, remembers recent chat, answers everyday life questions, and falls back to built-in bilingual jokes, science facts & maths | [`src/robot/brain.ts`](src/robot/brain.ts) |
+| 🗓️ **Everyday Personal Assistant** | Tells the local **time & date**, fetches live metric **weather** (`°C`, `km/h` via keyless Open-Meteo for any city or your saved Home City), sets spoken **timers**, flips coins, and rolls dice (`d6`–`d100`) in EN & PT-BR | [`src/robot/assistant.ts`](src/robot/assistant.ts), [`src/utils/assistantLabels.ts`](src/utils/assistantLabels.ts) |
 | 👀 **Private On-Device Face Recognition** | Recognises enrolled family members via the front camera (100% private in browser `localStorage`), greets them by name, and answers `"Who am I?"` | [`src/robot/vision.ts`](src/robot/vision.ts) |
 | 🚗 **LEGO Tank Movement over BLE** | Wireless Bluetooth LE driving (`FWD`, `BACK`, `LEFT`, `RIGHT`, `SPIN`, `DANCE`, `STOP`) for Red 2-pin Geekservos + DRV8833 or 3-pin 360° Geekservos, plus built-in **Simulation Mode** | [`src/robot/ble.ts`](src/robot/ble.ts), [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
 | 🛑 **100 Hz Table-Edge & Wall-Bump Safety** | 3× downward 3.3 V IR cliff sensors stop Lil Timmy within 10 ms at table edges, plus a front 3.3 V ultrasonic sonar (`HC-SR04P` / `RCWL-1601`) brakes 15 cm before walls | [`firmware/robot_body/robot_body.ino`](firmware/robot_body/robot_body.ino) |
@@ -83,8 +84,8 @@ Lil Timmy has **two completely separate voice engines** that never talk over eac
 ### 6. 🧠 Kid-Safe Streaming AI Brain + Offline Buddy
 - **Streaming Gemini AI (`gemini-3.5-flash-lite` by default):**
   - Streams replies sentence-by-sentence so Lil Timmy starts speaking right away instead of waiting for a full response.
-  - Remembers the last **10 conversation turns**, knows his **robot name**, his **owner's name**, who he is currently looking at, and speaks in the style of his active **voice preset**.
-  - **Hardwired child-safety guardrails:** Always 100% kid-safe, kind, upbeat, short (1–2 sentences), never asks for personal info (address, school, phone, passwords), and gently steers away from anything unsafe.
+  - Remembers the last **10 conversation turns**, knows his **robot name**, his **owner's name**, the **current local date & time**, your optional **Home City**, who he is currently looking at, and speaks in the style of his active **voice preset**.
+  - Acts as a helpful **everyday personal assistant** (general knowledge, homework explanations, science, history, geography, spelling, cooking ideas, metric conversions) while keeping **hardwired child-safety guardrails**: always 100% kid-safe, kind, upbeat, short (1–3 sentences), never asks for personal info (address, school, phone, passwords), and gently steers away from anything unsafe.
 - **Live AI Status Icon, Source Tag & Key Tester:**
   - A clean, frameless **AI Status Icon** in the top bar (hidden during doughnut standby and Gaming Remote) shows Lil Timmy's combined **AI Brain + AI Voice** state at a glance — tap it to reveal a compact status card with the full explanation and live countdown (persisted in `localStorage` so reloads keep counting down without making wasted `429` calls), while the **Settings cog** always opens `⚙️ Settings` on the first tab (**Hardware**).
   - Every chat reply shows a tiny matching **source tag** above the subtitle and tailors what Lil Timmy says out loud in EN & PT-BR so you always know *which* brain answered and *why*.
@@ -99,8 +100,9 @@ Lil Timmy has **two completely separate voice engines** that never talk over eac
 | **No Internet** | 📡 Wi-Fi Off · **Amber** (`#ffd37a`) | `happy` | **Fallback (Offline)** — no internet connection (auto-recovers when Wi-Fi returns) | Tells you there is no internet right now and offers offline jokes/maths |
 | **Temporary Error (`5xx` / timeout)** | ⚠️ Shield Alert · **Amber** (`#ffd37a`) | `happy` | **Fallback (Temporary Error)** — temporary Gemini hiccup | Tells you AI had a tiny hiccup and the backup brain jumped in |
 
-- **Built-in Offline Buddy (no API key needed):**
-  - Works 100% offline in both English and Portuguese: greetings, `"Who are you?"` / `"Who is your owner?"`, random kid-friendly **jokes**, **space & dinosaur science facts**, and a **spoken maths helper** (`+`, `-`, `*`/`x`, `/`, plus `mais`, `menos`, `vezes`, `dividido por`).
+- **Built-in Everyday Personal Assistant & Offline Buddy (no API key needed):**
+  - **100% offline in EN & PT-BR:** current local **time**, **date & day of the week**, spoken **countdown timers** (`set`, `status`, `cancel`), **coin flips**, **dice rolls** (`d6` or custom `dN`), greetings, `"Who are you?"` / `"Who is your owner?"`, random kid-friendly **jokes**, **space & dinosaur science facts**, and a **spoken maths helper** (`+`, `-`, `*`/`x`, `/`, plus `mais`, `menos`, `vezes`, `dividido por`).
+  - **Live metric weather (no API key needed):** asks Open-Meteo for current weather or tomorrow's forecast (`°C`, `km/h`) with matching robot faces (`cool`, `rainbow`, `lightning`, `snowman`, `frozen`, `fire`) — name any city, save an optional **Home City** (city name only, never a street address) in `⚙️ Settings` → **Profile**, or let the browser share your approximate area.
 
 ### 7. 👀 Private On-Device Family Face Recognition
 - Uses the Pixel 4 front camera (`FaceDetector` API when available, with centre-crop fallback) and lightweight on-device 24×24 greyscale cosine matching — **zero external servers or CDNs**.
@@ -118,6 +120,10 @@ All commands are accent-insensitive and work in both **English** and **Brazilian
 | **Switch Voice** | `"pirate voice"`, `"talk like a robot"`, `"gumball"`, `"richard"`, `"list voices"` | `"voz de pirata"`, `"fala como robô"`, `"gumball"`, `"richard"`, `"quais vozes"` |
 | **Face Style** | `"pixel face"`, `"visor mode"`, `"ninja style"`, `"cozmo style"` | `"rosto pixel"`, `"modo visor"`, `"estilo ninja"`, `"rosto cozmo"` |
 | **100 Expressions** | `"surprised face"`, `"make a pirate face"`, `"ninja"`, `"dragon"` | `"cara de surpreso"`, `"rosto de pirata"`, `"ninja"`, `"dragão"` |
+| **Time & Date** | `"what time is it?"`, `"what day is it?"`, `"what's the date?"` | `"que horas são?"`, `"que dia é hoje?"`, `"qual é a data?"` |
+| **Live Weather** | `"what's the weather?"`, `"weather in London"`, `"will it rain tomorrow?"` | `"como está o tempo?"`, `"tempo em São Paulo"`, `"vai chover amanhã?"` |
+| **Timers** | `"set a timer for 5 minutes"`, `"how much time left?"`, `"cancel timer"` | `"coloca um timer de 5 minutos"`, `"quanto tempo falta?"`, `"cancela o timer"` |
+| **Coin & Dice** | `"flip a coin"`, `"roll a dice"`, `"roll a d20"` | `"cara ou coroa"`, `"joga um dado"`, `"rola um d20"` |
 | **Face Recognition** | `"who am I?"`, `"do you know me?"` | `"quem sou eu?"`, `"você me conhece?"` |
 | **Table-Edge Test** | `"table edge"`, `"test cliff"` | `"beira da mesa"`, `"testar queda"` |
 | **Wall-Bump Test** | `"test wall"`, `"wall bump"`, `"obstacle"` | `"testar parede"`, `"obstáculo"` |

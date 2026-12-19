@@ -885,4 +885,69 @@ describe("useRobotStore (Zustand shared store)", () => {
 
     useRobotStore.getState().attachVideo(null);
   });
+
+  it("runs personal assistant commands (time, date, weather, timer, coin, dice) and saves homeCity", async () => {
+    vi.useFakeTimers();
+
+    await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
+    useRobotStore.getState().updateHomeCity("  London  ");
+    expect(useRobotStore.getState().settings.homeCity).toBe("London");
+
+    // Time & Date
+    await useRobotStore.getState().submitText("what time is it?");
+    expect(useRobotStore.getState().speechText).toMatch(/\d{2}:\d{2}/);
+
+    await useRobotStore.getState().submitText("what day is it?");
+    expect(useRobotStore.getState().speechText).toContain("Today is");
+
+    // Coin flip & Dice roll
+    await useRobotStore.getState().submitText("flip a coin");
+    expect(useRobotStore.getState().speechText).toMatch(/Heads|Tails/);
+
+    await useRobotStore.getState().submitText("roll a d20");
+    expect(useRobotStore.getState().speechText).toContain("d20");
+
+    // Live weather using saved homeCity
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.includes("geocoding-api.open-meteo.com")) {
+          return {
+            ok: true,
+            json: async () => ({
+              results: [{ name: "London", latitude: 51.5074, longitude: -0.1278 }],
+            }),
+          };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            current: { temperature_2m: 20, weather_code: 0, wind_speed_10m: 10 },
+          }),
+        };
+      })
+    );
+    await useRobotStore.getState().submitText("what's the weather?");
+    expect(useRobotStore.getState().speechText).toContain("London");
+    expect(useRobotStore.getState().speechText).toContain("20°C");
+    expect(useRobotStore.getState().expression).toBe("cool");
+
+    // Timer lifecycle: set -> status -> finishes with party mood
+    await useRobotStore.getState().submitText("set a timer for 10 seconds");
+    expect(useRobotStore.getState().speechText).toContain("10 seconds");
+
+    await useRobotStore.getState().submitText("how much time left");
+    expect(useRobotStore.getState().speechText).toContain("left");
+
+    vi.advanceTimersByTime(10_000);
+    expect(useRobotStore.getState().expression).toBe("party");
+    expect(useRobotStore.getState().speechText).toContain("Time's up");
+
+    // Cancel when no timer is active
+    await useRobotStore.getState().submitText("cancel timer");
+    expect(useRobotStore.getState().speechText).toContain("no timer");
+
+    // Reset homeCity so other tests stay clean
+    useRobotStore.getState().updateHomeCity("");
+  });
 });

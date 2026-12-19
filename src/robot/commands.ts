@@ -150,6 +150,70 @@ export function normalizeText(text: string): string {
     .trim();
 }
 
+/** Parses a spoken timer duration (e.g. "5 minutes", "1m 30s", "2 minutos e 10 segundos"). */
+export function parseTimerDurationMs(low: string): number | null {
+  if (/\b(half a minute|meio minuto)\b/.test(low)) {
+    return 30_000;
+  }
+
+  let totalSec = 0;
+  let matched = false;
+
+  const unitRe =
+    /\b(\d+|a|an|one|um|uma)\s*(hours?|hrs?|h|horas?|minutes?|mins?|m|minutos?|seconds?|secs?|segs?|s|segundos?)\b/g;
+  for (const match of low.matchAll(unitRe)) {
+    const rawNum = match[1];
+    const unit = match[2];
+    const value =
+      rawNum === "a" || rawNum === "an" || rawNum === "one" || rawNum === "um" || rawNum === "uma"
+        ? 1
+        : Number(rawNum);
+    if (!Number.isFinite(value) || value <= 0) continue;
+
+    if (unit.startsWith("h")) {
+      totalSec += value * 3600;
+      matched = true;
+    } else if (unit.startsWith("m")) {
+      totalSec += value * 60;
+      matched = true;
+    } else if (unit.startsWith("s")) {
+      totalSec += value;
+      matched = true;
+    }
+  }
+
+  if (!matched || totalSec <= 0) return null;
+  return totalSec * 1000;
+}
+
+const WEATHER_CITY_TRAILING_RE =
+  /\b(today|tomorrow|now|right now|tonight|please|hoje|amanha|amanhã|agora|por favor)\b/gi;
+
+function extractWeatherCity(rawText: string): string {
+  // Look for "in <City>" / "for <City>" (EN) or "em/na/no/de <Cidade>" (PT-BR)
+  const cleaned = String(rawText || "")
+    .replace(/[?!.,;:]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const match = /\b(?:in|for|em|na|no)\s+([a-zA-ZÀ-ÿ][a-zA-ZÀ-ÿ\s'-]{1,40})$/i.exec(cleaned);
+  if (!match) return "";
+  const candidate = match[1]
+    .replace(WEATHER_CITY_TRAILING_RE, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  // Ignore generic words or time-of-day phrases that aren't city names
+  const norm = normalizeText(candidate);
+  if (
+    !norm ||
+    /^(the|my|a|o|esta|essa|area|city|town|cidade|regiao|morning|afternoon|evening|night|the morning|the afternoon|the evening|manha|tarde|noite|de manha|a tarde|a noite)$/.test(
+      norm
+    )
+  ) {
+    return "";
+  }
+  return candidate;
+}
+
 export function parseCommand(
   text: string,
   voicePresets: readonly string[] = VOICE_PRESET_NAMES
@@ -225,6 +289,80 @@ export function parseCommand(
   // Stop immediately
   if (/^(stop|freeze|halt|brake|para|pare|parar|freia|chega)$/.test(low)) {
     return { action: "stop", arg: "" };
+  }
+
+  // Personal assistant: timers (cancel / status / set)
+  if (
+    /\b(cancel|stop|clear|delete|remove|cancela|cancelar|para|parar|apaga|apagar)\b/.test(low) &&
+    /\b(timer|alarm|countdown|cronometro|temporizador|despertador)\b/.test(low)
+  ) {
+    return { action: "timer_cancel", arg: "" };
+  }
+  if (
+    /\b(how much time|time left|timer status|check timer|quanto tempo falta|quanto falta no timer|como esta o timer)\b/.test(
+      low
+    )
+  ) {
+    return { action: "timer_status", arg: "" };
+  }
+  if (
+    /\b(timer|countdown|alarm|temporizador|cronometro|despertador|remind me in|me avisa em|me lembra em)\b/.test(
+      low
+    )
+  ) {
+    const durationMs = parseTimerDurationMs(low);
+    if (durationMs !== null) {
+      return { action: "timer_set", arg: { durationMs } };
+    }
+  }
+
+  // Personal assistant: current time
+  if (
+    /\b(what time is it|what s the time|whats the time|tell me the time|current time|got the time|have the time|time please|time now|que horas sao|que hora e|que horas e|me diz as horas|qual e a hora|qual a hora|que horas tem|horas por favor)\b/.test(
+      low
+    ) ||
+    /^(time|horas)$/.test(low)
+  ) {
+    return { action: "time", arg: "" };
+  }
+
+  // Personal assistant: today's date & day of week
+  if (
+    /\b(what day is it|what day is today|what s the date|whats the date|what date is it|today s date|todays date|what day of the week|what month is it|what year is it|que dia e hoje|qual e a data|qual a data|que dia da semana|em que mes estamos|em que ano estamos|data de hoje)\b/.test(
+      low
+    )
+  ) {
+    return { action: "date", arg: "" };
+  }
+
+  // Personal assistant: live weather (current or tomorrow, optional city)
+  if (
+    /\b(weather|forecast|temperature outside|is it raining|will it rain|going to rain|how hot is it|how cold is it|previsao do tempo|como esta o tempo|qual o tempo|qual e o tempo|vai chover|esta chovendo|ta chovendo|qual a temperatura|temperatura hoje|temperatura amanha|tempo hoje|tempo amanha|tempo em|tempo na|tempo no|clima)\b/.test(
+      low
+    )
+  ) {
+    const forecast: "now" | "tomorrow" = /\b(tomorrow|amanha)\b/.test(low) ? "tomorrow" : "now";
+    const city = extractWeatherCity(text);
+    return { action: "weather", arg: { city, forecast } };
+  }
+
+  // Personal assistant: coin flip & dice roll
+  if (
+    /\b(flip a coin|toss a coin|coin flip|heads or tails|joga uma moeda|jogar moeda|jogar uma moeda|lanca uma moeda|cara ou coroa)\b/.test(
+      low
+    )
+  ) {
+    return { action: "coin_flip", arg: "" };
+  }
+  if (
+    /\b(roll a dice|roll a die|roll dice|roll the dice|throw a dice|joga um dado|jogar dado|jogar um dado|rola um dado|rolar dado|rolar um dado)\b/.test(
+      low
+    ) ||
+    /\b(roll|joga|rola)\s+(a\s+|um\s+)?d(\d{1,3})\b/.test(low)
+  ) {
+    const dMatch = /\bd(\d{1,3})\b/.exec(low);
+    const sides = dMatch ? Math.min(100, Math.max(2, Number(dMatch[1]))) : 6;
+    return { action: "dice_roll", arg: { sides } };
   }
 
   // Movement orders (EN + PT-BR)

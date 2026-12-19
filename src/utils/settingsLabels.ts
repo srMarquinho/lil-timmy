@@ -14,6 +14,9 @@ export interface SettingsLabels {
     title: string;
     robotName: string;
     ownerName: string;
+    homeCity: string;
+    homeCityPlaceholder: string;
+    homeCityHint: string;
     language: string;
     languageOptions: Record<Language, string>;
   };
@@ -104,6 +107,9 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       title: "Robot Profile",
       robotName: "Robot Name",
       ownerName: "Owner Name",
+      homeCity: "Home City (Weather)",
+      homeCityPlaceholder: "e.g. London (optional)",
+      homeCityHint: "City name only (never a street address) — used when you ask for the weather.",
       language: "Language",
       languageOptions: {
         en: "English",
@@ -159,7 +165,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       offlineHintActive:
         "Currently the active brain (AI Brain is turned off or has no API key).",
       offlineAbilities:
-        "Works 100% offline in EN & PT-BR: friendly greetings, kid-safe jokes, space & dinosaur facts, spoken maths, and all robot commands.",
+        "Works 100% offline in EN & PT-BR: time, date, timers, coin flips, dice rolls, friendly greetings, kid-safe jokes, space & dinosaur facts, spoken maths, and all robot commands.",
       testOfflineBrain: "Test Offline Brain",
     },
     faces: {
@@ -209,6 +215,9 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       title: "Perfil do Robô",
       robotName: "Nome do Robô",
       ownerName: "Nome do Dono",
+      homeCity: "Cidade (Previsão do Tempo)",
+      homeCityPlaceholder: "ex.: São Paulo (opcional)",
+      homeCityHint: "Só o nome da cidade (nunca o endereço) — usado quando você perguntar o tempo.",
       language: "Idioma",
       languageOptions: {
         en: "English",
@@ -265,7 +274,7 @@ export const SETTINGS_LABELS: Record<Language, SettingsLabels> = {
       offlineHintActive:
         "Cérebro principal no momento (o Cérebro de IA está desativado ou sem chave).",
       offlineAbilities:
-        "Funciona 100% offline em EN e PT-BR: cumprimentos, piadas infantis, curiosidades de espaço e dinossauros, contas faladas e todos os comandos.",
+        "Funciona 100% offline em EN e PT-BR: horas, data, timers, cara ou coroa, dado, cumprimentos, piadas infantis, curiosidades de espaço e dinossauros, contas faladas e todos os comandos.",
       testOfflineBrain: "Testar Cérebro Offline",
     },
     faces: {

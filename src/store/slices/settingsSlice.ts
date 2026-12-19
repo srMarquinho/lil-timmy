@@ -34,6 +34,7 @@ export type SettingsSlice = Pick<
   | "retryAiVoice"
   | "updateName"
   | "updateOwnerName"
+  | "updateHomeCity"
   | "updateFaceStyle"
   | "updateEyeColor"
   | "changeScreenAlwaysOn"
@@ -274,6 +275,10 @@ export function createSettingsSlice(
 
     updateOwnerName: (owner) => {
       applySettings((prev) => ({ ...prev, ownerName: owner.trim() || DEFAULT_CONFIG.ownerName }));
+    },
+
+    updateHomeCity: (city) => {
+      applySettings((prev) => ({ ...prev, homeCity: city.trim().slice(0, 48) }));
     },
 
     updateFaceStyle: (faceStyle) => {

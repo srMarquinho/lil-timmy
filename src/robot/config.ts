@@ -108,6 +108,8 @@ export function loadSettings(): RobotSettings {
       typeof saved.ownerName === "string" && saved.ownerName.trim()
         ? saved.ownerName.trim()
         : base.ownerName;
+    const homeCity =
+      typeof saved.homeCity === "string" ? saved.homeCity.trim().slice(0, 48) : base.homeCity;
     const geminiModel =
       typeof saved.geminiModel === "string" &&
       saved.geminiModel.trim() &&
@@ -119,6 +121,7 @@ export function loadSettings(): RobotSettings {
       ...saved,
       robotName,
       ownerName,
+      homeCity,
       faceStyle: validFaceStyle,
       screenAlwaysOnMinutes: validScreenAlwaysOn,
       voicePreset: validVoicePreset,

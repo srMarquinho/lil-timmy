@@ -349,4 +349,17 @@ describe("Kid-safe bilingual Brain", () => {
       retryAfterMs: 19_000,
     });
   });
+
+  it("includes everyday personal assistant context, local date/time, and optional homeCity in system prompt", () => {
+    const customSettings = structuredClone(DEFAULT_CONFIG);
+    customSettings.homeCity = "London";
+    const brain = new Brain(customSettings);
+    const fixedNow = new Date(2026, 11, 19, 11, 13, 0);
+
+    const prompt = brain.buildSystemPrompt("en", "Sam", fixedNow);
+    expect(prompt).toContain("personal assistant");
+    expect(prompt).toContain("11:13");
+    expect(prompt).toContain("Home city: London");
+    expect(prompt).toContain("child-safe");
+  });
 });
