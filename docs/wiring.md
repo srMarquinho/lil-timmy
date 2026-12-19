@@ -4,6 +4,8 @@
 
 All pin numbers below match [`firmware/robot_body/robot_body.ino`](../firmware/robot_body/robot_body.ino).
 
+> 🖼️ **Interactive Visual Wiring Diagram:** Open [`docs/wiring-diagram.html`](./wiring-diagram.html) in your browser for the colour-coded White Mini Breadboard + TB6612FNG diagram with step-by-step wire highlighting and a tickable Kid & Dad checklist (works 100% offline!).
+
 ## Overview
 
 ```mermaid

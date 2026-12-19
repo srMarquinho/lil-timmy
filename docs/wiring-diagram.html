@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lil Timmy — White Mini Breadboard &amp; TB6612FNG Wiring Diagram</title>
+  <style>
+    :root {
+      --background: #0f172a;
+      --foreground: #f8fafc;
+      --card: #1e293b;
+      --border: #334155;
+      --muted-foreground: #94a3b8;
+      --warning: #f59e0b;
+      --link: #38bdf8;
+      --primary: #0ea5e9;
+      --primary-foreground: #082f49;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --foreground: #0f172a;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --muted-foreground: #475569;
+        --warning: #d97706;
+        --link: #0284c7;
+        --primary: #0284c7;
+        --primary-foreground: #ffffff;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 72rem;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    p { margin: 0; }
+
+    .subtitle {
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+      margin-top: 0.25rem;
+    }
+
+    .safety-box {
+      font-size: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--warning);
+      background: var(--card);
+    }
+
+    .safety-label {
+      font-weight: 700;
+      color: var(--warning);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1rem;
+    }
+
+    .explainer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.75rem;
+      font-size: 0.75rem;
+    }
+
+    .explainer-title {
+      font-weight: 700;
+      color: var(--foreground);
+      margin-bottom: 0.25rem;
+    }
+
+    .muted { color: var(--muted-foreground); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .filter-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-right: 0.25rem;
+    }
+
+    .group-btn {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+      border-radius: 0.375rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .group-btn:hover { color: var(--foreground); }
+
+    .group-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1rem;
+      margin-top: 0.625rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .swatch {
+      width: 1rem;
+      height: 0.25rem;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+
+    .diagram-scroll { overflow-x: auto; }
+    .diagram-host { min-width: 900px; }
+    .diagram-svg { width: 100%; height: auto; display: block; user-select: none; }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .checklist-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.75rem;
+      color: var(--link);
+      cursor: pointer;
+    }
+
+    .link-btn:hover { text-decoration: underline; }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      padding: 0.625rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--background);
+      cursor: pointer;
+      transition: border-color 150ms ease;
+    }
+
+    .check-item:hover { border-color: var(--primary); }
+
+    .check-item input {
+      margin-top: 0.15rem;
+      accent-color: var(--primary);
+    }
+
+    .check-done {
+      text-decoration: line-through;
+      color: var(--muted-foreground);
+    }
+
+    .who-badge {
+      display: inline-block;
+      padding: 0.1rem 0.375rem;
+      margin-right: 0.25rem;
+      border-radius: 0.25rem;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+    }
+
+    .tips-list {
+      margin: 0.625rem 0 0;
+      padding-left: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+
+    .tips-list strong { color: var(--foreground); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      padding: 0.05rem 0.25rem;
+      border-radius: 0.25rem;
+      background: var(--background);
+      border: 1px solid var(--border);
+    }
+
+    .wire {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity 180ms ease, stroke-width 180ms ease;
+    }
+    .wire-dim { opacity: 0.12; }
+    .wire-hi  { opacity: 1; }
+    .comp-dim { opacity: 0.35; transition: opacity 180ms ease; }
+    .comp-hi  { opacity: 1; transition: opacity 180ms ease; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>Lil Timmy — White Mini Breadboard + 1&times; TB6612FNG</h1>
+        <p class="subtitle">
+          Your eBay pack came with <strong>2&times; TB6612FNG</strong> boards — <strong>only use ONE!</strong> Put the 2nd one away as a spare.
+        </p>
+      </div>
+      <div class="safety-box">
+        <span class="safety-label">SAFETY:</span>
+        Unplug USB &amp; switch 4&times; AA <strong>OFF</strong> before moving wires!
+      </div>
+    </div>
+
+    <!-- Two Quick Explainers: White Block + 1x TB6612FNG -->
+    <div class="explainer-grid">
+      <div class="card">
+        <div class="explainer-title">1. What is the Pi Hut White Block? (Mini Breadboard)</div>
+        <p class="muted">
+          It's a <strong>plug-in wire joiner</strong> (no soldering!). Each vertical column of <strong>5 holes</strong> on the top half is connected underneath by a hidden metal clip, and each column of 5 holes on the bottom half is its own clip. The <strong>middle groove (trench)</strong> separates top from bottom.
+        </p>
+      </div>
+      <div class="card">
+        <div class="explainer-title">2. Why only ONE TB6612FNG?</div>
+        <p class="muted">
+          One TB6612FNG is a <strong>dual</strong> motor driver — side <strong>A</strong> drives the Left tank track and side <strong>B</strong> drives the Right tank track. Push its legs <strong>straddling the middle groove</strong> of the white block so the top pins and bottom pins never touch!
+        </p>
+      </div>
+    </div>
+
+    <!-- Highlight Filter Bar -->
+    <div class="card">
+      <div class="filter-row">
+        <span class="filter-label">Wire one step at a time:</span>
+        <button data-group="all"    class="group-btn">Show All</button>
+        <button data-group="power"  class="group-btn">Step 1: Power &amp; Shared GND</button>
+        <button data-group="motors" class="group-btn">Step 2: TB6612 &amp; Motors</button>
+        <button data-group="cliff"  class="group-btn">Step 3: 3&times; Cliff IR</button>
+        <button data-group="sonar"  class="group-btn">Step 4: Wall Sonar</button>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#ef4444"></span> 6 V (4&times; AA +)</span>
+        <span class="legend-item"><span class="swatch" style="background:#f97316"></span> 3.3 V Power Hub</span>
+        <span class="legend-item"><span class="swatch" style="background:#64748b"></span> Shared GND Hub</span>
+        <span class="legend-item"><span class="swatch" style="background:#0ea5e9"></span> Left Motor (A)</span>
+        <span class="legend-item"><span class="swatch" style="background:#2563eb"></span> Right Motor (B)</span>
+        <span class="legend-item"><span class="swatch" style="background:#10b981"></span> 3&times; IR Cliff</span>
+        <span class="legend-item"><span class="swatch" style="background:#a855f7"></span> Wall Sonar</span>
+      </div>
+    </div>
+
+    <!-- Main Interactive Breadboard SVG -->
+    <div class="card diagram-scroll">
+      <div id="diagram-host" class="diagram-host"></div>
+    </div>
+
+    <!-- Checklist + Important Pin Orientation Note -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="checklist-header">
+          <h2>Step-by-Step Wiring Checklist</h2>
+          <button id="reset-checks" class="link-btn">Clear ticks</button>
+        </div>
+        <div id="checklist-body" class="checklist-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Dad &amp; Kid Tips</h2>
+        <ul class="tips-list">
+          <li><strong>Solder pins first?</strong> If your TB6612FNG came with loose black header pins in the bag, <strong>Dad</strong> solders those pins onto the tiny board first so it plugs cleanly into the white breadboard.</li>
+          <li><strong>Check the printed labels!</strong> Always read the tiny white letters printed on your TB6612FNG (<code>VM</code>, <code>VCC</code>, <code>STBY</code>, <code>AIN1</code>, etc.) in case it's rotated 180&deg;.</li>
+          <li><strong>ESP32 sits beside the white block:</strong> Use your <strong>F/M jumper wires</strong> — female (socket) end onto the ESP32 pins, male (metal spike) end into the white breadboard!</li>
+          <li><strong>First test:</strong> Leave 4&times; AA switched <strong>OFF</strong>, plug ESP32 into laptop USB, upload <code>robot_body.ino</code>, open Serial Monitor (<code>115200</code>), and type <code>TEST</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      group: 'all',
+      checked: {}
+    };
+
+    function isHi(g) { return state.group === 'all' || state.group === g; }
+    function wc(g)   { return isHi(g) ? 'wire wire-hi' : 'wire wire-dim'; }
+    function cc(arr) { return (state.group === 'all' || arr.includes(state.group)) ? 'comp-hi' : 'comp-dim'; }
+
+    function renderDiagram() {
+      // Breadboard geometry: 17 columns (1..17)
+      const colX = c => 140 + (c - 1) * 42;
+      const topRows = [232, 250, 268, 286, 304]; // a..e (connected vertically per column!)
+      const botRows = [350, 368, 386, 404, 422]; // f..j (connected vertically per column!)
+
+      // Build breadboard holes + internal metal strip hints
+      let bbHoles = '';
+      for (let c = 1; c <= 17; c++) {
+        const x = colX(c);
+        const is3vHub  = (c === 1 || c === 2);
+        const isGndHub = (c === 1 || c === 2);
+        const isTbCol  = (c >= 6 && c <= 13);
+
+        bbHoles += `<rect x="${x - 8}" y="${topRows[0] - 8}" width="16" height="${topRows[4] - topRows[0] + 16}" rx="4" fill="${is3vHub ? 'rgba(249,115,22,0.16)' : isTbCol ? 'rgba(14,165,233,0.08)' : 'rgba(148,163,184,0.10)'}" />`;
+        bbHoles += `<rect x="${x - 8}" y="${botRows[0] - 8}" width="16" height="${botRows[4] - botRows[0] + 16}" rx="4" fill="${isGndHub ? 'rgba(100,116,139,0.22)' : isTbCol ? 'rgba(14,165,233,0.08)' : 'rgba(148,163,184,0.10)'}" />`;
+
+        bbHoles += `<text x="${x}" y="216" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">${c}</text>`;
+
+        topRows.forEach(y => {
+          bbHoles += `<circle cx="${x}" cy="${y}" r="3.2" fill="#475569" opacity="0.55" />`;
+        });
+        botRows.forEach(y => {
+          bbHoles += `<circle cx="${x}" cy="${y}" r="3.2" fill="#475569" opacity="0.55" />`;
+        });
+      }
+
+      // TB6612FNG sits across columns 6..13 straddling the trench (y: 296..358)
+      const tbTopPins = [
+        { col: 6,  name: 'VM',  color: '#ef4444' },
+        { col: 7,  name: 'VCC', color: '#f97316' },
+        { col: 8,  name: 'GND', color: '#64748b' },
+        { col: 9,  name: 'AO1', color: '#0ea5e9' },
+        { col: 10, name: 'AO2', color: '#0ea5e9' },
+        { col: 11, name: 'BO2', color: '#2563eb' },
+        { col: 12, name: 'BO1', color: '#2563eb' },
+        { col: 13, name: 'GND', color: '#64748b' }
+      ];
+      const tbBotPins = [
+        { col: 6,  name: 'PWMA', color: '#0ea5e9' },
+        { col: 7,  name: 'AIN2', color: '#0ea5e9' },
+        { col: 8,  name: 'AIN1', color: '#0ea5e9' },
+        { col: 9,  name: 'STBY', color: '#f97316' },
+        { col: 10, name: 'BIN1', color: '#2563eb' },
+        { col: 11, name: 'BIN2', color: '#2563eb' },
+        { col: 12, name: 'PWMB', color: '#2563eb' },
+        { col: 13, name: 'GND',  color: '#64748b' }
+      ];
+
+      let tbPinsSvg = '';
+      tbTopPins.forEach(p => {
+        const x = colX(p.col);
+        tbPinsSvg += `<circle cx="${x}" cy="304" r="4.5" fill="${p.color}" stroke="#ffffff" stroke-width="1.2" />`;
+        tbPinsSvg += `<text x="${x}" y="320" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${p.name}</text>`;
+      });
+      tbBotPins.forEach(p => {
+        const x = colX(p.col);
+        tbPinsSvg += `<circle cx="${x}" cy="350" r="4.5" fill="${p.color}" stroke="#ffffff" stroke-width="1.2" />`;
+        tbPinsSvg += `<text x="${x}" y="342" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${p.name}</text>`;
+      });
+
+      const svg = `
+      <svg viewBox="0 0 980 680" class="diagram-svg" role="img" aria-label="White Mini Breadboard and TB6612FNG wiring diagram">
+
+        <!-- ==================== TOP ROW: POWER, MOTORS, SENSORS ==================== -->
+        <!-- 4x AA Battery Pack (Top Left) -->
+        <g class="${cc(['power', 'motors'])}">
+          <rect x="24" y="24" width="210" height="106" rx="10" fill="var(--background)" stroke="#ef4444" stroke-width="2" />
+          <text x="129" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">4&times; AA Pack (6 V)</text>
+          <text x="129" y="66" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Switch OFF while wiring!</text>
+          <text x="66" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">Black (&minus;)</text>
+          <circle cx="66" cy="130" r="4.5" fill="#64748b" />
+          <text x="184" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">Red (+6V)</text>
+          <circle cx="184" cy="130" r="4.5" fill="#ef4444" />
+        </g>
+
+        <!-- Left & Right Red Geekservos (Top Centre) -->
+        <g class="${cc(['motors'])}">
+          <rect x="330" y="24" width="145" height="94" rx="10" fill="var(--background)" stroke="#0ea5e9" stroke-width="2" />
+          <text x="402" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">Left Motor</text>
+          <text x="402" y="70" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Red Geekservo</text>
+          <text x="402" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#0ea5e9">2 wires &rarr; AO1 / AO2</text>
+
+          <rect x="492" y="24" width="145" height="94" rx="10" fill="var(--background)" stroke="#2563eb" stroke-width="2" />
+          <text x="564" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">Right Motor</text>
+          <text x="564" y="70" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Red Geekservo</text>
+          <text x="564" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#2563eb">2 wires &rarr; BO1 / BO2</text>
+        </g>
+
+        <!-- 3x IR Cliff Sensors (Top Right) -->
+        <g class="${cc(['cliff', 'power'])}">
+          <rect x="664" y="24" width="292" height="106" rx="10" fill="var(--background)" stroke="#10b981" stroke-width="2" />
+          <text x="810" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">3&times; IR Cliff Sensors (3.3 V ONLY)</text>
+          <text x="810" y="68" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">All 3 VCC &rarr; Col 1-2 (3.3V) &middot; All 3 GND &rarr; Col 1-2 (GND)</text>
+          <text x="810" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="#10b981">FL OUT &rarr; GPIO 32 &middot; FR OUT &rarr; GPIO 33</text>
+          <text x="810" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="#10b981">Back OUT &rarr; GPIO 25</text>
+        </g>
+
+        <!-- ==================== MIDDLE: THE PI HUT WHITE MINI BREADBOARD ==================== -->
+        <g>
+          <rect x="108" y="198" width="738" height="248" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" />
+          <text x="477" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">THE PI HUT WHITE MINI BREADBOARD (17 Columns &middot; 5 connected holes per half-column)</text>
+
+          <rect x="118" y="319" width="718" height="16" rx="3" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1" />
+          <text x="826" y="331" text-anchor="end" font-size="12" font-weight="600" fill="#64748b">CENTRE TRENCH (splits top &amp; bottom)</text>
+
+          ${bbHoles}
+
+          <text x="${(colX(1) + colX(2)) / 2}" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#ea580c">3.3V</text>
+          <text x="${(colX(1) + colX(2)) / 2}" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#ea580c">HUB</text>
+
+          <text x="${(colX(1) + colX(2)) / 2}" y="390" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">GND</text>
+          <text x="${(colX(1) + colX(2)) / 2}" y="404" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">HUB</text>
+
+          <path class="${wc('power')}" stroke="#f97316" stroke-width="3" d="M ${colX(1)} 250 L ${colX(2)} 250" />
+          <path class="${wc('power')}" stroke="#64748b" stroke-width="3" d="M ${colX(1)} 404 L ${colX(2)} 404" />
+
+          <g class="${cc(['power', 'motors'])}">
+            <rect x="${colX(6) - 20}" y="297" width="${colX(13) - colX(6) + 40}" height="60" rx="8" fill="#dc2626" stroke="#991b1b" stroke-width="2" />
+            <text x="${(colX(6) + colX(13)) / 2}" y="331" text-anchor="middle" font-size="12" font-weight="700" fill="#fecaca">1&times; TB6612FNG (straddles trench)</text>
+            ${tbPinsSvg}
+          </g>
+        </g>
+
+        <!-- ==================== WIRES: TOP DEVICES <-> BREADBOARD ==================== -->
+        <path class="${wc('power')}" stroke="#ef4444" stroke-width="3.5" d="M 184 130 L 184 162 L ${colX(6)} 162 L ${colX(6)} 232" />
+        <circle cx="${colX(6)}" cy="232" r="4.5" fill="#ef4444" class="${isHi('power') ? '' : 'wire-dim'}" />
+
+        <path class="${wc('power')}" stroke="#64748b" stroke-width="3.5" d="M 66 130 L 66 368 L ${colX(1)} 368" />
+        <circle cx="${colX(1)}" cy="368" r="4.5" fill="#64748b" class="${isHi('power') ? '' : 'wire-dim'}" />
+
+        <path class="${wc('power')}" stroke="#f97316" stroke-width="3" d="M ${colX(2)} 232 L ${colX(2)} 222 L ${colX(7)} 222 L ${colX(7)} 232" />
+        <circle cx="${colX(2)}" cy="232" r="4" fill="#f97316" class="${isHi('power') ? '' : 'wire-dim'}" />
+        <circle cx="${colX(7)}" cy="232" r="4" fill="#f97316" class="${isHi('power') ? '' : 'wire-dim'}" />
+
+        <path class="${wc('power')}" stroke="#f97316" stroke-width="3" d="M ${colX(2)} 286 L ${colX(4)} 286 L ${colX(4)} 434 L ${colX(9)} 434 L ${colX(9)} 422" />
+        <circle cx="${colX(2)}" cy="286" r="4" fill="#f97316" class="${isHi('power') ? '' : 'wire-dim'}" />
+        <circle cx="${colX(9)}" cy="422" r="4" fill="#f97316" class="${isHi('power') ? '' : 'wire-dim'}" />
+
+        <path class="${wc('power')}" stroke="#64748b" stroke-width="3" d="M ${colX(2)} 350 L ${colX(5)} 350 L ${colX(5)} 250 L ${colX(8)} 250" />
+        <circle cx="${colX(2)}" cy="350" r="4" fill="#64748b" class="${isHi('power') ? '' : 'wire-dim'}" />
+        <circle cx="${colX(8)}" cy="250" r="4" fill="#64748b" class="${isHi('power') ? '' : 'wire-dim'}" />
+
+        <path class="${wc('motors')}" stroke="#0ea5e9" stroke-width="3" d="M 380 118 L 380 164 L ${colX(9)} 164 L ${colX(9)} 232" />
+        <path class="${wc('motors')}" stroke="#0ea5e9" stroke-width="3" d="M 424 118 L 424 152 L ${colX(10)} 152 L ${colX(10)} 232" />
+        <circle cx="${colX(9)}" cy="232" r="4.5" fill="#0ea5e9" class="${isHi('motors') ? '' : 'wire-dim'}" />
+        <circle cx="${colX(10)}" cy="232" r="4.5" fill="#0ea5e9" class="${isHi('motors') ? '' : 'wire-dim'}" />
+
+        <path class="${wc('motors')}" stroke="#2563eb" stroke-width="3" d="M 544 118 L 544 152 L ${colX(11)} 152 L ${colX(11)} 232" />
+        <path class="${wc('motors')}" stroke="#2563eb" stroke-width="3" d="M 588 118 L 588 164 L ${colX(12)} 164 L ${colX(12)} 232" />
+        <circle cx="${colX(11)}" cy="232" r="4.5" fill="#2563eb" class="${isHi('motors') ? '' : 'wire-dim'}" />
+        <circle cx="${colX(12)}" cy="232" r="4.5" fill="#2563eb" class="${isHi('motors') ? '' : 'wire-dim'}" />
+
+        <!-- ==================== BOTTOM ROW: ESP32 + WALL SONAR ==================== -->
+        <g class="comp-hi">
+          <rect x="80" y="516" width="560" height="138" rx="14" fill="var(--background)" stroke="var(--foreground)" stroke-width="2.2" />
+          <text x="360" y="592" text-anchor="middle" font-size="15" font-weight="700" fill="var(--foreground)">ESP32 NodeMCU (30-Pin) — Sits beside the White Breadboard</text>
+          <text x="360" y="614" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Use F/M jumper wires: Female end on ESP32 pin &rarr; Male spike into White Breadboard!</text>
+          <text x="360" y="638" text-anchor="middle" font-size="12" font-weight="600" fill="#f59e0b">Power ESP32 via its USB port (laptop for testing, 5 V USB power bank when driving)</text>
+
+          ${[
+            { x: 118, label: '3.3V',   color: '#f97316' },
+            { x: 164, label: 'GND',    color: '#64748b' },
+            { x: 222, label: 'G21',    color: '#0ea5e9' },
+            { x: 266, label: 'G17',    color: '#0ea5e9' },
+            { x: 310, label: 'G16',    color: '#0ea5e9' },
+            { x: 364, label: 'G18',    color: '#2563eb' },
+            { x: 408, label: 'G19',    color: '#2563eb' },
+            { x: 452, label: 'G22',    color: '#2563eb' },
+            { x: 516, label: 'G32/33/25', color: '#10b981' },
+            { x: 598, label: 'G13/14', color: '#a855f7' }
+          ].map(p => `
+            <circle cx="${p.x}" cy="516" r="4.5" fill="${p.color}" />
+            <text x="${p.x}" y="538" text-anchor="middle" font-size="12" font-weight="700" fill="${p.color}">${p.label}</text>
+          `).join('')}
+        </g>
+
+        <g class="${cc(['sonar', 'power'])}">
+          <rect x="676" y="516" width="280" height="138" rx="10" fill="var(--background)" stroke="#a855f7" stroke-width="2" />
+          <text x="816" y="544" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">Wall Sonar (3.3 V ONLY)</text>
+          <text x="816" y="564" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">HC-SR04P / RCWL-9610A</text>
+          <text x="816" y="592" text-anchor="middle" font-size="12" font-weight="600" fill="#f97316">VCC &rarr; Col 1-2 (3.3V) &middot; GND &rarr; Col 1-2 (GND)</text>
+          <text x="816" y="618" text-anchor="middle" font-size="12" font-weight="700" fill="#a855f7">TRIG &rarr; GPIO 13 &middot; ECHO &rarr; GPIO 14</text>
+        </g>
+
+        <!-- ==================== WIRES: ESP32 <-> BREADBOARD & SENSORS ==================== -->
+        <path class="${wc('power')}" stroke="#f97316" stroke-width="3.5" d="M 118 516 L 118 468 L 90 468 L 90 232 L ${colX(1)} 232" />
+        <circle cx="${colX(1)}" cy="232" r="4.5" fill="#f97316" class="${isHi('power') ? '' : 'wire-dim'}" />
+
+        <path class="${wc('power')}" stroke="#64748b" stroke-width="3.5" d="M 164 516 L 164 468 L ${colX(1)} 468 L ${colX(1)} 422" />
+        <circle cx="${colX(1)}" cy="422" r="4.5" fill="#64748b" class="${isHi('power') ? '' : 'wire-dim'}" />
+
+        <path class="${wc('motors')}" stroke="#0ea5e9" stroke-width="2.8" d="M 222 516 L 222 480 L ${colX(6)}  480 L ${colX(6)}  422" />
+        <path class="${wc('motors')}" stroke="#0ea5e9" stroke-width="2.8" d="M 266 516 L 266 472 L ${colX(7)}  472 L ${colX(7)}  422" />
+        <path class="${wc('motors')}" stroke="#0ea5e9" stroke-width="2.8" d="M 310 516 L 310 464 L ${colX(8)}  464 L ${colX(8)}  422" />
+        <path class="${wc('motors')}" stroke="#2563eb" stroke-width="2.8" d="M 364 516 L 364 464 L ${colX(10)} 464 L ${colX(10)} 422" />
+        <path class="${wc('motors')}" stroke="#2563eb" stroke-width="2.8" d="M 408 516 L 408 472 L ${colX(11)} 472 L ${colX(11)} 422" />
+        <path class="${wc('motors')}" stroke="#2563eb" stroke-width="2.8" d="M 452 516 L 452 480 L ${colX(12)} 480 L ${colX(12)} 422" />
+
+        ${[6,7,8].map(c => `<circle cx="${colX(c)}" cy="422" r="4" fill="#0ea5e9" class="${isHi('motors') ? '' : 'wire-dim'}" />`).join('')}
+        ${[10,11,12].map(c => `<circle cx="${colX(c)}" cy="422" r="4" fill="#2563eb" class="${isHi('motors') ? '' : 'wire-dim'}" />`).join('')}
+
+        <path class="${wc('cliff')}" stroke="#10b981" stroke-width="3" stroke-dasharray="6 4" d="M 516 516 L 516 492 L 892 492 L 892 130" />
+        <text x="898" y="310" font-size="12" font-weight="600" fill="#10b981" class="${isHi('cliff') ? '' : 'wire-dim'}">3 wires</text>
+        <text x="898" y="326" font-size="12" font-weight="600" fill="#10b981" class="${isHi('cliff') ? '' : 'wire-dim'}">G32/33/25</text>
+
+        <path class="${wc('sonar')}" stroke="#a855f7" stroke-width="3" d="M 598 516 L 598 486 L 760 486 L 760 516" />
+        <text x="680" y="478" text-anchor="middle" font-size="12" font-weight="600" fill="#a855f7" class="${isHi('sonar') ? '' : 'wire-dim'}">TRIG (G13) &amp; ECHO (G14)</text>
+      </svg>`;
+
+      document.getElementById('diagram-host').innerHTML = svg;
+    }
+
+    const CHECKLIST = [
+      { id: 'c1', group: 'power',  who: 'Kid', text: 'Push 1× TB6612FNG into the White Breadboard straddling the middle trench (Cols 6–13). Put the 2nd TB6612FNG away as a spare!' },
+      { id: 'c2', group: 'power',  who: 'Kid', text: 'Bridge Col 1 ↔ Col 2 on the TOP half (3.3V Hub) and Col 1 ↔ Col 2 on the BOTTOM half (Shared GND Hub).' },
+      { id: 'c3', group: 'power',  who: 'Dad', text: 'Connect ESP32 3.3V → 3.3V Hub, and ESP32 GND → Shared GND Hub.' },
+      { id: 'c4', group: 'power',  who: 'Dad', text: 'Connect 4× AA Black (−) → Shared GND Hub, and 4× AA Red (+6V) → TB6612 VM (Col 6 top).' },
+      { id: 'c5', group: 'power',  who: 'Dad', text: 'Connect 3.3V Hub → TB6612 VCC (Col 7 top) AND → TB6612 STBY (Col 9 bottom). Connect GND Hub → TB6612 GND (Col 8 top).' },
+      { id: 'c6', group: 'motors', who: 'Kid', text: 'Left track signals: ESP32 G21→PWMA, G17→AIN2, G16→AIN1.' },
+      { id: 'c7', group: 'motors', who: 'Kid', text: 'Right track signals: ESP32 G18→BIN1, G19→BIN2, G22→PWMB.' },
+      { id: 'c8', group: 'motors', who: 'Kid', text: 'Plug Left Red Geekservo → AO1 & AO2, Right Red Geekservo → BO1 & BO2.' },
+      { id: 'c9', group: 'cliff',  who: 'Kid', text: '3× IR Cliff sensors: all VCC → 3.3V Hub, all GND → GND Hub; OUTs → ESP32 G32 (FL), G33 (FR), G25 (Back).' },
+      { id: 'c10', group: 'sonar', who: 'Kid', text: 'Wall Sonar (3.3V): VCC → 3.3V Hub, GND → GND Hub, TRIG → ESP32 G13, ECHO → ESP32 G14.' }
+    ];
+
+    function renderChecklist() {
+      const list = state.group === 'all' ? CHECKLIST : CHECKLIST.filter(i => i.group === state.group);
+      const body = document.getElementById('checklist-body');
+      body.innerHTML = list.map(item => {
+        const done = !!state.checked[item.id];
+        return `
+          <label class="check-item">
+            <input type="checkbox" data-id="${item.id}" ${done ? 'checked' : ''} />
+            <span class="${done ? 'check-done' : ''}">
+              <span class="who-badge">${item.who}</span>
+              ${item.text}
+            </span>
+          </label>
+        `;
+      }).join('');
+
+      body.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', e => {
+          state.checked[e.target.dataset.id] = e.target.checked;
+          renderChecklist();
+        });
+      });
+    }
+
+    function updateButtons() {
+      document.querySelectorAll('.group-btn').forEach(btn => {
+        const active = btn.dataset.group === state.group;
+        btn.classList.toggle('active', active);
+      });
+    }
+
+    document.querySelectorAll('.group-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.group = btn.dataset.group;
+        updateButtons();
+        renderDiagram();
+        renderChecklist();
+      });
+    });
+
+    document.getElementById('reset-checks').addEventListener('click', () => {
+      state.checked = {};
+      renderChecklist();
+    });
+
+    updateButtons();
+    renderDiagram();
+    renderChecklist();
+  </script>
+</body>
+</html>
