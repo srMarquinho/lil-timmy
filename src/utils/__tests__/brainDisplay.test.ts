@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  getBrainReplyTagDisplay,
   getBrainStatusDisplay,
   getOverallAiHudStatus,
   isAiBrainActive,
@@ -105,32 +104,6 @@ describe("brainDisplay helpers", () => {
     );
     expect(status.visualKey).toBe("ai");
     expect(status.reason).toBeNull();
-  });
-
-  it("builds bilingual speech bubble source tags for AI, offline, and fallback replies", () => {
-    const now = 3_000_000;
-    expect(getBrainReplyTagDisplay(IDLE_BRAIN_STATE, "en", now)).toBeNull();
-
-    const aiTag = getBrainReplyTagDisplay(
-      { fallbackReason: null, lastReplySource: "ai" },
-      "pt",
-      now
-    );
-    expect(aiTag?.visualKey).toBe("ai");
-    expect(aiTag?.label).toBe("IA");
-
-    const quotaTag = getBrainReplyTagDisplay(
-      {
-        fallbackReason: "quota",
-        cooldownEndsAt: now + 22_000,
-        lastReplySource: "fallback",
-        lastReplyFallbackReason: "quota",
-      },
-      "en",
-      now
-    );
-    expect(quotaTag?.visualKey).toBe("fallback-quota");
-    expect(quotaTag?.label).toContain("22s");
   });
 
   it("surfaces AI Voice quota/offline/error fallback in the overall face HUD status even when Brain is idle", () => {

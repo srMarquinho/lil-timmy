@@ -1,5 +1,5 @@
 // Single source of truth for AI availability (Brain + Voice), quota cooldowns,
-// resting-face sleepiness, HUD icon/popover display, and speech source tags.
+// resting-face sleepiness, and HUD icon/popover display.
 
 import { formatCooldownCompact } from "../robot/geminiRetry.ts";
 import { isQuotaExhaustedStatus, isVoiceQuotaExhausted } from "../robot/voice.ts";
@@ -16,7 +16,6 @@ import type {
 import {
   BRAIN_DETAIL_MESSAGES,
   BRAIN_PILL_TOOLTIPS,
-  BRAIN_REPLY_TAG_LABELS,
   BRAIN_STATUS_LABELS,
   BRAIN_TONE_BY_VISUAL_KEY,
   BRAIN_VISUAL_KEY_BY_REASON,
@@ -33,12 +32,6 @@ export interface BrainStatusDisplay {
   tooltip: string;
   cooldownRemainingMs: number;
   cooldownText: string;
-}
-
-export interface BrainReplyTagDisplay {
-  visualKey: BrainVisualKey;
-  tone: BrainStatusTone;
-  label: string;
 }
 
 export interface AiStatusInput {
@@ -181,32 +174,6 @@ export function getBrainStatusDisplay(
     tooltip: BRAIN_PILL_TOOLTIPS[language][visualKey](cooldownText),
     cooldownRemainingMs: resolved.brainCooldownRemainingMs,
     cooldownText,
-  };
-}
-
-export function getBrainReplyTagDisplay(
-  brainState: BrainState,
-  language: Language,
-  nowMs = Date.now()
-): BrainReplyTagDisplay | null {
-  if (!brainState.lastReplySource) return null;
-
-  let visualKey: BrainVisualKey = "offline";
-  let cooldownText = "";
-  if (brainState.lastReplySource === "ai") {
-    visualKey = "ai";
-  } else if (brainState.lastReplySource === "fallback") {
-    const reason = brainState.lastReplyFallbackReason ?? brainState.fallbackReason ?? "error";
-    visualKey = BRAIN_VISUAL_KEY_BY_REASON[reason];
-    if (reason === "quota" && brainState.cooldownEndsAt && brainState.cooldownEndsAt > nowMs) {
-      cooldownText = formatCooldownCompact(brainState.cooldownEndsAt - nowMs);
-    }
-  }
-
-  return {
-    visualKey,
-    tone: BRAIN_TONE_BY_VISUAL_KEY[visualKey],
-    label: BRAIN_REPLY_TAG_LABELS[language][visualKey](cooldownText),
   };
 }
 

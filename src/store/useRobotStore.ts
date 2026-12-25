@@ -8,13 +8,11 @@ import { BLEBody } from "../robot/ble.ts";
 import { Brain } from "../robot/brain.ts";
 import { loadSettings, saveSettings } from "../robot/config.ts";
 import { Ears } from "../robot/ears.ts";
-import { STRINGS } from "../robot/i18n.ts";
 import { loadQuotaCooldowns, saveQuotaCooldowns } from "../robot/quotaStorage.ts";
 import { Vision } from "../robot/vision.ts";
 import { Voice } from "../robot/voice.ts";
 import type { Expression, RobotSettings } from "../types.ts";
 import { resolveAiStatus } from "../utils/brainDisplay.ts";
-import { MIC_ERROR_STRING_KEY } from "../utils/uiLabels.ts";
 import { createCommandSlice } from "./slices/commandSlice.ts";
 import { createHardwareSlice } from "./slices/hardwareSlice.ts";
 import { createSettingsSlice } from "./slices/settingsSlice.ts";
@@ -80,17 +78,10 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     cancelExpressionReset();
     brainAbort?.abort();
     brainAbort = null;
-    const prevBrain = get().brainState;
     set({
       isStandby: true,
       drawerOpen: false,
       remoteOpen: false,
-      speechText: "",
-      brainState: {
-        ...prevBrain,
-        lastReplySource: null,
-        lastReplyFallbackReason: undefined,
-      },
     });
     voice.stop();
     if (ble.connected) {
@@ -117,29 +108,17 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     cancelExpressionReset();
     const state = get();
     if (!state) return;
-    // Keep the current face and caption while the robot is still talking, thinking, or in standby.
+    // Keep the current face while the robot is still talking, thinking, or in standby.
     if (state.isSpeaking || state.isStandby || brainAbort !== null) return;
-    if (state.expression === getRestingExpression(state) && !state.speechText) return;
+    if (state.expression === getRestingExpression(state)) return;
 
     expressionResetTimer = globalThis.setTimeout(() => {
       expressionResetTimer = null;
       const latest = get();
       if (!latest || latest.isSpeaking || latest.isStandby || brainAbort !== null) return;
       const target = getRestingExpression(latest);
-      if (
-        latest.expression !== target ||
-        latest.speechText !== "" ||
-        latest.brainState.lastReplySource !== null
-      ) {
-        set({
-          expression: target,
-          speechText: "",
-          brainState: {
-            ...latest.brainState,
-            lastReplySource: null,
-            lastReplyFallbackReason: undefined,
-          },
-        });
+      if (latest.expression !== target) {
+        set({ expression: target });
       }
     }, EXPRESSION_RESET_DELAY_MS);
   };
@@ -181,7 +160,6 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
       set({
         isStandby: false,
         expression: DEFAULT_EXPRESSION,
-        speechText: "",
         interactionCount: state.interactionCount + 1,
       });
     } else if (state) {
@@ -193,17 +171,8 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     scheduleStandby();
   };
 
-  const setExpression = (expression: Expression, extra?: Partial<RobotStoreState>) => {
-    if (extra) {
-      set({ ...extra, expression });
-    } else {
-      set({ expression });
-    }
-    scheduleExpressionReset();
-  };
-
-  const setSpeechText = (speechText: string) => {
-    set({ speechText });
+  const setExpression = (expression: Expression) => {
+    set({ expression });
     scheduleExpressionReset();
   };
 
@@ -213,8 +182,7 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
     },
     (listening) => set({ isListening: listening }),
     (kind) => {
-      const strings = STRINGS[get().settings.language];
-      setSpeechText(strings[MIC_ERROR_STRING_KEY[kind]]);
+      console.warn(`[Ears] Microphone error: ${kind}`);
     }
   );
   ears.setLanguage(initialSettings.language);
@@ -325,7 +293,6 @@ export const useRobotStore = create<RobotStoreState>((set, get) => {
       lastSpeechSource = source;
     },
     setExpression,
-    setSpeechText,
     scheduleExpressionReset,
     cancelExpressionReset,
     scheduleQuotaWakeup,

@@ -36,7 +36,6 @@ export interface RobotStoreState {
   isStandby: boolean;
   interactionCount: number;
   bleConnected: boolean;
-  speechText: string;
   drawerOpen: boolean;
   remoteOpen: boolean;
   settingsTab: SettingsTabId;
@@ -132,8 +131,7 @@ export interface RobotStoreContext {
   clearBrainRequest: (controller: AbortController) => void;
   getLastSpeechSource: () => SpeechSource;
   setLastSpeechSource: (source: SpeechSource) => void;
-  setExpression: (expression: Expression, extra?: Partial<RobotStoreState>) => void;
-  setSpeechText: (speechText: string) => void;
+  setExpression: (expression: Expression) => void;
   scheduleExpressionReset: () => void;
   cancelExpressionReset: () => void;
   scheduleQuotaWakeup: (cooldownEndsAt?: number) => void;

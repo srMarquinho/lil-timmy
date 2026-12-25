@@ -86,9 +86,9 @@ Lil Timmy has **two completely separate voice engines** that never talk over eac
   - Streams replies sentence-by-sentence so Lil Timmy starts speaking right away instead of waiting for a full response.
   - Remembers the last **10 conversation turns**, knows his **robot name**, his **owner's name**, the **current local date & time**, your optional **Home City**, who he is currently looking at, and speaks in the style of his active **voice preset**.
   - Acts as a helpful **everyday personal assistant** (general knowledge, homework explanations, science, history, geography, spelling, cooking ideas, metric conversions) while keeping **hardwired child-safety guardrails**: always 100% kid-safe, kind, upbeat, short (1–3 sentences), never asks for personal info (address, school, phone, passwords), and gently steers away from anything unsafe.
-- **Live AI Status Icon, Source Tag & Key Tester:**
+- **Live AI Status Icon & Key Tester:**
   - A clean, frameless **AI Status Icon** in the top bar (hidden during doughnut standby and Gaming Remote) shows Lil Timmy's combined **AI Brain + AI Voice** state at a glance — tap it to reveal a compact status card with the full explanation and live countdown (persisted in `localStorage` so reloads keep counting down without making wasted `429` calls), while the **Settings cog** always opens `⚙️ Settings` on the first tab (**Hardware**).
-  - Every chat reply shows a tiny matching **source tag** above the subtitle and tailors what Lil Timmy says out loud in EN & PT-BR so you always know *which* brain answered and *why*.
+  - Tailors what Lil Timmy says out loud in EN & PT-BR during fallbacks so you always know *which* brain answered and *why*.
   - Includes a **Test Key** button right beside the API key input in `⚙️ Settings` → **Brain** that pings Gemini and immediately reports whether the key works, is invalid, hit quota, or has no internet.
 
 | AI State | Top-Bar Icon & Colour | Resting Face | Tap Popover & Settings Detail | Spoken Fallback Behaviour (EN & PT-BR) |
@@ -301,7 +301,6 @@ lil-timmy/
 │   │   ├── faceStyles/          #   One file per face style (cozmo + themed cozmoExtras/, anime, pixel, visor, cartoon, mech, classic) & mood badges
 │   │   ├── standbyDonuts.ts     #   Quiet doughnut-munching standby animation
 │   │   ├── TopHud.tsx           #   Recognised person badge, Remote Control & Settings triggers
-│   │   ├── ChatBar.tsx          #   Live speech bubble
 │   │   ├── RemoteControl.tsx    #   See-through Gaming Remote overlay (+ RemoteControl.presenter.ts)
 │   │   ├── SettingsSheet.tsx    #   Full-screen tabbed Settings sheet (+ SettingsSheet.presenter.ts)
 │   │   ├── settings/            #   Settings tab cards (view + presenter each) & tab icon/panel lookups

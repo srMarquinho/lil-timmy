@@ -77,7 +77,7 @@ export function createSettingsSlice(
     ctx.setLastSpeechSource("other");
     const meta = getVoicePresetMeta(voicePreset);
     const line = lang === "pt" ? meta.samplePt : meta.sampleEn;
-    ctx.setExpression("happy", { speechText: line });
+    ctx.setExpression("happy");
     voice.speakBrowserPreview(line, lang);
   };
 
@@ -125,12 +125,10 @@ export function createSettingsSlice(
         ...prev,
         systemVoice: { ...prev.systemVoice, [lang]: voiceURI },
       }));
-      const match = get().availableSystemVoices.find((v) => v.voiceURI === voiceURI);
-      const chosenName = match?.name ?? SETTINGS_LABELS[lang].voice.autoVoice;
-      const msg = STRINGS[lang].speakerVoiceChanged(chosenName);
-      if (voice.canUseAiVoice()) {
-        ctx.setSpeechText(msg);
-      } else {
+      if (!voice.canUseAiVoice()) {
+        const match = get().availableSystemVoices.find((v) => v.voiceURI === voiceURI);
+        const chosenName = match?.name ?? SETTINGS_LABELS[lang].voice.autoVoice;
+        const msg = STRINGS[lang].speakerVoiceChanged(chosenName);
         get().say(msg, "happy");
       }
     },

@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { BLEBody } from "../ble.ts";
+import { BLEBody, classifyBleError } from "../ble.ts";
+
+describe("classifyBleError", () => {
+  it("classifies cancelled, unsupported, and generic BLE failures", () => {
+    expect(
+      classifyBleError(new DOMException("User cancelled the requestDevice() chooser.", "NotFoundError"))
+    ).toBe("cancelled");
+    expect(classifyBleError(new DOMException("Aborted", "AbortError"))).toBe("cancelled");
+    expect(classifyBleError(new Error("Web Bluetooth not available"))).toBe("unsupported");
+    expect(classifyBleError(new Error("GATT Server is disconnected"))).toBe("failed");
+    expect(classifyBleError(null)).toBe("failed");
+  });
+});
 
 describe("Table-edge cliff safety simulation", () => {
   it("stops movement and fires onCliff when a simulated cliff is active", async () => {

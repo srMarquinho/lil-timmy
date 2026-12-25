@@ -6,7 +6,6 @@ import { WAKE_FOLLOWUP_WINDOW_MS, extractWakeCommand } from "../../robot/ears.ts
 import {
   BUMP_REACTIONS,
   CLIFF_REACTIONS,
-  STRINGS,
   TOUCH_REACTIONS,
   WAKE_ACKS,
   pickRandom,
@@ -23,7 +22,6 @@ export type SpeechSlice = Pick<
   RobotStoreState,
   | "expression"
   | "isSpeaking"
-  | "speechText"
   | "voiceStatus"
   | "voiceState"
   | "brainState"
@@ -74,10 +72,6 @@ export function createSpeechSlice(
   return {
     expression: initialBrainCooldown || initialVoiceCooldown ? "sleepy" : "happy",
     isSpeaking: false,
-    speechText: STRINGS[initialSettings.language].greetingBoot(
-      initialSettings.robotName,
-      initialSettings.ownerName
-    ),
     voiceStatus: "",
     voiceState: initialVoiceCooldown
       ? {
@@ -101,16 +95,8 @@ export function createSpeechSlice(
     say: (text, mood = null) => {
       ctx.abortBrain();
       ctx.setLastSpeechSource("other");
-      const prevBrain = get().brainState;
-      const clearedBrain =
-        prevBrain.lastReplySource !== null
-          ? { ...prevBrain, lastReplySource: null, lastReplyFallbackReason: undefined }
-          : prevBrain;
       if (mood) {
-        ctx.setExpression(mood, { speechText: text, brainState: clearedBrain });
-      } else {
-        set({ brainState: clearedBrain });
-        ctx.setSpeechText(text);
+        ctx.setExpression(mood);
       }
       voice.speak(text, get().settings.language);
     },
@@ -128,15 +114,9 @@ export function createSpeechSlice(
 
       ctx.abortBrain();
       ctx.setLastSpeechSource(spot === "stroke" ? "stroke" : "other");
-      const prevBrain = get().brainState;
-      if (prevBrain.lastReplySource !== null) {
-        set({
-          brainState: { ...prevBrain, lastReplySource: null, lastReplyFallbackReason: undefined },
-        });
-      }
 
       const lines = reaction.lines.map((line) => line.replace(/\{owner\}/g, ownerName));
-      voice.speakReaction(lines, lang, (chosen) => ctx.setSpeechText(chosen));
+      voice.speakReaction(lines, lang);
     },
 
     reactToCliff: (side) => {
@@ -207,7 +187,7 @@ export function createSpeechSlice(
       const apiKey = aiBrainEnabled ? geminiApiKey : "";
       const aiVoiceReady = voice.isAiVoiceReady();
       let topicMood: Expression | null = pickTopicExpression(text);
-      set({ expression: topicMood ?? "thinking", speechText: "..." });
+      set({ expression: topicMood ?? "thinking" });
 
       ctx.setLastSpeechSource("other");
       const streamToken = voice.startStream(lang);
@@ -240,15 +220,6 @@ export function createSpeechSlice(
             },
           }));
         },
-        onReplySource: (source, fallbackReason) => {
-          set((state) => ({
-            brainState: {
-              ...state.brainState,
-              lastReplySource: source,
-              lastReplyFallbackReason: fallbackReason,
-            },
-          }));
-        },
         onPartial: (partial) => {
           if (abortController.signal.aborted || !partial) return;
           const prevTopicMood = topicMood;
@@ -257,12 +228,7 @@ export function createSpeechSlice(
           }
           if (!showedReplyMood || (!prevTopicMood && topicMood)) {
             showedReplyMood = true;
-            set({
-              expression: topicMood ?? "happy",
-              speechText: partial,
-            });
-          } else {
-            set({ speechText: partial });
+            set({ expression: topicMood ?? "happy" });
           }
         },
         onSentence: (sentence) => {
@@ -280,7 +246,7 @@ export function createSpeechSlice(
 
       if (reply) {
         const finalMood = topicMood ?? resolveChatExpression(text, reply);
-        ctx.setExpression(finalMood, { speechText: reply });
+        ctx.setExpression(finalMood);
         if (aiVoiceReady) {
           voice.pushStreamSegment(reply, lang, streamToken);
         }

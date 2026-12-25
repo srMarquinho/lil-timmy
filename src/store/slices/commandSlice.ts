@@ -10,7 +10,7 @@ import {
   formatTimerDuration,
   rollDiceReply,
 } from "../../robot/assistant.ts";
-import { EXPRESSION_META, FACE_STYLE_LABELS, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
+import { FACE_STYLE_LABELS, STRINGS, getVoicePresetMeta } from "../../robot/i18n.ts";
 import type { BleMoveCommand } from "../../types.ts";
 import { ASSISTANT_STRINGS } from "../../utils/assistantLabels.ts";
 import { QUICK_CHIP_PROMPTS } from "../../utils/uiLabels.ts";
@@ -68,7 +68,7 @@ export function createCommandSlice(
         applySettings((prev) => ({ ...prev, language: cmd.arg }));
         ears.setLanguage(cmd.arg);
         const switched = STRINGS[cmd.arg].langSwitched;
-        ctx.setExpression("excited", { speechText: switched });
+        ctx.setExpression("excited");
         voice.speak(switched, cmd.arg);
         return;
       }
@@ -113,9 +113,8 @@ export function createCommandSlice(
 
       if (cmd.action === "weather") {
         const homeCity = get().settings.homeCity;
-        const displayCity = cmd.arg.city || homeCity || undefined;
         ctx.abortBrain();
-        ctx.setExpression("thinking", { speechText: A.weatherChecking(displayCity) });
+        ctx.setExpression("thinking");
         const reply = await fetchWeatherReply({
           city: cmd.arg.city,
           homeCity,
@@ -234,9 +233,7 @@ export function createCommandSlice(
 
     selectExpression: (exp) => {
       ctx.recordInteraction();
-      const meta = EXPRESSION_META[exp];
-      const label = get().settings.language === "pt" ? meta.pt : meta.en;
-      ctx.setExpression(exp, { speechText: `${meta.emoji} ${label}` });
+      ctx.setExpression(exp);
     },
 
     simEdge: () => {

@@ -1,9 +1,8 @@
 // Single React hook bundling the Zustand AI status selectors, live countdown clock,
-// and derived Brain / Overall HUD / Speech Reply displays.
+// and derived Brain / Overall HUD displays.
 
 import { useRobotStore } from "../store/useRobotStore.ts";
 import {
-  getBrainReplyTagDisplay,
   getBrainStatusDisplay,
   getOverallAiHudStatus,
   resolveAiStatus,
@@ -27,13 +26,11 @@ export function useAiStatus(extraCooldownEndsAt?: number) {
   const resolved = resolveAiStatus({ settings: aiSettings, brainState, voiceState }, nowMs);
   const brainStatus = getBrainStatusDisplay(aiSettings, brainState, language, nowMs);
   const overallStatus = getOverallAiHudStatus(aiSettings, brainState, voiceState, language, nowMs);
-  const replyTag = getBrainReplyTagDisplay(brainState, language, nowMs);
 
   return {
     resolved,
     nowMs,
     brainStatus,
     overallStatus,
-    replyTag,
   };
 }

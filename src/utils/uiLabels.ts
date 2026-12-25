@@ -1,7 +1,5 @@
 // Bilingual UI label and prompt lookup objects for presenters and store slices.
 
-import type { BleErrorKind } from "../robot/ble.ts";
-import type { MicErrorKind } from "../robot/ears.ts";
 import type { Language, ScreenAlwaysOnOption } from "../types.ts";
 
 export const SCREEN_ALWAYS_ON_LABELS: Record<Language, Record<ScreenAlwaysOnOption, string>> = {
@@ -46,23 +44,4 @@ export const QUICK_CHIP_PROMPTS: Record<Language, Record<QuickChipKind, string>>
     dance: "dança",
     joke: "conta uma piada",
   },
-};
-
-export const BLE_ERROR_STRING_KEY: Record<
-  BleErrorKind,
-  "bleCancelled" | "bleUnsupported" | "bleFailed"
-> = {
-  cancelled: "bleCancelled",
-  unsupported: "bleUnsupported",
-  failed: "bleFailed",
-};
-
-export const MIC_ERROR_STRING_KEY: Record<
-  MicErrorKind,
-  "micNotAllowed" | "micNoDevice" | "micNetwork" | "micFailed"
-> = {
-  "not-allowed": "micNotAllowed",
-  "no-mic": "micNoDevice",
-  network: "micNetwork",
-  unknown: "micFailed",
 };

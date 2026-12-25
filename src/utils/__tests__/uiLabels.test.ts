@@ -1,24 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { parseScreenAlwaysOnValue } from "../../components/settings/ScreenPowerCard.presenter.ts";
-import { STRINGS } from "../../robot/i18n.ts";
 import { SCREEN_ALWAYS_ON_OPTIONS } from "../../types.ts";
 import { PET_SHORTCUT_BY_KEY } from "../shortcuts.ts";
-import {
-  BLE_ERROR_STRING_KEY,
-  QUICK_CHIP_PROMPTS,
-  SCREEN_ALWAYS_ON_LABELS,
-} from "../uiLabels.ts";
+import { QUICK_CHIP_PROMPTS, SCREEN_ALWAYS_ON_LABELS } from "../uiLabels.ts";
 
 describe("uiLabels and shortcuts utils", () => {
   it("provides bilingual quick chip prompts", () => {
     expect(QUICK_CHIP_PROMPTS.en).toEqual({ dance: "dance", joke: "tell me a joke" });
     expect(QUICK_CHIP_PROMPTS.pt).toEqual({ dance: "dança", joke: "conta uma piada" });
-  });
-
-  it("maps every BLE error kind to a valid bilingual STRINGS entry", () => {
-    expect(STRINGS.en[BLE_ERROR_STRING_KEY.cancelled]).toBe(STRINGS.en.bleCancelled);
-    expect(STRINGS.en[BLE_ERROR_STRING_KEY.unsupported]).toBe(STRINGS.en.bleUnsupported);
-    expect(STRINGS.pt[BLE_ERROR_STRING_KEY.failed]).toBe(STRINGS.pt.bleFailed);
   });
 
   it("maps laptop number keys 1-6 to touch petting spots", () => {

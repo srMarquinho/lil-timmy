@@ -5,29 +5,11 @@ import { EXPRESSION_META } from "./faces.ts";
 
 export const STRINGS = {
   en: {
-    placeholder: "Ask me anything or give an order...",
-    send: "Send",
     micOn: "Mic On",
     micOff: "Mic Off",
     micOnTitle: (name: string) =>
       `Microphone is ON — say "Hey ${name}" to talk, or tap to mute`,
     micOffTitle: "Microphone is OFF — tap to start listening",
-    micUnsupported: "Speech recognition isn't supported here — use Chrome or type below!",
-    micNotAllowed:
-      "Mic permission is blocked! Allow Microphone in Chrome site settings (and make sure the URL uses https://).",
-    micNoDevice:
-      "I couldn't find a working microphone on this device — check that no other app is using it!",
-    micNetwork:
-      "Voice recognition needs internet (or an offline language pack) — check Wi-Fi or type below!",
-    micFailed: "Oops, my ears hit a snag! Tap Mic again or type below.",
-    connectBody: "Body",
-    connectedBody: "BLE On",
-    bleCancelled: "No problem! Staying in simulation mode for now.",
-    bleUnsupported: "Web Bluetooth isn't available here — use Chrome on Android or macOS!",
-    bleFailed: "Couldn't connect to the robot body — check that it's powered on and Bluetooth is on!",
-    edgeBtn: "Edge",
-    greetingBoot: (name: string, owner: string) =>
-      `Hey! I'm ${name}, ${owner}'s robot buddy! Swipe gently to pet me, or let's chat and tell jokes!`,
     langSwitched: "Awesome! Now speaking English — let's go!",
     faceChanged: (exp: Expression) => `Look! My ${EXPRESSION_META[exp].en} face!`,
     faceStyleChanged: (label: string) => `Whoa! Switched to my ${label} face!`,
@@ -44,29 +26,11 @@ export const STRINGS = {
     wallClear: "All clear — no wall ahead!",
   },
   pt: {
-    placeholder: "Pergunte qualquer coisa ou dê uma ordem...",
-    send: "Enviar",
     micOn: "Ouvindo",
     micOff: "Mic Off",
     micOnTitle: (name: string) =>
       `Microfone LIGADO — diga "Hey ${name}" para falar, ou toque para silenciar`,
     micOffTitle: "Microfone DESLIGADO — toque para começar a ouvir",
-    micUnsupported: "Microfone não suportado neste navegador — use Chrome ou digite abaixo!",
-    micNotAllowed:
-      "O microfone está bloqueado! Libere o Microfone nas permissões do Chrome (e veja se o endereço usa https://).",
-    micNoDevice:
-      "Não encontrei um microfone funcionando neste aparelho — veja se outro app não está usando ele!",
-    micNetwork:
-      "O reconhecimento de voz precisa de internet (ou pacote offline) — veja o Wi-Fi ou digite abaixo!",
-    micFailed: "Ops, meus ouvidos travaram! Toque em Mic de novo ou digite abaixo.",
-    connectBody: "Corpo",
-    connectedBody: "BLE Ok",
-    bleCancelled: "Sem problemas! Continuo no modo simulação por enquanto.",
-    bleUnsupported: "Bluetooth Web não está disponível aqui — use o Chrome no Android ou macOS!",
-    bleFailed: "Não consegui conectar ao corpo do robô — veja se ele está ligado e com o Bluetooth ativado!",
-    edgeBtn: "Beira",
-    greetingBoot: (name: string, owner: string) =>
-      `E aí! Eu sou o ${name}, o parceiro robô do ${owner}! Deslize o dedo para fazer carinho, ou vamos conversar e contar piadas!`,
     langSwitched: "Demais! Agora tô falando português do Brasil — bora lá!",
     faceChanged: (exp: Expression) => `Olha só! Cara de ${EXPRESSION_META[exp].pt}!`,
     faceStyleChanged: (label: string) => `Uau! Mudei pro rosto ${label}!`,

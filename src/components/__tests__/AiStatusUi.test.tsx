@@ -10,7 +10,6 @@ vi.mock("../../store/useRobotStore.ts", () => ({
     selector(mockState as RobotStoreState),
 }));
 
-import { ChatBar } from "../ChatBar.tsx";
 import { AiBrainCard } from "../settings/AiBrainCard.tsx";
 import { AiVoiceCard } from "../settings/AiVoiceCard.tsx";
 import { BrowserVoiceCard } from "../settings/BrowserVoiceCard.tsx";
@@ -23,8 +22,7 @@ function setMockState(overrides: Partial<RobotStoreState>) {
     currentPerson: null,
     remoteOpen: false,
     isStandby: false,
-    speechText: "",
-    brainState: { fallbackReason: null, lastReplySource: null },
+    brainState: { fallbackReason: null },
     voiceState: {
       activeEngine: null,
       source: null,
@@ -57,7 +55,7 @@ afterEach(() => {
   mockState = {};
 });
 
-describe("AI Status UI (TopHud, ChatBar, and AiBrainCard)", () => {
+describe("AI Status UI (TopHud and Settings Cards)", () => {
   it("renders a frameless AI icon in TopHud and hides it in Remote and Standby modes", () => {
     setMockState({});
     const aiHtml = renderToStaticMarkup(<TopHud />);
@@ -66,15 +64,15 @@ describe("AI Status UI (TopHud, ChatBar, and AiBrainCard)", () => {
     expect(aiHtml).not.toContain("hud-status-popover");
     expect(aiHtml).not.toContain("pill-ai-status");
 
-    setMockState({ brainState: { fallbackReason: "invalid-key", lastReplySource: null } });
+    setMockState({ brainState: { fallbackReason: "invalid-key" } });
     expect(renderToStaticMarkup(<TopHud />)).toContain("hud-ai-tone-error");
 
-    setMockState({ brainState: { fallbackReason: "offline", lastReplySource: null } });
+    setMockState({ brainState: { fallbackReason: "offline" } });
     expect(renderToStaticMarkup(<TopHud />)).toContain("hud-ai-tone-fallback");
 
     // AI Voice quota fallback turns the face HUD icon amber and renders the human-readable countdown to the left of the icon
     setMockState({
-      brainState: { fallbackReason: null, lastReplySource: null },
+      brainState: { fallbackReason: null },
       voiceState: {
         activeEngine: "browser",
         source: "browser-fallback",
@@ -100,33 +98,10 @@ describe("AI Status UI (TopHud, ChatBar, and AiBrainCard)", () => {
     expect(renderToStaticMarkup(<TopHud />)).not.toContain("hud-ai-tone-");
   });
 
-  it("renders the speech source tag above subtitles in ChatBar and hides it in Standby", () => {
-    setMockState({
-      speechText: "What is a robot's favourite snack? Computer chips!",
-      brainState: {
-        fallbackReason: "quota",
-        cooldownEndsAt: Date.now() + 25_000,
-        lastReplySource: "fallback",
-        lastReplyFallbackReason: "quota",
-      },
-    });
-    const html = renderToStaticMarkup(<ChatBar />);
-    expect(html).toContain("speech-source-tag speech-source-quota");
-    expect(html).toContain("Fallback · Quota");
-    expect(html).toContain("Computer chips!");
-
-    setMockState({
-      speechText: "Computer chips!",
-      isStandby: true,
-      brainState: { fallbackReason: null, lastReplySource: "offline" },
-    });
-    expect(renderToStaticMarkup(<ChatBar />)).not.toContain("speech-source-tag");
-  });
-
   it("renders detailed fallback status and Test Key result inside AiBrainCard", () => {
     setMockState({
       settings: { ...DEFAULT_CONFIG, aiBrainEnabled: true, geminiApiKey: "bad-key" },
-      brainState: { fallbackReason: "invalid-key", lastReplySource: null },
+      brainState: { fallbackReason: "invalid-key" },
       brainKeyTestStatus: { state: "error", reason: "invalid-key" },
     });
     const html = renderToStaticMarkup(<AiBrainCard />);
@@ -146,7 +121,7 @@ describe("AI Status UI (TopHud, ChatBar, and AiBrainCard)", () => {
         aiVoiceEnabled: true,
         geminiApiKey: "fake-key",
       },
-      brainState: { fallbackReason: null, lastReplySource: "ai" },
+      brainState: { fallbackReason: null },
       voiceState: {
         activeEngine: "ai",
         source: "ai-live",
@@ -166,7 +141,7 @@ describe("AI Status UI (TopHud, ChatBar, and AiBrainCard)", () => {
         aiVoiceEnabled: true,
         geminiApiKey: "fake-key",
       },
-      brainState: { fallbackReason: "quota", lastReplySource: "fallback" },
+      brainState: { fallbackReason: "quota" },
       voiceState: {
         activeEngine: "browser",
         source: "browser-fallback",

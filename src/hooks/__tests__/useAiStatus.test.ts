@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 describe("useAiStatus hook", () => {
-  it("returns unified resolved, brainStatus, overallStatus, and replyTag from the store", () => {
+  it("returns unified resolved, brainStatus, and overallStatus from the store", () => {
     const futureCooldown = Date.now() + 25_000;
     mockState = {
       settings: {
@@ -41,7 +41,6 @@ describe("useAiStatus hook", () => {
       },
       brainState: {
         fallbackReason: null,
-        lastReplySource: "ai",
       },
       voiceState: {
         activeEngine: "browser",
@@ -58,7 +57,6 @@ describe("useAiStatus hook", () => {
     expect(status.resolved.nextCooldownEndsAt).toBe(futureCooldown);
     expect(status.brainStatus.visualKey).toBe("ai");
     expect(status.overallStatus.visualKey).toBe("fallback-quota");
-    expect(status.replyTag?.visualKey).toBe("ai");
   });
 
   it("returns Portuguese labels and offline state when no API key is set", () => {
@@ -72,7 +70,6 @@ describe("useAiStatus hook", () => {
       },
       brainState: {
         fallbackReason: null,
-        lastReplySource: "offline",
       },
       voiceState: {
         activeEngine: "browser",
@@ -87,6 +84,5 @@ describe("useAiStatus hook", () => {
     expect(status.brainStatus.visualKey).toBe("offline");
     expect(status.brainStatus.label).toBe("Modo Offline");
     expect(status.overallStatus.visualKey).toBe("offline");
-    expect(status.replyTag?.label).toBe("Offline");
   });
 });

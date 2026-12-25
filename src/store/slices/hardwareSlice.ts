@@ -4,7 +4,6 @@
 import { classifyBleError } from "../../robot/ble.ts";
 import { requestMicPermission as promptMicPermission } from "../../robot/ears.ts";
 import { STRINGS } from "../../robot/i18n.ts";
-import { BLE_ERROR_STRING_KEY } from "../../utils/uiLabels.ts";
 import type { RobotStoreContext, RobotStoreState, StoreGet, StoreSet } from "../types.ts";
 
 export type HardwareSlice = Pick<
@@ -45,7 +44,7 @@ export function createHardwareSlice(
     toggleMic: () => {
       ctx.recordInteraction();
       if (!ears.supported) {
-        ctx.setSpeechText(STRINGS[get().settings.language].micUnsupported);
+        console.warn("[Ears] Speech recognition is not supported in this browser.");
         return;
       }
       const nowListening = ears.toggle();
@@ -73,9 +72,10 @@ export function createHardwareSlice(
       try {
         await ble.connect();
       } catch (err) {
-        const strings = STRINGS[get().settings.language];
         const kind = classifyBleError(err);
-        ctx.setSpeechText(strings[BLE_ERROR_STRING_KEY[kind]]);
+        if (kind !== "cancelled") {
+          console.warn(`[BLE] Connection ${kind}:`, err);
+        }
       }
     },
 
@@ -94,7 +94,7 @@ export function createHardwareSlice(
       const ok = await vision.startCamera();
       set({ cameraActive: ok });
       if (!ok) {
-        ctx.setSpeechText("Could not start camera (check browser permissions).");
+        console.warn("[Vision] Could not start camera (check browser permissions).");
       }
     },
 
@@ -123,7 +123,7 @@ export function createHardwareSlice(
         });
         get().say(STRINGS[get().settings.language].greetFace(cleanName), "excited");
       } else {
-        ctx.setSpeechText(`Could not save face (${res.reason ?? "unknown"}).`);
+        console.warn(`[Vision] Could not save face (${res.reason ?? "unknown"}).`);
       }
     },
 

@@ -7,6 +7,35 @@ import {
   useRobotStore,
 } from "../useRobotStore.ts";
 
+function captureSpokenLines(): string[] {
+  const spoken: string[] = [];
+  class FakeUtterance {
+    lang = "";
+    pitch = 1;
+    rate = 1;
+    volume = 1;
+    voice: unknown = null;
+    onstart?: () => void;
+    onend?: () => void;
+    onerror?: () => void;
+    constructor(public text: string) {}
+  }
+  vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+  vi.stubGlobal("window", {
+    speechSynthesis: {
+      getVoices: () => [],
+      cancel: () => {},
+      speak: (utter: FakeUtterance) => {
+        spoken.push(utter.text);
+        utter.onstart?.();
+        utter.onend?.();
+      },
+      addEventListener: () => {},
+    },
+  });
+  return spoken;
+}
+
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -17,9 +46,8 @@ afterEach(() => {
     isStandby: false,
     drawerOpen: false,
     remoteOpen: false,
-    speechText: "",
     voiceStatus: "",
-    brainState: { fallbackReason: null, lastReplySource: null },
+    brainState: { fallbackReason: null },
     brainKeyTestStatus: { state: "idle" },
   });
 });
@@ -71,11 +99,9 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().remoteOpen).toBe(false);
   });
 
-  it("updates expression and speech bubble when selecting an expression", () => {
+  it("updates expression when selecting an expression", () => {
     useRobotStore.getState().selectExpression("surprised");
-    const state = useRobotStore.getState();
-    expect(state.expression).toBe("surprised");
-    expect(state.speechText).toContain("😮");
+    expect(useRobotStore.getState().expression).toBe("surprised");
   });
 
   it("updates robot and owner names with safe defaults on blank input", () => {
@@ -119,7 +145,8 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(["pharaoh", "mummy"]).toContain(useRobotStore.getState().expression);
   });
 
-  it("shows a friendly bilingual message instead of raw browser error when cancelling the Bluetooth chooser", async () => {
+  it("handles cancelling the Bluetooth chooser silently without throwing or warning", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const cancelError = new DOMException(
       "User cancelled the requestDevice() chooser.",
       "NotFoundError"
@@ -130,93 +157,45 @@ describe("useRobotStore (Zustand shared store)", () => {
       },
     });
 
-    await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
     await useRobotStore.getState().toggleBle();
-    expect(useRobotStore.getState().speechText).not.toContain("requestDevice");
-    expect(useRobotStore.getState().speechText).toContain("simulation mode");
-
-    await useRobotStore.getState().runCommand({ action: "lang", arg: "pt" });
-    await useRobotStore.getState().toggleBle();
-    expect(useRobotStore.getState().speechText).not.toContain("requestDevice");
-    expect(useRobotStore.getState().speechText).toContain("simulação");
+    expect(useRobotStore.getState().bleConnected).toBe(false);
+    expect(warnSpy).not.toHaveBeenCalled();
   });
 
-  it("shows a friendly bilingual message when Web Bluetooth is unavailable or fails", async () => {
+  it("logs a warning without throwing when Web Bluetooth is unavailable or GATT fails", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubGlobal("navigator", {});
 
-    await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
     await useRobotStore.getState().toggleBle();
-    expect(useRobotStore.getState().speechText).toContain("Chrome");
+    expect(useRobotStore.getState().bleConnected).toBe(false);
+    expect(warnSpy).toHaveBeenCalledWith("[BLE] Connection unsupported:", expect.any(Error));
 
-    await useRobotStore.getState().runCommand({ action: "lang", arg: "pt" });
-    await useRobotStore.getState().toggleBle();
-    expect(useRobotStore.getState().speechText).toContain("Chrome");
-
+    warnSpy.mockClear();
     vi.stubGlobal("navigator", {
       bluetooth: {
         requestDevice: vi.fn().mockRejectedValue(new Error("GATT Server is disconnected")),
       },
     });
 
-    await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
     await useRobotStore.getState().toggleBle();
-    expect(useRobotStore.getState().speechText).not.toContain("GATT");
-    expect(useRobotStore.getState().speechText).toContain("Bluetooth");
-
-    await useRobotStore.getState().runCommand({ action: "lang", arg: "pt" });
-    await useRobotStore.getState().toggleBle();
-    expect(useRobotStore.getState().speechText).not.toContain("GATT");
-    expect(useRobotStore.getState().speechText).toContain("Bluetooth");
+    expect(useRobotStore.getState().bleConnected).toBe(false);
+    expect(warnSpy).toHaveBeenCalledWith("[BLE] Connection failed:", expect.any(Error));
   });
 
-  it("keeps an action face and caption for a bit, then resets the face and clears the caption", async () => {
+  it("keeps an action face for a bit, then resets to the default happy face", async () => {
     vi.useFakeTimers();
     useRobotStore.getState().updateApiKey("");
 
     await useRobotStore.getState().submitText("tell me about the ocean");
     expect(useRobotStore.getState().expression).toBe("mermaid");
-    expect(useRobotStore.getState().speechText).not.toBe("");
 
-    // Still showing the topic face and caption right before the timeout
+    // Still showing the topic face right before the timeout
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS - 100);
     expect(useRobotStore.getState().expression).toBe("mermaid");
-    expect(useRobotStore.getState().speechText).not.toBe("");
 
-    // Returns to default happy face and clears captions after the timeout
+    // Returns to default happy face after the timeout
     vi.advanceTimersByTime(100);
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
-    expect(useRobotStore.getState().speechText).toBe("");
-  });
-
-  it("clears captions after the reset delay even when already on the resting happy face", () => {
-    vi.useFakeTimers();
-    useRobotStore.getState().updateApiKey("");
-
-    useRobotStore.getState().say("Hello friend!", DEFAULT_EXPRESSION);
-    expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
-    expect(useRobotStore.getState().speechText).toBe("Hello friend!");
-
-    vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS - 100);
-    expect(useRobotStore.getState().speechText).toBe("Hello friend!");
-
-    vi.advanceTimersByTime(100);
-    expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
-    expect(useRobotStore.getState().speechText).toBe("");
-  });
-
-  it("clears the initial boot greeting caption at the same rate as the face reset", async () => {
-    vi.useFakeTimers();
-    vi.resetModules();
-    const mod = await import("../useRobotStore.ts");
-
-    expect(mod.useRobotStore.getState().speechText).not.toBe("");
-    mod.useRobotStore.getState().recordInteraction();
-
-    vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS - 100);
-    expect(mod.useRobotStore.getState().speechText).not.toBe("");
-
-    vi.advanceTimersByTime(100);
-    expect(mod.useRobotStore.getState().speechText).toBe("");
   });
 
   it("restarts the face reset timer when a new action happens", () => {
@@ -269,21 +248,18 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().expression).toBe("surprised");
     expect(useRobotStore.getState().isSpeaking).toBe(true);
 
-    // Even after a long speech, the face and caption stay visible while speaking
+    // Even after a long speech, the face stays visible while speaking
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS * 2);
     expect(useRobotStore.getState().expression).toBe("surprised");
-    expect(useRobotStore.getState().speechText).toBe("Whoa, table edge!");
 
-    // Once speaking ends, keep the face and caption for the full delay, then reset both
+    // Once speaking ends, keep the face for the full delay, then reset it
     (activeUtter as { onend?: () => void } | null)?.onend?.();
     expect(useRobotStore.getState().isSpeaking).toBe(false);
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS - 100);
     expect(useRobotStore.getState().expression).toBe("surprised");
-    expect(useRobotStore.getState().speechText).toBe("Whoa, table edge!");
 
     vi.advanceTimersByTime(100);
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
-    expect(useRobotStore.getState().speechText).toBe("");
   });
 
   it("returns to sleepy ONLY for quota cooldown and auto-wakes when the cooldown expires", async () => {
@@ -292,44 +268,44 @@ describe("useRobotStore (Zustand shared store)", () => {
     const now = Date.now();
     expect(
       getRestingExpression({
-        brainState: { fallbackReason: null, lastReplySource: null },
+        brainState: { fallbackReason: null },
         voiceStatus: "",
       }, now)
     ).toBe(DEFAULT_EXPRESSION);
     expect(
       getRestingExpression({
-        brainState: { fallbackReason: "quota", cooldownEndsAt: now + 30_000, lastReplySource: null },
+        brainState: { fallbackReason: "quota", cooldownEndsAt: now + 30_000 },
         voiceStatus: "",
       }, now)
     ).toBe("sleepy");
     // Non-quota fallbacks (offline, invalid-key, temporary error) keep the resting face happy!
     expect(
       getRestingExpression({
-        brainState: { fallbackReason: "offline", lastReplySource: null },
+        brainState: { fallbackReason: "offline" },
         voiceStatus: "",
       }, now)
     ).toBe(DEFAULT_EXPRESSION);
     expect(
       getRestingExpression({
-        brainState: { fallbackReason: "invalid-key", lastReplySource: null },
+        brainState: { fallbackReason: "invalid-key" },
         voiceStatus: "",
       }, now)
     ).toBe(DEFAULT_EXPRESSION);
     expect(
       getRestingExpression({
-        brainState: { fallbackReason: "error", lastReplySource: null },
+        brainState: { fallbackReason: "error" },
         voiceStatus: "",
       }, now)
     ).toBe(DEFAULT_EXPRESSION);
     expect(
       getRestingExpression({
-        brainState: { fallbackReason: null, lastReplySource: null },
+        brainState: { fallbackReason: null },
         voiceStatus: "📱 Browser (Karen) — fallback: Gemini TTS HTTP 429",
       }, now)
     ).toBe("sleepy");
     expect(
       getRestingExpression({
-        brainState: { fallbackReason: null, lastReplySource: null },
+        brainState: { fallbackReason: null },
         voiceStatus: "",
         voiceState: {
           activeEngine: "browser",
@@ -356,16 +332,13 @@ describe("useRobotStore (Zustand shared store)", () => {
     useRobotStore.getState().toggleAiVoice(false);
 
     await useRobotStore.getState().submitText("tell me about the ocean");
-    // Keeps the topic face right after the action and records fallback source
+    // Keeps the topic face right after the action
     expect(useRobotStore.getState().brainState.fallbackReason).toBe("quota");
-    expect(useRobotStore.getState().brainState.lastReplySource).toBe("fallback");
     expect(useRobotStore.getState().expression).toBe("mermaid");
 
     // After the expression delay, drifts to sleepy because AI quota is cooling down
     vi.advanceTimersByTime(EXPRESSION_RESET_DELAY_MS);
     expect(useRobotStore.getState().expression).toBe("sleepy");
-    expect(useRobotStore.getState().speechText).toBe("");
-    expect(useRobotStore.getState().brainState.lastReplySource).toBeNull();
 
     // Once the remaining 20s cooldown finishes, Lil Timmy automatically wakes back up to happy!
     vi.advanceTimersByTime(13_000);
@@ -514,15 +487,17 @@ describe("useRobotStore (Zustand shared store)", () => {
   });
 
   it("ignores background speech and only answers when called with 'Hey {robotName}'", async () => {
+    const spoken = captureSpokenLines();
     useRobotStore.getState().updateApiKey("");
     useRobotStore.getState().updateName("Naruto");
     await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
-    useRobotStore.setState({ expression: "happy", speechText: "" });
+    spoken.length = 0;
+    useRobotStore.setState({ expression: "happy" });
 
     // Random room chatter without wake phrase is ignored
     await useRobotStore.getState().handleHeardSpeech("make a surprised face");
     expect(useRobotStore.getState().expression).toBe("happy");
-    expect(useRobotStore.getState().speechText).toBe("");
+    expect(spoken).toHaveLength(0);
 
     // Calling "Hey Naruto" + command runs the command
     await useRobotStore.getState().handleHeardSpeech("Hey Naruto, make a surprised face");
@@ -530,9 +505,11 @@ describe("useRobotStore (Zustand shared store)", () => {
 
     // Renaming the robot dynamically updates the wake phrase
     useRobotStore.getState().updateName("Astro");
-    useRobotStore.setState({ expression: "happy", speechText: "" });
+    spoken.length = 0;
+    useRobotStore.setState({ expression: "happy" });
     await useRobotStore.getState().handleHeardSpeech("Hey Naruto, make a ninja face");
     expect(useRobotStore.getState().expression).toBe("happy");
+    expect(spoken).toHaveLength(0);
 
     await useRobotStore.getState().handleHeardSpeech("Hey Astro, make a ninja face");
     expect(useRobotStore.getState().expression).toBe("ninja");
@@ -543,25 +520,28 @@ describe("useRobotStore (Zustand shared store)", () => {
 
   it("acknowledges bare 'Hey {robotName}' and accepts one immediate follow-up in EN and PT-BR", async () => {
     vi.useFakeTimers();
+    const spoken = captureSpokenLines();
     useRobotStore.getState().updateApiKey("");
     useRobotStore.getState().updateName("Naruto");
     await useRobotStore.getState().runCommand({ action: "lang", arg: "pt" });
-    useRobotStore.setState({ expression: "happy", speechText: "" });
+    spoken.length = 0;
+    useRobotStore.setState({ expression: "happy" });
 
     // Bare wake phrase in Portuguese wakes the robot up
     await useRobotStore.getState().handleHeardSpeech("Ei Naruto.");
     expect(useRobotStore.getState().expression).toBe("surprised");
-    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+    expect(spoken.length).toBeGreaterThan(0);
 
     // Immediate follow-up command is answered without repeating the wake phrase
     await useRobotStore.getState().handleHeardSpeech("cara de ninja");
     expect(useRobotStore.getState().expression).toBe("ninja");
 
     // After the follow-up is used, random speech is ignored again
-    useRobotStore.setState({ expression: "happy", speechText: "" });
+    spoken.length = 0;
+    useRobotStore.setState({ expression: "happy" });
     await useRobotStore.getState().handleHeardSpeech("cara de surpreso");
     expect(useRobotStore.getState().expression).toBe("happy");
-    expect(useRobotStore.getState().speechText).toBe("");
+    expect(spoken).toHaveLength(0);
 
     // Restore clean store state
     await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
@@ -662,10 +642,9 @@ describe("useRobotStore (Zustand shared store)", () => {
     vi.advanceTimersByTime(STANDBY_DELAY_MS - 1_000);
     expect(useRobotStore.getState().isStandby).toBe(false);
 
-    // At 2.5 minutes, enters standby with no speech caption
+    // At 2.5 minutes, enters standby
     vi.advanceTimersByTime(1_000);
     expect(useRobotStore.getState().isStandby).toBe(true);
-    expect(useRobotStore.getState().speechText).toBe("");
 
     // Interacting resets standby mode immediately
     useRobotStore.getState().recordInteraction();
@@ -673,18 +652,17 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().expression).toBe(DEFAULT_EXPRESSION);
   });
 
-  it("enters standby immediately from the Settings test button, closing the drawer and clearing text", () => {
+  it("enters standby immediately from the Settings test button, closing the drawer", () => {
     useRobotStore.getState().openSettings();
-    useRobotStore.setState({ speechText: "Hello!" });
     expect(useRobotStore.getState().drawerOpen).toBe(true);
 
     useRobotStore.getState().enterStandby();
     expect(useRobotStore.getState().isStandby).toBe(true);
     expect(useRobotStore.getState().drawerOpen).toBe(false);
-    expect(useRobotStore.getState().speechText).toBe("");
   });
 
   it("ignores background speech without the wake word during standby, and wakes when called by name", async () => {
+    const spoken = captureSpokenLines();
     useRobotStore.getState().updateName("Lil Timmy");
     useRobotStore.getState().enterStandby();
     expect(useRobotStore.getState().isStandby).toBe(true);
@@ -692,22 +670,23 @@ describe("useRobotStore (Zustand shared store)", () => {
     // Random chatter without wake word keeps Lil Timmy munching doughnuts in standby
     await useRobotStore.getState().handleHeardSpeech("the weather is nice today");
     expect(useRobotStore.getState().isStandby).toBe(true);
-    expect(useRobotStore.getState().speechText).toBe("");
+    expect(spoken).toHaveLength(0);
 
     // Saying the wake word wakes him up!
     await useRobotStore.getState().handleHeardSpeech("Hey Lil Timmy");
     expect(useRobotStore.getState().isStandby).toBe(false);
-    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+    expect(spoken.length).toBeGreaterThan(0);
   });
 
   it("wakes from standby when petted and stays silent on cliff notifications while in standby", () => {
+    const spoken = captureSpokenLines();
     useRobotStore.getState().enterStandby();
 
     // No talking during standby
     useRobotStore.getState().reactToCliff("front_left");
     useRobotStore.getState().reactToBump("front", 12);
     expect(useRobotStore.getState().isStandby).toBe(true);
-    expect(useRobotStore.getState().speechText).toBe("");
+    expect(spoken).toHaveLength(0);
 
     // Petting wakes Lil Timmy up
     useRobotStore.getState().pet("head");
@@ -716,15 +695,18 @@ describe("useRobotStore (Zustand shared store)", () => {
   });
 
   it("reacts to simulated front wall bumps in both English and Portuguese", async () => {
+    const spoken = captureSpokenLines();
     useRobotStore.getState().changeLanguage("en");
+    spoken.length = 0;
     await useRobotStore.getState().runCommand({ action: "sim_bump", arg: "" });
     expect(useRobotStore.getState().expression).toBe("dizzy");
-    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+    expect(spoken.length).toBeGreaterThan(0);
 
     useRobotStore.getState().changeLanguage("pt");
+    spoken.length = 0;
     await useRobotStore.getState().runCommand({ action: "sim_bump", arg: "" });
     expect(useRobotStore.getState().expression).toBe("dizzy");
-    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+    expect(spoken.length).toBeGreaterThan(0);
   });
 
   it("always wakes from standby with a happy face even if AI quota was previously exhausted", () => {
@@ -732,13 +714,11 @@ describe("useRobotStore (Zustand shared store)", () => {
       brainState: {
         fallbackReason: "quota",
         cooldownEndsAt: Date.now() + 30_000,
-        lastReplySource: "fallback",
       },
       voiceStatus: "📱 Browser — fallback: Gemini TTS HTTP 429",
     });
     useRobotStore.getState().enterStandby();
     expect(useRobotStore.getState().isStandby).toBe(true);
-    expect(useRobotStore.getState().brainState.lastReplySource).toBeNull();
 
     useRobotStore.getState().recordInteraction();
     expect(useRobotStore.getState().isStandby).toBe(false);
@@ -781,6 +761,7 @@ describe("useRobotStore (Zustand shared store)", () => {
   });
 
   it("toggles AI Brain off without erasing the API key and routes chat to the offline brain", async () => {
+    const spoken = captureSpokenLines();
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
@@ -791,13 +772,14 @@ describe("useRobotStore (Zustand shared store)", () => {
     expect(useRobotStore.getState().settings.geminiApiKey).toBe("fake-gemini-key");
     expect(useRobotStore.getState().settings.aiBrainEnabled).toBe(false);
 
+    spoken.length = 0;
     await useRobotStore.getState().submitText("what is 4 + 5");
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(useRobotStore.getState().speechText).toContain("9");
+    expect(spoken.join(" ")).toContain("9");
 
     useRobotStore.setState({
-      brainState: { fallbackReason: "quota", lastReplySource: null },
+      brainState: { fallbackReason: "quota" },
     });
     useRobotStore.getState().retryAiBrain();
     expect(useRobotStore.getState().brainState.fallbackReason).toBeNull();
@@ -838,19 +820,22 @@ describe("useRobotStore (Zustand shared store)", () => {
   });
 
   it("tests the Offline Fallback Brain directly in English and Portuguese", () => {
+    const spoken = captureSpokenLines();
     useRobotStore.getState().testOfflineBrain();
     expect(useRobotStore.getState().expression).toBe("excited");
-    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+    expect(spoken.length).toBeGreaterThan(0);
 
+    spoken.length = 0;
     useRobotStore.setState((s) => ({
       settings: { ...s.settings, language: "pt" },
     }));
     useRobotStore.getState().testOfflineBrain();
     expect(useRobotStore.getState().expression).toBe("excited");
-    expect(useRobotStore.getState().speechText.length).toBeGreaterThan(0);
+    expect(spoken.length).toBeGreaterThan(0);
   });
 
   it("toggles the camera on and off cleanly and fails gracefully when unavailable", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const stopTrack = vi.fn();
     const fakeStream = { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream;
     const fakeVideo = {
@@ -880,31 +865,36 @@ describe("useRobotStore (Zustand shared store)", () => {
     vi.stubGlobal("navigator", {});
     await useRobotStore.getState().toggleCamera();
     expect(useRobotStore.getState().cameraActive).toBe(false);
-    expect(useRobotStore.getState().speechText).toContain("camera");
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("camera"));
 
     useRobotStore.getState().attachVideo(null);
   });
 
   it("runs personal assistant commands (time, date, weather, timer, coin, dice) and saves homeCity", async () => {
     vi.useFakeTimers();
+    const spoken = captureSpokenLines();
 
     await useRobotStore.getState().runCommand({ action: "lang", arg: "en" });
     useRobotStore.getState().updateHomeCity("  London  ");
     expect(useRobotStore.getState().settings.homeCity).toBe("London");
 
     // Time & Date
+    spoken.length = 0;
     await useRobotStore.getState().submitText("what time is it?");
-    expect(useRobotStore.getState().speechText).toMatch(/\d{2}:\d{2}/);
+    expect(spoken.at(-1)).toMatch(/\d{2}:\d{2}/);
 
+    spoken.length = 0;
     await useRobotStore.getState().submitText("what day is it?");
-    expect(useRobotStore.getState().speechText).toContain("Today is");
+    expect(spoken.at(-1)).toContain("Today is");
 
     // Coin flip & Dice roll
+    spoken.length = 0;
     await useRobotStore.getState().submitText("flip a coin");
-    expect(useRobotStore.getState().speechText).toMatch(/Heads|Tails/);
+    expect(spoken.at(-1)).toMatch(/Heads|Tails/);
 
+    spoken.length = 0;
     await useRobotStore.getState().submitText("roll a d20");
-    expect(useRobotStore.getState().speechText).toContain("d20");
+    expect(spoken.at(-1)).toContain("d20");
 
     // Live weather using saved homeCity
     vi.stubGlobal(
@@ -926,25 +916,30 @@ describe("useRobotStore (Zustand shared store)", () => {
         };
       })
     );
+    spoken.length = 0;
     await useRobotStore.getState().submitText("what's the weather?");
-    expect(useRobotStore.getState().speechText).toContain("London");
-    expect(useRobotStore.getState().speechText).toContain("20°C");
+    expect(spoken.at(-1)).toContain("London");
+    expect(spoken.at(-1)).toContain("20°C");
     expect(useRobotStore.getState().expression).toBe("cool");
 
     // Timer lifecycle: set -> status -> finishes with party mood
+    spoken.length = 0;
     await useRobotStore.getState().submitText("set a timer for 10 seconds");
-    expect(useRobotStore.getState().speechText).toContain("10 seconds");
+    expect(spoken.at(-1)).toContain("10 seconds");
 
+    spoken.length = 0;
     await useRobotStore.getState().submitText("how much time left");
-    expect(useRobotStore.getState().speechText).toContain("left");
+    expect(spoken.at(-1)).toContain("left");
 
+    spoken.length = 0;
     vi.advanceTimersByTime(10_000);
     expect(useRobotStore.getState().expression).toBe("party");
-    expect(useRobotStore.getState().speechText).toContain("Time's up");
+    expect(spoken.at(-1)).toContain("Time's up");
 
     // Cancel when no timer is active
+    spoken.length = 0;
     await useRobotStore.getState().submitText("cancel timer");
-    expect(useRobotStore.getState().speechText).toContain("no timer");
+    expect(spoken.at(-1)).toContain("no timer");
 
     // Reset homeCity so other tests stay clean
     useRobotStore.getState().updateHomeCity("");

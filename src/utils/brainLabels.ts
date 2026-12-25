@@ -11,7 +11,6 @@ import type {
 
 export const IDLE_BRAIN_STATE: BrainState = {
   fallbackReason: null,
-  lastReplySource: null,
 };
 
 export const BRAIN_SECTION_TITLES: Record<
@@ -163,28 +162,6 @@ export const BRAIN_PILL_TOOLTIPS: Record<
     "fallback-quota": (time) =>
       `Limite do Gemini recarregando${time ? ` (${time} restantes)` : ""} — toque para detalhes`,
     "fallback-error": () => "Erro temporário na IA Gemini — toque para detalhes",
-  },
-};
-
-export const BRAIN_REPLY_TAG_LABELS: Record<
-  Language,
-  Record<BrainVisualKey, (cooldown: string) => string>
-> = {
-  en: {
-    ai: () => "AI",
-    offline: () => "Offline",
-    "fallback-offline": () => "Fallback · No Wi-Fi",
-    "fallback-invalid-key": () => "Fallback · Check key",
-    "fallback-quota": (time) => (time ? `Fallback · Quota ${time}` : "Fallback · Quota"),
-    "fallback-error": () => "Fallback · AI hiccup",
-  },
-  pt: {
-    ai: () => "IA",
-    offline: () => "Offline",
-    "fallback-offline": () => "Reserva · Sem internet",
-    "fallback-invalid-key": () => "Reserva · Ver chave",
-    "fallback-quota": (time) => (time ? `Reserva · Limite ${time}` : "Reserva · Limite"),
-    "fallback-error": () => "Reserva · Erro IA",
   },
 };
 

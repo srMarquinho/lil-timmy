@@ -31,7 +31,6 @@ REQUIRED_FILES = [
     "src/style.css",
     "src/components/FaceCanvas.tsx",
     "src/components/TopHud.tsx",
-    "src/components/ChatBar.tsx",
     "src/components/SettingsSheet.tsx",
     "src/robot/config.ts",
     "src/robot/i18n.ts",

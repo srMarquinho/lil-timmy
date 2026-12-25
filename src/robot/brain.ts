@@ -3,7 +3,6 @@
 
 import type {
   BrainFallbackReason,
-  BrainReplySource,
   BrainTestResult,
   Language,
   RobotSettings,
@@ -40,7 +39,6 @@ export interface AskOptions {
   cooldownEndsAt?: number;
   onGeminiFallback?: (reason: BrainFallbackReason, cooldownEndsAt?: number) => void;
   onGeminiSuccess?: () => void;
-  onReplySource?: (source: BrainReplySource, fallbackReason?: BrainFallbackReason) => void;
 }
 
 export interface AskStreamOptions extends AskOptions {
@@ -333,7 +331,6 @@ export class Brain {
       if (outcome.ok) {
         reply = outcome.reply;
         options.onGeminiSuccess?.();
-        options.onReplySource?.("ai");
       } else {
         fallbackReason = outcome.reason;
         cooldownRemainingMs =
@@ -346,7 +343,6 @@ export class Brain {
 
     if (!reply) {
       reply = this.askOffline(text, lang, currentPerson, fallbackReason, cooldownRemainingMs);
-      options.onReplySource?.(fallbackReason ? "fallback" : "offline", fallbackReason);
     }
 
     this._recordHistory(text, reply);
@@ -379,7 +375,6 @@ export class Brain {
       if (outcome.ok) {
         reply = outcome.reply;
         options.onGeminiSuccess?.();
-        options.onReplySource?.("ai");
       } else {
         fallbackReason = outcome.reason;
         cooldownRemainingMs =
@@ -392,7 +387,6 @@ export class Brain {
 
     if (!reply) {
       reply = this.askOffline(text, lang, currentPerson, fallbackReason, cooldownRemainingMs);
-      options.onReplySource?.(fallbackReason ? "fallback" : "offline", fallbackReason);
       options.onPartial?.(reply);
       for (const chunk of splitIntoSpeechChunks(reply)) {
         options.onSentence?.(chunk);

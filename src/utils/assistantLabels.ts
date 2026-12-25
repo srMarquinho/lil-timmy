@@ -50,7 +50,6 @@ export const FALLBACK_WEATHER_INFO: WeatherCodeInfo = {
 export interface AssistantStrings {
   timeNow: (formatted: string) => string;
   dateToday: (formatted: string) => string;
-  weatherChecking: (place?: string) => string;
   weatherNow: (place: string, tempC: number, desc: string, windKmh: number) => string;
   weatherTomorrow: (place: string, minC: number, maxC: number, desc: string) => string;
   weatherOffline: string;
@@ -73,8 +72,6 @@ export const ASSISTANT_STRINGS: Record<Language, AssistantStrings> = {
   en: {
     timeNow: (formatted) => `It's ${formatted}!`,
     dateToday: (formatted) => `Today is ${formatted}!`,
-    weatherChecking: (place) =>
-      place ? `Checking the weather in ${place}...` : "Checking the weather...",
     weatherNow: (place, tempC, desc, windKmh) =>
       `In ${place}, it's ${tempC}°C and ${desc}, with a ${windKmh} km/h breeze!`,
     weatherTomorrow: (place, minC, maxC, desc) =>
@@ -100,8 +97,6 @@ export const ASSISTANT_STRINGS: Record<Language, AssistantStrings> = {
   pt: {
     timeNow: (formatted) => `Agora são ${formatted}!`,
     dateToday: (formatted) => `Hoje é ${formatted}!`,
-    weatherChecking: (place) =>
-      place ? `Vendo a previsão do tempo em ${place}...` : "Vendo a previsão do tempo...",
     weatherNow: (place, tempC, desc, windKmh) =>
       `Em ${place}, faz ${tempC}°C com ${desc} e vento de ${windKmh} km/h!`,
     weatherTomorrow: (place, minC, maxC, desc) =>
